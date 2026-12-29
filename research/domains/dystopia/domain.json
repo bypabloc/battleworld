@@ -1,0 +1,218 @@
+{
+  "n": 2,
+  "slug": "dystopia",
+  "name": "Dystopia",
+  "origin": {
+    "universe": "Tierra-69413",
+    "work": "Hulk: Future Imperfect",
+    "year": "1992-1993",
+    "text": "La miniserie original de Peter David y George Pérez presenta un futuro posterior a una guerra nuclear (Tierra-9200) donde Hulk, enloquecido, gobierna como Maestro. En 2015 David vuelve a la ciudad sin el viaje en el tiempo: Dystopia es un dominio de Doom, la resistencia suma a Ruby Summers y el rival de Maestro es una Mole que en realidad es Thunderbolt Ross."
+  },
+  "places": [
+    {
+      "name": "Ciudad de Dystopia",
+      "text": "Urbe construida con restos de rascacielos y chatarra, con torres de vigilancia y un mercado repleto a nivel de calle."
+    },
+    {
+      "name": "Palacio de Maestro",
+      "text": "Residencia del tirano, donde intenta atraer a Ross; los rebeldes la asaltan en el número 3."
+    },
+    {
+      "name": "Refugio de la resistencia",
+      "text": "Base escondida a la que Maestro logra entrar disfrazado de anciano."
+    },
+    {
+      "name": "Sala de trofeos",
+      "text": "Colección de armas y trajes de héroes muertos que cuida Rick Jones; pertenece a la saga de 1992."
+    },
+    {
+      "name": "Nornheim",
+      "text": "Región asgardiana fuera del dominio adonde viajan en busca del Destroyer; las reseñas también la escriben «Norseheim»."
+    }
+  ],
+  "people": [
+    {
+      "name": "Maestro",
+      "role": "Versión anciana, cruel e inteligente de Hulk; barón de Dystopia que aspira a reemplazar a Doom."
+    },
+    {
+      "name": "Thaddeus «Thunderbolt» Ross",
+      "role": "La Mole de este mundo, un militar mutado por rayos cósmicos que pasa de rival a aliado forzado."
+    },
+    {
+      "name": "Ruby Summers",
+      "role": "Rebelde capaz de volverse de cuarzo rubí; encuentra al falso anciano en el desierto."
+    },
+    {
+      "name": "Layla Miller",
+      "role": "Infiltrada en la guardia del palacio; rescata a Ruby con el perro robot Jamie."
+    },
+    {
+      "name": "Janis Jones",
+      "role": "Lugarteniente de la resistencia."
+    },
+    {
+      "name": "Slider y Skooter",
+      "role": "Miembros del grupo rebelde; Slider lee mentes y Skooter muere en Nornheim."
+    },
+    {
+      "name": "Rick Jones",
+      "role": "El «Antiguo» que guarda el Destroyer, centenario y en silla de ruedas."
+    },
+    {
+      "name": "Hoder y Ulik",
+      "role": "El guía ciego asgardiano y el trol que se cruza en el camino."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "El anciano del desierto",
+      "text": "Ruby recoge a un supuesto Odín y lo lleva al refugio. Es Maestro disfrazado; derrota a los rebeldes hasta que lo frena la Mole."
+    },
+    {
+      "title": "Ross contra Maestro",
+      "text": "Se revela que la Mole es Ross. Maestro lo vence, pero en lugar de matarlo le propone derrocar juntos a Doom, mientras Layla libera a Ruby."
+    },
+    {
+      "title": "Pacto en el palacio",
+      "text": "Los rebeldes entran al palacio y encuentran a Ross sentado a la mesa del tirano. Acuerdan ayudarlo a buscar el Destroyer a cambio de la libertad de Dystopia."
+    },
+    {
+      "title": "Viaje a Nornheim",
+      "text": "Guiados por Hoder, enfrentan a Ulik y a sus troles. Skooter muere y descubren que el guardián de la reliquia es Rick Jones."
+    },
+    {
+      "title": "La victoria falsa",
+      "text": "Maestro se une al Destroyer y cree matar a Doom, pero todo ocurre en su mente. Queda inmóvil y en forma humana ante la armadura."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Future Imperfect",
+      "issues": "#1-5",
+      "writer": "Peter David",
+      "artist": "Greg Land; tinta de Jay Leisten; color de Nolan Woodard",
+      "date": "2015-06",
+      "url": "https://www.goodreads.com/book/show/25319033-future-imperfect"
+    },
+    {
+      "title": "Secret Wars: Battleworld, segunda historia (Silver Surfer y Maestro)",
+      "issues": "#4",
+      "writer": "Peter David",
+      "artist": "Daniel Valadez",
+      "date": "2015-08",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13070"
+    },
+    {
+      "title": "Hulk: Future Imperfect (saga original)",
+      "issues": "#1-2",
+      "writer": "Peter David",
+      "artist": "George Pérez",
+      "date": "1992-12",
+      "url": "https://thetelltalemind.com/2022/01/20/future-perfect-hulk-future-imperfect/"
+    }
+  ],
+  "links": [
+    {
+      "to": 1,
+      "text": "Vecina en el mapa y con población de Hulks; una guía dice que Maestro manda ahí a los disidentes."
+    },
+    {
+      "to": 19,
+      "text": "Maestro llega con un ejército de Hulks a la capital de Doom en Secret Wars #7-8."
+    },
+    {
+      "to": 27,
+      "text": "El Silver Surfer recupera su tabla en el palacio de Maestro y parte hacia 2099."
+    }
+  ],
+  "aftermath": "Dystopia queda libre porque su barón está atrapado en la ilusión del Destroyer. Maestro reaparece en Contest of Champions (2015-2016), donde sirve al Collector e intenta rehacer Battleworld con la Iso-Sphere. No está claro cómo encaja su ataque a Doomstadt en Secret Wars #7-8 con el final de la miniserie.",
+  "visual": [
+    "Maestro: gigante verde oliva, calvo arriba, con melena y barba blancas",
+    "Trono en ruinas con llamas a los lados y trofeos de héroes a los pies",
+    "Montaña de trofeos: escudo del Capitán América, Mjolnir, cascos de Magneto y Iron Man, máscaras de Spider-Man y Nova, cráneos",
+    "Collar de cuentas doradas grandes, hombreras de metal dorado y brazaletes plateados",
+    "Rascacielos rotos y remendados con chatarra, cables colgantes y cielo rojo oscuro",
+    "Torres de vigilancia moradas con pantallas verdes",
+    "Mercado abarrotado con toldos y ropa en ocres y naranjas",
+    "Sala de trofeos con techo de entramado triangular del que cuelgan cascos y capas rasgadas"
+  ],
+  "claims": [
+    {
+      "text": "Maestro no es depuesto: queda atrapado en una ilusión del Destroyer.",
+      "status": "verificado",
+      "url": "https://gocollect.com/blog/geek-goggle-reviews-future-imperfect-5"
+    },
+    {
+      "text": "La Mole de Dystopia es Thunderbolt Ross y no Ben Grimm.",
+      "status": "verificado",
+      "url": "https://www.cbr.com/future-imperfect-2/"
+    },
+    {
+      "text": "El Destroyer está en Nornheim. Las reseñas varían entre Norseheim y Nornheim, y Chronology Project sitúa el viaje en Doomstadt.",
+      "status": "por confirmar",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13022"
+    },
+    {
+      "text": "La participación de Maestro en Secret Wars #7-8 ocurre antes o después de Future Imperfect #5.",
+      "status": "por confirmar",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13132"
+    },
+    {
+      "text": "La sala de trofeos existe igual en la Dystopia de 2015. La portada muestra los trofeos, pero la sala está documentada en la obra de 1992.",
+      "status": "por confirmar",
+      "url": "https://thetelltalemind.com/2022/01/20/future-perfect-hulk-future-imperfect/"
+    },
+    {
+      "text": "El número 3 salió a la venta en julio o agosto de 2015; no hallé la fecha exacta.",
+      "status": "por confirmar",
+      "url": "https://www.goodreads.com/book/show/25319033-future-imperfect"
+    }
+  ],
+  "sources": [
+    {
+      "title": "CBR, reseña de Future Imperfect #1",
+      "url": "https://www.cbr.com/future-imperfect-1/"
+    },
+    {
+      "title": "CBR, reseña de Future Imperfect #2",
+      "url": "https://www.cbr.com/future-imperfect-2/"
+    },
+    {
+      "title": "Zona Negativa, reseña de Future Imperfect #1",
+      "url": "https://www.zonanegativa.com/resena-secret-wars-future-imperfect-1/"
+    },
+    {
+      "title": "Gabbing Geek, lectura completa de Future Imperfect",
+      "url": "https://www.gabbinggeek.com/2015/09/11/jimmy-attempts-to-read-all-of-secret-wars-xxiv-future-imperfect-edition/"
+    },
+    {
+      "title": "The Brown Bag, Future Imperfect #4",
+      "url": "https://thebrownbagaeccb.blogspot.com/2016/02/future-imperfect-4-marvel-comics.html"
+    },
+    {
+      "title": "The Brown Bag, Future Imperfect #5",
+      "url": "https://thebrownbagaeccb.blogspot.com/2016/02/future-imperfect-5-marvel-comics.html"
+    },
+    {
+      "title": "GoCollect, reseña de Future Imperfect #5",
+      "url": "https://gocollect.com/blog/geek-goggle-reviews-future-imperfect-5"
+    },
+    {
+      "title": "Chronology Project, análisis de Future Imperfect",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13022"
+    },
+    {
+      "title": "Wikipedia, Maestro",
+      "url": "https://en.wikipedia.org/wiki/Maestro_(character)"
+    },
+    {
+      "title": "The Telltale Mind, saga de 1992",
+      "url": "https://thetelltalemind.com/2022/01/20/future-perfect-hulk-future-imperfect/"
+    },
+    {
+      "title": "Multiverse Atlas, Dystopia",
+      "url": "https://multiverseatlas.app/territories/dystopia/"
+    }
+  ]
+}

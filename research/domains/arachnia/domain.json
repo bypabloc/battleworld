@@ -1,0 +1,245 @@
+{
+  "n": 16,
+  "slug": "arachnia",
+  "name": "Arachnia",
+  "origin": {
+    "universe": "Tierra-22191",
+    "work": "Spider-Verse",
+    "year": "2014-2015",
+    "text": "Spider-Verse reunió a arácnidos de muchos mundos contra Morlun y los Inheritors. En 2015, seis de ellos despiertan sin recuerdos claros en una Nueva York donde Gwen Stacy murió, Spider-Man desapareció y Norman Osborn es alcalde."
+  },
+  "places": [
+    {
+      "name": "Cementerio",
+      "text": "Bosque con las tumbas de Gwen y George Stacy, refugio de Spider-Gwen y punto de encuentro con Peter."
+    },
+    {
+      "name": "Sede de Ozcorp",
+      "text": "Empresa de Osborn, con laboratorios secretos donde retiene a Spider-Ham y estudia la Web."
+    },
+    {
+      "name": "Sala del Siege Perilous",
+      "text": "Cámara con un trono con runas y un casco colgante que extrae poder de la Web."
+    },
+    {
+      "name": "Muelles y almacén",
+      "text": "Escenario de la trampa de los Enforcers y de la pelea con Carnage y Tombstone."
+    },
+    {
+      "name": "Departamento de Pavitr en Chinatown",
+      "text": "Primer punto de reunión del grupo."
+    },
+    {
+      "name": "Puente colgante",
+      "text": "Allí Peter, sin poderes, enfrenta a Osborn y a sus villanos en planeadores."
+    }
+  ],
+  "people": [
+    {
+      "name": "Spider-Gwen (Gwen Stacy)",
+      "role": "Protagonista: trabaja encubierta en Ozcorp y es la primera en desconfiar de Osborn."
+    },
+    {
+      "name": "Norman Osborn",
+      "role": "Alcalde y barón que manipula a los arácnidos para tener un arma contra Doom."
+    },
+    {
+      "name": "Spider-Man India (Pavitr Prabhakar)",
+      "role": "Científico del grupo; rastrea a los demás por la energía que comparten."
+    },
+    {
+      "name": "Spider-UK (Billy Braddock)",
+      "role": "Líder táctico que mantiene unido al equipo."
+    },
+    {
+      "name": "Spider-Girl (Anya Corazon)",
+      "role": "Luchadora que descubre el trono con Spider-Ham."
+    },
+    {
+      "name": "Spider-Ham (Peter Porker)",
+      "role": "Huésped de Osborn; ayuda a Peter a inutilizar la máquina."
+    },
+    {
+      "name": "Spider-Man Noir",
+      "role": "Investigador que ya vigilaba a Osborn por su cuenta."
+    },
+    {
+      "name": "Peter Parker",
+      "role": "Spider-Man local, vivo, sin poderes y oculto con su familia."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "Una tumba con su nombre",
+      "text": "Gwen vive en una ciudad donde ya murió. Entra de incógnito a Ozcorp y encuentra a Spider-Ham en un laboratorio."
+    },
+    {
+      "title": "Seis desconocidos familiares",
+      "text": "Pavitr reúne a los arácnidos por la señal que comparten. Noir los ayuda contra Carnage, pero aparecen los Seis Siniestros."
+    },
+    {
+      "title": "La oferta de Osborn",
+      "text": "Los villanos los derrotan y los llevan a Ozcorp. Osborn les muestra la Web, un campo de energía dañado, y pide ayuda; solo Gwen se marcha."
+    },
+    {
+      "title": "Peter Parker está vivo",
+      "text": "Gwen lo encuentra en el cementerio y lo salva de Venom con una guitarra amplificada. Peter se ofrece como señuelo."
+    },
+    {
+      "title": "El trono prohibido",
+      "text": "El grupo descubre el Siege Perilous. Su energía atrae a una Thor, decidida a castigar la amenaza contra Doom."
+    },
+    {
+      "title": "Cae el barón",
+      "text": "La máquina estalla y destroza parte de Ozcorp. Osborn intenta usarla, pero Peter y Spider-Ham la sabotean y le fríen el cerebro."
+    },
+    {
+      "title": "Nace un equipo",
+      "text": "Sin gobernante, los seis deciden quedarse juntos y proteger la ciudad."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Spider-Verse",
+      "issues": "#1-5",
+      "writer": "Mike Costa",
+      "artist": "André Lima Araújo",
+      "date": "2015-05",
+      "url": "https://www.cbr.com/spider-verse-5/"
+    }
+  ],
+  "links": [
+    {
+      "to": 7,
+      "text": "El otro dominio lleno de arácnidos, donde los poderes son una plaga."
+    },
+    {
+      "to": 8,
+      "text": "También muestra a un Peter Parker casado, con familia y oculto."
+    },
+    {
+      "to": 10,
+      "text": "Aparecen contiguos en el mapa promocional."
+    },
+    {
+      "to": 13,
+      "text": "Aparecen contiguos en el mapa promocional."
+    },
+    {
+      "to": 17,
+      "text": "Aparecen contiguos en el mapa promocional."
+    },
+    {
+      "to": 23,
+      "text": "Aparecen contiguos en el mapa promocional."
+    },
+    {
+      "to": 19,
+      "text": "Osborn prepara un arma contra Doom y una Thor acude a detenerla."
+    }
+  ],
+  "aftermath": "El dominio queda sin barón y bajo la protección del grupo. Después de Secret Wars, el equipo adopta el nombre Web Warriors y continúa en su propia serie (2015-2016).",
+  "visual": [
+    "Trono Siege Perilous: silla verde azulada de respaldo alto con runas, rodeada de cables",
+    "Casco metálico colgado del techo sobre el trono, con rayos blancos y celestes",
+    "La Web: campo de energía en forma de telaraña luminosa dentro de un laboratorio pálido",
+    "Cementerio boscoso en tonos turquesa bajo la lluvia, con lápidas grises",
+    "Cartel verde de la empresa con el rostro de Osborn sobre edificios de ladrillo",
+    "Puente colgante azul de noche, con villanos en planeadores de Duende",
+    "Seis siluetas arácnidas distintas: capucha blanca y rosa, gabardina negra, cerdo, pantalón blanco indio, rojo y azul británico, traje negro"
+  ],
+  "claims": [
+    {
+      "text": "Osborn es alcalde y también barón del dominio.",
+      "status": "tercero",
+      "url": "https://comicsverse.com/secret-wars-spider-verse-1-review/"
+    },
+    {
+      "text": "El Spider-Man que Osborn mató era Ben Reilly; Peter ya estaba retirado.",
+      "status": "verificado",
+      "url": "https://www.cbr.com/spider-verse-5/"
+    },
+    {
+      "text": "El puente se identifica como Brooklyn (SpiderFan) o George Washington (AICN); no vi un rótulo en la página.",
+      "status": "por confirmar",
+      "url": "https://spiderfan.org/review/comics/spider_verse_v2/004.html"
+    },
+    {
+      "text": "El propio cómic alterna Oscorp y Ozcorp en los resúmenes de los números 4 y 5.",
+      "status": "verificado",
+      "url": "https://www.cbr.com/spider-verse-5/"
+    },
+    {
+      "text": "Las reseñas ordenan de distinta manera la explosión del trono y el intento final de Osborn.",
+      "status": "por confirmar",
+      "url": "https://www.spidermancrawlspace.com/2015/09/spider-verse-secret-wars-miniseries-1-5-review-spoilers/"
+    },
+    {
+      "text": "La designación Tierra-22191 proviene de guías de aficionados.",
+      "status": "tercero",
+      "url": "https://multiverseatlas.app/territories/arachnia/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "CBR: páginas de muestra del número 2",
+      "url": "https://www.cbr.com/spider-verse-2/"
+    },
+    {
+      "title": "CBR: páginas de muestra del número 3",
+      "url": "https://www.cbr.com/spider-verse-3/"
+    },
+    {
+      "title": "CBR: páginas de muestra del número 4",
+      "url": "https://www.cbr.com/spider-verse-4/"
+    },
+    {
+      "title": "CBR: páginas de muestra del número 5",
+      "url": "https://www.cbr.com/spider-verse-5/"
+    },
+    {
+      "title": "SpiderFan: reseña del número 1",
+      "url": "https://spiderfan.org/review/comics/spider_verse_v2/001.html"
+    },
+    {
+      "title": "SpiderFan: reseña del número 2",
+      "url": "https://spiderfan.org/review/comics/spider_verse_v2/002.html"
+    },
+    {
+      "title": "SpiderFan: reseña del número 3",
+      "url": "https://spiderfan.org/review/comics/spider_verse_v2/003.html"
+    },
+    {
+      "title": "SpiderFan: reseña del número 4",
+      "url": "https://spiderfan.org/review/comics/spider_verse_v2/004.html"
+    },
+    {
+      "title": "SpiderFan: reseña del número 5",
+      "url": "https://spiderfan.org/review/comics/spider_verse_v2/005.html"
+    },
+    {
+      "title": "Crawlspace: reseña de la miniserie",
+      "url": "https://www.spidermancrawlspace.com/2015/09/spider-verse-secret-wars-miniseries-1-5-review-spoilers/"
+    },
+    {
+      "title": "ComicsVerse: reseña del número 1",
+      "url": "https://comicsverse.com/secret-wars-spider-verse-1-review/"
+    },
+    {
+      "title": "Wikipedia: Spider-Verse",
+      "url": "https://en.wikipedia.org/wiki/Spider-Verse"
+    },
+    {
+      "title": "Ain’t It Cool News: guía de Battleworld",
+      "url": "http://legacy.aintitcool.com/node/72851"
+    },
+    {
+      "title": "Multiverse Atlas",
+      "url": "https://multiverseatlas.app/territories/arachnia/"
+    },
+    {
+      "title": "Mapa promocional de Battleworld",
+      "url": "https://media.aintitcool.com/media/uploads/staticserver/assets2012/aicncomics/battleworldmap.jpg"
+    }
+  ]
+}

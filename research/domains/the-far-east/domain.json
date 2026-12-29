@@ -1,0 +1,169 @@
+{
+  "n": 24,
+  "slug": "the-far-east",
+  "name": "The Far East",
+  "origin": {
+    "universe": "Tierra-200100",
+    "work": "Where Monsters Dwell (aventura de época con Phantom Eagle)",
+    "year": "2015",
+    "text": "No adapta una saga concreta. Recupera a Karl Kaufmann, el Phantom Eagle, creado en 1968 y reinterpretado por Garth Ennis en War Is Hell (2008). En 2015 es un aviador buscavidas en un Lejano Oriente de los años veinte, contado como parodia de las aventuras coloniales."
+  },
+  "places": [
+    {
+      "name": "El campamento aéreo",
+      "text": "Pista improvisada con carpas, barriles y cobertizos de lámina donde Karl conoce a Clemmie."
+    },
+    {
+      "name": "Singapur",
+      "text": "Destino pactado del vuelo, al que nunca llegan."
+    },
+    {
+      "name": "La isla de excremento",
+      "text": "Islote donde Karl cae al final y encuentra a la mujer que abandonó; se presume que pertenece a este dominio."
+    }
+  ],
+  "people": [
+    {
+      "name": "Karl Kaufmann, Phantom Eagle",
+      "role": "Piloto veterano de la Primera Guerra Mundial que vive de engaños."
+    },
+    {
+      "name": "Clementine «Clemmie» Franklin-Cox",
+      "role": "Viajera adinerada en apariencia que contrata el vuelo; en realidad huye por la muerte de su marido."
+    },
+    {
+      "name": "La Princesa",
+      "role": "Joven local embarazada a la que Karl engaña y abandona; reaparece con el hijo de ambos."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "La deuda de Karl",
+      "text": "Karl engaña a la Princesa, que espera un hijo suyo, y busca la manera más rápida de irse."
+    },
+    {
+      "title": "Una clienta oportuna",
+      "text": "Clemmie llega al campamento y le paga para que la lleve a Singapur."
+    },
+    {
+      "title": "Vuelo hacia la tormenta",
+      "text": "El biplano cruza la selva y un temporal los saca de ruta. Al salir de las nubes están en el territorio de los dinosaurios."
+    },
+    {
+      "title": "El castigo final",
+      "text": "Tras escapar del valle, Karl cae al mar y llega a una isla cubierta de excremento, donde lo esperan la Princesa y su bebé."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Where Monsters Dwell",
+      "issues": "#1-5",
+      "writer": "Garth Ennis",
+      "artist": "Russ Braun; color de Dono Sánchez Almara; portadas de Frank Cho",
+      "date": "2015-05",
+      "url": "https://www.goodreads.com/book/show/25319045-where-monsters-dwell"
+    }
+  ],
+  "links": [
+    {
+      "to": 25,
+      "text": "El vuelo a Singapur termina en Valley of Flame, donde ocurre casi toda la serie."
+    }
+  ],
+  "aftermath": "Karl queda varado en la isla sin medio para salir. Ninguna historia encontrada muestra qué pasó con el dominio.",
+  "visual": [
+    "Biplano de los años veinte con escarapelas en las alas y ametralladora trasera",
+    "Campamento aéreo con carpas de lona, barriles, cajas y techos de lámina",
+    "Río serpenteante entre colinas cubiertas de selva",
+    "Muro de nubes negras partido por un rayo azul, con el avión diminuto delante",
+    "Gorro de cuero, gafas de aviador y bufanda blanca de Karl",
+    "Sombrero ancho, maleta de cuero y ropa de viaje de Clemmie",
+    "Luz dorada y sepia en tierra; azul frío y lluvia en el aire"
+  ],
+  "claims": [
+    {
+      "text": "The Far East es el punto de partida; la jungla con dinosaurios y guerreras corresponde a Valley of Flame.",
+      "status": "verificado",
+      "url": "https://www.dontforgetatowel.com/where-monsters-dwell-1-one-of-the-only-secret-wars-title-that-matters/"
+    },
+    {
+      "text": "La designación del dominio: Wikipedia asigna 200100 a The Far East y 200111 a Valley of Flame, mientras que otra base de datos da 200111 a The Far East.",
+      "status": "por confirmar",
+      "url": "https://en.m.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "text": "Tierra-200111 es también la designación del Phantom Eagle de War Is Hell, lo que haría pensar en un intercambio entre los dos dominios.",
+      "status": "por confirmar",
+      "url": "http://www.marvunapp.com/Appendix4/phantomeagle.htm"
+    },
+    {
+      "text": "Port Song, Shanghái y Malaya forman parte del dominio. Solo aparecieron en resúmenes de buscador, no en una página leída.",
+      "status": "por confirmar",
+      "url": "https://en.m.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "text": "La segunda historia de Secret Wars Journal #5 tiene una escena en The Far East con Devil Dinosaur.",
+      "status": "por confirmar",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13069"
+    },
+    {
+      "text": "Ninguna fuente consultada identifica a un barón.",
+      "status": "tercero",
+      "url": "https://multiverseatlas.app/territories/the-far-east/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Nota oficial de Marvel, reproducida por Don’t Forget a Towel",
+      "url": "https://www.dontforgetatowel.com/where-monsters-dwell-1-one-of-the-only-secret-wars-title-that-matters/"
+    },
+    {
+      "title": "ComicsAlliance, anuncio de la serie",
+      "url": "https://comicsalliance.com/garth-ennis-russ-braun-secret-wars-where-monsters-dwell/"
+    },
+    {
+      "title": "Bam Smack Pow, reseña del #1",
+      "url": "https://bamsmackpow.com/2015/05/29/where-monsters-dwell-1-review-garth-ennis-plus-adventure-comic-equals-satisfaction/"
+    },
+    {
+      "title": "SciFiPulse, reseña del #2",
+      "url": "https://www.scifipulse.net/in-review-where-monsters-dwell-2/"
+    },
+    {
+      "title": "SciFiPulse, reseña del #3",
+      "url": "https://www.scifipulse.net/in-review-where-monsters-dwell-3/"
+    },
+    {
+      "title": "Comic Crusaders, reseña del #4",
+      "url": "https://comiccrusaders.com/comic-books/reviews/review-where-monsters-dwell-4/"
+    },
+    {
+      "title": "Comunidad de CBR, comentarios sobre el #5",
+      "url": "https://community.cbr.com/threads/where-monsters-dwell-5-discussion.60441/"
+    },
+    {
+      "title": "Sam Quixote, reseña del tomo",
+      "url": "https://samquixote.blogspot.com/2016/02/where-monsters-dwell-phantom-eagle.html"
+    },
+    {
+      "title": "ComicsAlliance, guía del mapa",
+      "url": "https://comicsalliance.com/battleworld-theme-park-map-secret-wars-clues/"
+    },
+    {
+      "title": "Wikipedia, tabla de dominios",
+      "url": "https://en.m.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "title": "Wikipedia, Phantom Eagle",
+      "url": "https://en.wikipedia.org/wiki/Phantom_Eagle"
+    },
+    {
+      "title": "Marvunapp, Phantom Eagle",
+      "url": "http://www.marvunapp.com/Appendix4/phantomeagle.htm"
+    },
+    {
+      "title": "Multiverse Atlas, The Far East",
+      "url": "https://multiverseatlas.app/territories/the-far-east/"
+    }
+  ]
+}

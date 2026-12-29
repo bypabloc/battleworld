@@ -1,0 +1,24 @@
+# Research ledger — Battleworld
+
+Estados: pending · in progress · done · blocked · fuera de alcance
+Creado: 2026/12/27
+
+Solo investigación. Las tareas accionables van en TODO/. Las celdas apuntan a la carpeta, nunca a un informe.
+
+## Matriz
+
+| Dimensión | Estado |
+|---|---|
+| 1. Dominios de 2015 | done |
+| 2. Geografía | done |
+| 3. Battleworld en el cine | done, se revisa con cada noticia |
+
+## Registro
+
+Máx. 30 filas; las más antiguas pasan a ledger-archive/YYYY-MM.md.
+
+| Fecha | Tema | Estado | Veredicto | Carpeta |
+|---|---|---|---|---|
+| 2026/12/27 | Dominios | done | 41 numerados más Knowhere, con ficha por dominio | research/domains/ |
+| 2026/12/27 | Geografía | done | Se sigue el mapa final de Secret Wars #2 | research/geography/ |
+| 2026/12/27 | Cine | done | Tres regiones nombradas, dos según la prensa | research/cinema/ |

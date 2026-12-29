@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // Static site only: no Worker script, so requests to files are free.
+  "name": "battleworld",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./dist", "not_found_handling": "none" },
+  "routes": [{ "pattern": "battleworld.the-full-stack.com", "custom_domain": true }]
+}

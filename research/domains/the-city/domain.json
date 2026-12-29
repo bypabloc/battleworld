@@ -1,0 +1,247 @@
+{
+  "n": 21,
+  "slug": "the-city",
+  "name": "The City",
+  "origin": {
+    "universe": "Tierra-25315 (Yinsen City) y Tierra-32134 (Mondo City); Holy Wood y Forest Hills, sin designación publicada",
+    "work": "The Korvac Saga, Avengers #167-177",
+    "year": "1978",
+    "text": "No nace de una sola saga: une cuatro subdominios. Forest Hills y Holy Wood reinventan la saga de Korvac, donde los Avengers y los Guardians rastreaban a un hombre con poder divino; en 2015 Korvac es un gobernante feudal que oculta ese poder. Yinsen City y Mondo City vienen de otras dos realidades: una en la que Ho Yinsen fue Iron Man y otra gobernada por jueces policiales."
+  },
+  "places": [
+    {
+      "name": "Forest Hills",
+      "text": "Reino de Michael Korvac, con calles y autos de Manhattan, aire de fines de los setenta y política de corte medieval."
+    },
+    {
+      "name": "Holy Wood",
+      "text": "Reino vecino de Simon Williams, una ciudad de clases muy marcadas que compite con Forest Hills."
+    },
+    {
+      "name": "Yinsen City",
+      "text": "Baronía próspera, pacífica y autosuficiente, rodeada de muros gruesos de concreto."
+    },
+    {
+      "name": "Mondo City",
+      "text": "Futurópolis policial dominada por un consejo de siete Bosses, inspirada en las historias de Judge Dredd."
+    },
+    {
+      "name": "El muro de Yinsen City",
+      "text": "Barrera de concreto con ventana de policarbonato que da a un páramo y a The Warzone."
+    }
+  ],
+  "people": [
+    {
+      "name": "Michael Korvac",
+      "role": "Barón de Forest Hills; esconde a Doom que conserva parte de un poder cósmico."
+    },
+    {
+      "name": "Carina Walters",
+      "role": "Esposa de Korvac; la locura la alcanza y la convierte en monstruo."
+    },
+    {
+      "name": "Simon Williams (Wonder Man)",
+      "role": "Señor de Holy Wood y rival político de Korvac."
+    },
+    {
+      "name": "Major Victory",
+      "role": "Dirige a los Guardians, la guardia de élite de Korvac."
+    },
+    {
+      "name": "Captain Marvel",
+      "role": "Líder de los Avengers de Holy Wood; también se contagia."
+    },
+    {
+      "name": "Ho Yinsen",
+      "role": "Barón de Yinsen City con armadura de Iron Man; muere en la invasión."
+    },
+    {
+      "name": "Faiza Hussain (Captain Britain)",
+      "role": "Portadora de Excalibur; rompe el muro y niega que Doom sea un dios."
+    },
+    {
+      "name": "She-Hulk",
+      "role": "Thor regional con un mazo de juez; Doom le quita el cargo."
+    },
+    {
+      "name": "Boss Hill",
+      "role": "Baronesa y Thor de Mondo City, versión de Maria Hill."
+    },
+    {
+      "name": "Hobie Brown (Spider Hero), Antonia Yinsen (Kid Rescue) y White Tiger",
+      "role": "Los Defenders que cuidan Yinsen City."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "Cumbre en Forest Hills",
+      "text": "Korvac recibe a Williams y a sus Avengers para negociar, mientras un mal hace que la gente recuerde el mundo anterior y se vuelva monstruosa."
+    },
+    {
+      "title": "La víctima inesperada",
+      "text": "Guardians y Avengers matan juntos a una criatura y después descubren que era Carina, que recordaba un cielo con estrellas."
+    },
+    {
+      "title": "El secreto de Korvac",
+      "text": "Los equipos averiguan que Korvac fue un ser cósmico que aceptó reducirse ante Doom. La locura nace de ese poder que intenta volver a él."
+    },
+    {
+      "title": "Forest Hills arde",
+      "text": "Los Thors queman el reino entero. Korvac finge su muerte para que sus Guardians escapen."
+    },
+    {
+      "title": "Excalibur contra el muro",
+      "text": "En la otra mitad del dominio, Faiza abre a espadazos la barrera de Yinsen City y contagia sus dudas a los Defenders."
+    },
+    {
+      "title": "Doom derriba la frontera",
+      "text": "Como castigo, Doom tira el muro con Mondo City. Los Bosses y el tanque War Machine invaden, matan a Yinsen y capturan a Faiza."
+    },
+    {
+      "title": "Un trato en vez de venganza",
+      "text": "Faiza escapa, vence a Boss Hill y la perdona. Después ofrece compartir la tecnología de Yinsen City y Doom lo aprueba."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Korvac Saga",
+      "issues": "#1-4",
+      "writer": "Dan Abnett",
+      "artist": "Otto Schmidt",
+      "date": "2015-06",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/korvac-saga-(2015)/1"
+    },
+    {
+      "title": "Captain Britain and the Mighty Defenders",
+      "issues": "#1-2",
+      "writer": "Al Ewing",
+      "artist": "Alan Davis (tintas de Mark Farmer)",
+      "date": "2015-07",
+      "url": "https://www.marvel.com/comics/issue/51567/read"
+    }
+  ],
+  "links": [
+    {
+      "to": 22,
+      "text": "The Warzone colinda con Yinsen City: Faiza llega desde allí y cruza el muro prohibido."
+    },
+    {
+      "to": 41,
+      "text": "Forest Hills teme las amenazas que vienen de más allá de The Shield."
+    },
+    {
+      "to": 20,
+      "text": "Manhattan es vecino directo en el mapa de 2015."
+    },
+    {
+      "to": 15,
+      "text": "Higher Avalon es vecino directo en el mapa de 2015."
+    }
+  ],
+  "aftermath": "Holy Wood y Forest Hills figuran como destruidos. Yinsen City y Mondo City terminan en paz. En la serie Battleworld de 2025 aparece otro mundo, creado por Korvac, con una Forest Hills nueva.",
+  "visual": [
+    "Forest Hills: barrio neoyorquino con autos y edificios modernos, aire de fines de los setenta y trato de corte feudal",
+    "Korvac como silueta gigante de energía azul con bordes blancos y líneas rojas, sobre un cielo estrellado (portada de Korvac Saga #1)",
+    "Muro alto de concreto con ventana de policarbonato, abierto por un tajo de espada",
+    "Excalibur: hoja recta que brilla en blanco azulado; la porta Faiza con túnica y capucha blancas",
+    "War Machine, tanque verde oliva enorme con una docena de cañones al frente, orugas, un taladro y una sierra circular",
+    "Mondo City de noche: horizonte denso de torres con ventanas encendidas en tonos verde azulado",
+    "Bosses con hombreras enormes y cascos con forma de bala; Boss Hill suma capa roja y martillo cuadrado de Thor",
+    "Mazo de juez de madera y metal con un nudo de tres puntas que brilla en verde",
+    "Bandera británica recién hecha que ondea al final"
+  ],
+  "claims": [
+    {
+      "text": "Ho Yinsen es barón de Yinsen City; Boss Hill es baronesa y Thor de Mondo City.",
+      "status": "tercero",
+      "url": "https://thebrownbagaeccb.blogspot.com/2016/03/captain-britain-and-mighty-defenders-2.html"
+    },
+    {
+      "text": "Wikipedia asigna a Boss Hill también Yinsen City; las reseñas del número 1 dan como barón a Ho Yinsen. Podría reflejar la situación tras su muerte.",
+      "status": "por confirmar",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars"
+    },
+    {
+      "text": "Los Thors arrasan Forest Hills y Korvac finge su muerte para salvar a sus Guardians.",
+      "status": "tercero",
+      "url": "https://bamsmackpow.com/2015/09/12/secret-wars-battle-report-week-nineteen"
+    },
+    {
+      "text": "Doom usó a los Defenders como prueba de cómo sería la paz sin muros.",
+      "status": "tercero",
+      "url": "https://bamsmackpow.com/2015/08/22/secret-wars-battle-report-week-sixteen"
+    },
+    {
+      "text": "Yinsen City procede de Iron Man: Fatal Frontier y Mondo City de Dark Avengers; solo lo vimos en un resumen de buscador de TV Tropes.",
+      "status": "por confirmar",
+      "url": "https://www.tvtropes.org/pmwiki/pmwiki.php/ComicBook/CaptainBritainAndTheMightyDefenders"
+    },
+    {
+      "text": "No hay un número de Tierra publicado para Holy Wood ni Forest Hills en las fuentes consultadas.",
+      "status": "tercero",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia, Secret Wars (tabla de dominios de Battleworld)",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars"
+    },
+    {
+      "title": "Wikipedia, Secret Wars (2015)",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+    },
+    {
+      "title": "Multiverse Atlas (sitio de aficionados)",
+      "url": "https://multiverseatlas.app/territories/the-city/"
+    },
+    {
+      "title": "Mapa oficial con números, vía ComicBook.com (nov. 2014)",
+      "url": "https://comicbook.com/comicbook/news/marvel-releases-labeled-battleworld-map-for-secret-wars/"
+    },
+    {
+      "title": "CBR, entrevista a Dan Abnett (mar. 2015)",
+      "url": "https://www.cbr.com/abnetts-korvac-saga-mashes-medieval-intrigue-modern-heroics-secret-wars/"
+    },
+    {
+      "title": "Bam Smack Pow, Battle Report semana eight",
+      "url": "https://bamsmackpow.com/2015/11/12/secret-wars-battle-report-week-twenty-eight"
+    },
+    {
+      "title": "Bam Smack Pow, Battle Report semana eleven",
+      "url": "https://bamsmackpow.com/2015/07/18/secret-wars-battle-report-week-eleven"
+    },
+    {
+      "title": "Bam Smack Pow, Battle Report semana fifteen",
+      "url": "https://bamsmackpow.com/2015/08/15/secret-wars-battle-report-week-fifteen"
+    },
+    {
+      "title": "Bam Smack Pow, Battle Report semana sixteen",
+      "url": "https://bamsmackpow.com/2015/08/22/secret-wars-battle-report-week-sixteen"
+    },
+    {
+      "title": "Bam Smack Pow, Battle Report semana nineteen",
+      "url": "https://bamsmackpow.com/2015/09/12/secret-wars-battle-report-week-nineteen"
+    },
+    {
+      "title": "Graphic Policy, reseña de Captain Britain #1",
+      "url": "https://graphicpolicy.com/2015/07/18/review-captain-britain-and-the-mighty-defenders-1/"
+    },
+    {
+      "title": "SpiderFan, reseña de Captain Britain #1",
+      "url": "https://spiderfan.org/review/comics/captain_britain_defenders/001.html"
+    },
+    {
+      "title": "SpiderFan, reseña de Captain Britain #2",
+      "url": "https://spiderfan.org/review/comics/captain_britain_defenders/002.html"
+    },
+    {
+      "title": "The Brown Bag, reseña de Captain Britain #1",
+      "url": "https://thebrownbagaeccb.blogspot.com/2016/01/captain-britain-and-mighty-defenders-1.html"
+    },
+    {
+      "title": "The Brown Bag, reseña de Captain Britain #2",
+      "url": "https://thebrownbagaeccb.blogspot.com/2016/03/captain-britain-and-mighty-defenders-2.html"
+    }
+  ]
+}

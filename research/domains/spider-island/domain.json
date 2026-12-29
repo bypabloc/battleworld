@@ -1,0 +1,233 @@
+{
+  "n": 7,
+  "slug": "spider-island",
+  "name": "Spider-Island",
+  "origin": {
+    "universe": "Tierra-19919",
+    "work": "Spider-Island (The Amazing Spider-Man #666-673)",
+    "year": "2011",
+    "text": "En la saga original, los experimentos del Jackal y la Reina dan poderes arácnidos a la gente de Manhattan; Kaine mata a la Reina y Peter Parker revierte la mutación con la antena del Empire State. En 2015 la Reina ganó: Manhattan quedó bajo su control y Spider-Man figura como muerto."
+  },
+  "places": [
+    {
+      "name": "Manhattan infestada",
+      "text": "Rascacielos y calles cubiertos de telarañas, patrullados por ciudadanos convertidos en monstruos arácnidos."
+    },
+    {
+      "name": "Horizon Labs",
+      "text": "Laboratorio donde supuestamente se guarda una cura; resulta ser una trampa y queda en ruinas."
+    },
+    {
+      "name": "Instalación de A.I.M.",
+      "text": "Base que la resistencia asalta para liberar a Stegron y donde encuentra vivo a Peter Parker."
+    },
+    {
+      "name": "Ruinas de la Mansión de los Avengers",
+      "text": "El tercer subsótano, antes zona de pruebas de armas, sirve de refugio a la resistencia y a los civiles."
+    },
+    {
+      "name": "Museo de Historia Natural",
+      "text": "Stegron revive aquí los fósiles de dinosaurio para distraer al ejército de la Reina."
+    },
+    {
+      "name": "Torre de los Avengers",
+      "text": "Fortaleza de la Reina y escenario del asalto final."
+    }
+  ],
+  "people": [
+    {
+      "name": "Agent Venom (Flash Thompson)",
+      "role": "Líder de la resistencia, inmune gracias al simbionte; muere para derrotar a la Reina."
+    },
+    {
+      "name": "Spider Queen (Adriana Soria)",
+      "role": "Primera gobernante: controla las mentes de los infectados y termina convertida en una araña gigante."
+    },
+    {
+      "name": "Peter Parker",
+      "role": "Prisionero al que todos creían muerto; deja el mando a Flash y al final Doom lo hace barón."
+    },
+    {
+      "name": "Tony Stark",
+      "role": "Vengador infectado que se vuelve Iron Goblin y se sacrifica para que los demás escapen."
+    },
+    {
+      "name": "Stegron",
+      "role": "Científico hombre dinosaurio que aporta el rayo de regresión y el ejército de dinosaurios."
+    },
+    {
+      "name": "Capitán América, Hulk y Captain Marvel",
+      "role": "Avengers liberados del virus al convertirlos en hombre lobo, lagarto y vampira."
+    },
+    {
+      "name": "Spider-Woman y Vision",
+      "role": "Núcleo original de la resistencia junto a Flash."
+    },
+    {
+      "name": "Mary Jane, Betty Brant, Sharon Carter y Carlie Cooper",
+      "role": "Infectadas y luego curadas como mujeres lagarto que se suman a la lucha."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "La Reina ya ganó",
+      "text": "Con casi toda la ciudad infectada, Flash, Spider-Woman y Vision resisten desde un antiguo escondite de S.H.I.E.L.D."
+    },
+    {
+      "title": "Trampa en Horizon Labs",
+      "text": "Flash cae en una emboscada de los Avengers infectados y les aplica otras mutaciones de monstruo para romper el control de la Reina."
+    },
+    {
+      "title": "Nace el Iron Goblin",
+      "text": "Stark queda libre con la fórmula del Duende, pero pierde estabilidad. El grupo asalta una base de A.I.M. y rescata a Stegron y a Peter Parker."
+    },
+    {
+      "title": "El sacrificio de Stark",
+      "text": "Unos rastreadores ocultos en las amigas de Peter llevan al enemigo hasta el refugio. Stark muere frenando a Giant-Man con la espada de ébano."
+    },
+    {
+      "title": "Dinosaurios contra arañas",
+      "text": "Stegron revive los fósiles del museo mientras Flash ataca la Torre de los Avengers. La Reina responde mutando en una araña colosal."
+    },
+    {
+      "title": "La última orden de Flash",
+      "text": "Flash envía el simbionte a dominar el cuerpo de la Reina y los dinosaurios la rematan. Sin su protección, él muere por las heridas."
+    },
+    {
+      "title": "Peter, nuevo barón",
+      "text": "Un Thor dinosaurio llega días después a nombrar gobernante y elige a Peter. La gente sigue mutada, pero con voluntad propia."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Spider-Island",
+      "issues": "#1-5",
+      "writer": "Christos Gage",
+      "artist": "Paco Diaz",
+      "date": "2015-07",
+      "url": "https://www.cbr.com/spider-island-5/"
+    }
+  ],
+  "links": [
+    {
+      "to": 16,
+      "text": "El otro dominio lleno de arácnidos: allí son héroes perdidos; aquí, una plaga."
+    },
+    {
+      "to": 8,
+      "text": "Otra Nueva York centrada en un Peter Parker que perdió y se ocultó."
+    },
+    {
+      "to": 4,
+      "text": "En el mapa promocional es una isla frente a la costa norte, cerca de Egyptia."
+    },
+    {
+      "to": 9,
+      "text": "También está frente a la costa de la Inglaterra del rey Jacobo, sin frontera terrestre."
+    },
+    {
+      "to": 17,
+      "text": "El primer número de Little Marvel parodia un barrio repleto de héroes arácnidos."
+    }
+  ],
+  "aftermath": "Al cierre de la miniserie Manhattan queda libre, con Peter como barón y una población que elige qué clase de monstruo ser. No encontré una historia posterior propia del dominio; como el resto de Battleworld, desaparece al final de Secret Wars.",
+  "visual": [
+    "Rascacielos de Manhattan unidos por mantos de telaraña gris verdosa, con vehículos colgados en ella",
+    "Cielo de atardecer naranja intenso sobre calles verde oscuro",
+    "Reina como araña gigante azul acero, de patas segmentadas, encaramada en lo alto de la ciudad",
+    "Ciudadanos deformes de piel marrón, con varios ojos negros y brazos extra",
+    "Mansión de los Avengers en ruinas: fachada rota entre árboles y edificios de piedra",
+    "Agent Venom: traje negro con una araña blanca en el pecho; en el final, contornos naranja brillante",
+    "Avengers monstruo: Capitán América lobo con escudo, Hulk lagarto e Iron Man con cabeza de araña"
+  ],
+  "claims": [
+    {
+      "text": "El dominio cuenta qué habría pasado si la Reina hubiera ganado en 2011.",
+      "status": "verificado",
+      "url": "https://en.wikipedia.org/wiki/Spider-Island"
+    },
+    {
+      "text": "Peter Parker es nombrado barón después de la muerte de la Reina.",
+      "status": "tercero",
+      "url": "https://spiderfan.org/review/comics/spiderisland_secretwars/005.html"
+    },
+    {
+      "text": "La base de A.I.M. asaltada en el número 2 es una instalación más y no la fortaleza principal: así la describe el resumen impreso en el número 4.",
+      "status": "verificado",
+      "url": "https://www.cbr.com/spider-island-4/"
+    },
+    {
+      "text": "El mapa promocional de Marvel lo rotula Spider-Land; la serie usa Spider-Island.",
+      "status": "verificado",
+      "url": "https://media.aintitcool.com/media/uploads/staticserver/assets2012/aicncomics/battleworldmap.jpg"
+    },
+    {
+      "text": "La historia de respaldo de Mayday Parker transcurre en el universo MC2 y no en este dominio.",
+      "status": "tercero",
+      "url": "https://amazingspidertalk.com/2015/07/spider-island-1-review/"
+    },
+    {
+      "text": "La designación Tierra-19919 proviene de guías de aficionados; no la vi impresa en el cómic.",
+      "status": "tercero",
+      "url": "https://multiverseatlas.app/territories/spider-island/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "CBR: páginas de muestra del número 2",
+      "url": "https://www.cbr.com/spider-island-2/"
+    },
+    {
+      "title": "CBR: páginas de muestra del número 4",
+      "url": "https://www.cbr.com/spider-island-4/"
+    },
+    {
+      "title": "CBR: páginas de muestra del número 5",
+      "url": "https://www.cbr.com/spider-island-5/"
+    },
+    {
+      "title": "Bloody Disgusting: páginas de muestra del número 1",
+      "url": "https://bloody-disgusting.com/news/3349320/first-look-marvels-spider-island-1/"
+    },
+    {
+      "title": "SpiderFan: reseña del número 1",
+      "url": "https://spiderfan.org/review/comics/spiderisland_secretwars/001.html"
+    },
+    {
+      "title": "SpiderFan: reseña del número 2",
+      "url": "https://spiderfan.org/review/comics/spiderisland_secretwars/002.html"
+    },
+    {
+      "title": "SpiderFan: reseña del número 3",
+      "url": "https://spiderfan.org/review/comics/spiderisland_secretwars/003.html"
+    },
+    {
+      "title": "SpiderFan: reseña del número 4",
+      "url": "https://spiderfan.org/review/comics/spiderisland_secretwars/004.html"
+    },
+    {
+      "title": "SpiderFan: reseña del número 5",
+      "url": "https://spiderfan.org/review/comics/spiderisland_secretwars/005.html"
+    },
+    {
+      "title": "Crawlspace: reseña del número 4",
+      "url": "https://www.spidermancrawlspace.com/2015/09/spider-island-4-2015-review-spoilers/"
+    },
+    {
+      "title": "Crawlspace: reseña del número 5",
+      "url": "https://www.spidermancrawlspace.com/2015/10/spider-island-5-review/"
+    },
+    {
+      "title": "Wikipedia: Spider-Island",
+      "url": "https://en.wikipedia.org/wiki/Spider-Island"
+    },
+    {
+      "title": "Multiverse Atlas",
+      "url": "https://multiverseatlas.app/territories/spider-island/"
+    },
+    {
+      "title": "Mapa promocional de Battleworld",
+      "url": "https://media.aintitcool.com/media/uploads/staticserver/assets2012/aicncomics/battleworldmap.jpg"
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "n": 1,
+  "slug": "greenland",
+  "name": "Greenland",
+  "origin": {
+    "universe": "Tierra-71612",
+    "work": "Planet Hulk",
+    "year": "2006-2007",
+    "text": "En la saga original, Hulk es desterrado al planeta Sakaar, pelea como gladiador y derroca al Red King. La versión de 2015 conserva la arena, la rebelión y el nombre del tirano, pero pone de protagonista a un Capitán América gladiador y convierte el lugar en una región de Battleworld donde la radiación gamma transformó a casi toda la población en Hulks."
+  },
+  "places": [
+    {
+      "name": "Killiseum",
+      "text": "Arena de gladiadores de Arcade, ligada a Doomstadt y no a Greenland: ahí arranca la historia, con gradas llenas, pantallas gigantes y braseros."
+    },
+    {
+      "name": "Red Keep",
+      "text": "Fortaleza del Red King, un castillo de piedra oscura medio en ruinas sobre riscos y escombros."
+    },
+    {
+      "name": "Mud Kingdom",
+      "text": "Reino de barro que rodea la fortaleza, poblado por Hulks tribales; a su alrededor está la fuente de vibranio del Red King."
+    },
+    {
+      "name": "The Barrens",
+      "text": "Páramo que controlan los Tribal Hulks y que hay que cruzar para llegar a la fortaleza."
+    },
+    {
+      "name": "La selva gamma",
+      "text": "Jungla con plantas carnívoras, larvas gigantes y estampidas de Bull Hulks, cortada por ríos y una cascada."
+    },
+    {
+      "name": "Torre de Bannertech Industries",
+      "text": "Edificio alcanzado por la explosión gamma que dio origen al dominio, según la historia corta del número 1."
+    }
+  ],
+  "people": [
+    {
+      "name": "Steve Rogers",
+      "role": "Gladiador estrella del Killiseum; Doom lo manda a matar al Red King y él solo quiere encontrar a Bucky."
+    },
+    {
+      "name": "Devil Dinosaur",
+      "role": "Tiranosaurio rojo, compañero de combate y montura de Steve."
+    },
+    {
+      "name": "Doc Green",
+      "role": "Hulk inteligente que guía a Steve como agente de Strange; al final resulta ser otro Steve Rogers transformado."
+    },
+    {
+      "name": "Red King",
+      "role": "Hulk rojo que gobierna desde el Red Keep y prepara un ejército reforzado con vibranio."
+    },
+    {
+      "name": "Bucky Barnes",
+      "role": "Compañero de Steve, enviado antes con la misma misión; ya estaba muerto cuando empieza la búsqueda."
+    },
+    {
+      "name": "Arcade",
+      "role": "Dueño y presentador del Killiseum."
+    },
+    {
+      "name": "Doctor Doom y Stephen Strange",
+      "role": "Encargan el asesinato y ocultan lo que saben sobre Bucky."
+    },
+    {
+      "name": "Bruce Banner y Amadeus Cho",
+      "role": "Científicos del origen gamma del dominio en la historia corta del número 1."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "La explosión gamma",
+      "text": "Una detonación en la torre de Bannertech, en medio de un conflicto con A.I.M., convierte en Hulks a los habitantes. Las fuentes no coinciden en si la causa fue una bomba robada o una liberación hecha por Amadeus Cho."
+    },
+    {
+      "title": "El gladiador y el encargo",
+      "text": "Steve y Devil vencen en el Killiseum. Steve ataca a Arcade para saber de Bucky, y Doom le ofrece una salida: ir a Greenland y matar al Red King."
+    },
+    {
+      "title": "Entrada a la selva",
+      "text": "Larvas gamma atacan a los viajeros y Doc Green los rescata. Luego sobreviven a una planta carnívora y a una estampida de Bull Hulks lanzándose por una cascada."
+    },
+    {
+      "title": "El cruce del páramo",
+      "text": "Devil pelea con un Sea Hulk cubierto de percebes. Al atravesar los Barrens, los Tribal Hulks capturan a Steve."
+    },
+    {
+      "title": "Asalto al Red Keep",
+      "text": "Steve llega atado a un poste al Mud Kingdom, Doc Green lo libera y Devil arrasa la aldea. Dentro de la fortaleza, el Red King le muestra el brazo metálico de Bucky: lo había matado tiempo atrás."
+    },
+    {
+      "title": "La oferta del tirano",
+      "text": "El Red King afirma que Doom quería muerto a Bucky y propone una alianza con su ejército de vibranio. Steve lo rechaza y lo decapita."
+    },
+    {
+      "title": "El otro Steve",
+      "text": "Doc Green recupera la forma humana y se revela como otro Steve Rogers. El gladiador lo mata, arroja la cabeza del rey a los Hulks y se va al desierto con Devil."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Planet Hulk",
+      "issues": "#1-5",
+      "writer": "Sam Humphries",
+      "artist": "Marc Laming; color de Jordan Boyd; portada del #1 de Mike del Mundo",
+      "date": "2015-05",
+      "url": "https://en.wikipedia.org/wiki/Planet_Hulk"
+    },
+    {
+      "title": "Planet Hulk #1, historia corta sobre el origen de Greenland",
+      "issues": "#1",
+      "writer": "Greg Pak",
+      "artist": "Takeshi Miyazawa; color de Rachelle Rosenberg",
+      "date": "2015-05",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13086"
+    },
+    {
+      "title": "Secret Wars Journal, segunda historia (Doc Samson)",
+      "issues": "#3",
+      "writer": "Scott Aukerman",
+      "artist": "RB Silva",
+      "date": "2015-07",
+      "url": "https://retcon-punch.com/2015/07/03/secret-wars-round-up-issues-released-7115/"
+    }
+  ],
+  "links": [
+    {
+      "to": 2,
+      "text": "Vecino en el mapa y otro dominio de Hulks; una guía posterior dice que Maestro destierra aquí a sus disidentes."
+    },
+    {
+      "to": 3,
+      "text": "El antiguo reino de Steve fue anexado por Holocaust para Apocalypse; de ahí sale como gladiador."
+    },
+    {
+      "to": 19,
+      "text": "La misión se ordena desde la capital de Doom, donde está el Killiseum; Hulks de Greenland participan después en el asalto a Doomstadt."
+    },
+    {
+      "to": 25,
+      "text": "Ambos dominios tienen un Devil Dinosaur; el de Greenland acompaña a Steve."
+    }
+  ],
+  "aftermath": "El Red King muere y el Mud Kingdom queda sin rey. En Secret Wars #7-8 aparecen Hulks en el ataque a Doomstadt encabezado por Maestro. No encontré una historia que muestre el destino final de Greenland.",
+  "visual": [
+    "Tiranosaurio rojo sangre con ojos amarillos y mandíbula abierta, a escala de montura",
+    "Fortaleza de piedra oscura en ruinas (Red Keep) sobre un risco, rodeada de escombros y humo",
+    "Puño verde gigantesco, formado por puños más pequeños, que cae sobre Steve con el escudo en alto en un montículo de escombros (portada del número 1)",
+    "Hacha de doble filo y escudo redondo abollado con estrella",
+    "Aldea de barro y Hulks verdes y rojos con tatuajes tribales y aspecto de orcos",
+    "Selva espesa con plantas carnívoras, larvas grises segmentadas y sangre verde",
+    "Red King: piel rojo anaranjado, melena y barba negras, abrigo con cuello de piel, trono",
+    "Paleta apagada de grises, ocres y verdes, con el rojo del dinosaurio como acento"
+  ],
+  "claims": [
+    {
+      "text": "El Red King muere decapitado por Steve y nadie ocupa el trono en la serie.",
+      "status": "verificado",
+      "url": "https://comiconverse.com/review-planet-hulk-5-4887"
+    },
+    {
+      "text": "Doc Green es otra versión de Steve Rogers.",
+      "status": "verificado",
+      "url": "http://wethenerdy.com/planet-hulk-5-review/"
+    },
+    {
+      "text": "El origen gamma se debe a una bomba (historia corta) o a una liberación hecha por Amadeus Cho; las sinopsis difieren.",
+      "status": "por confirmar",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13086"
+    },
+    {
+      "text": "Maestro usa Greenland como lugar de destierro para disidentes.",
+      "status": "tercero",
+      "url": "https://www.theastromech.com/2026/08/secret-wars-doctor-doom-reading-order-battleworld.html"
+    },
+    {
+      "text": "El Red King monta a Devil Dinosaur. Lo dicen artículos de 2026, pero en las reseñas del cómic Devil es el compañero de Steve.",
+      "status": "por confirmar",
+      "url": "https://mycomicscollection.com/en/blog/red-hulks-dinosaurs-doomsday-scene-comics/"
+    },
+    {
+      "text": "La Tierra Salvaje de la escena poscréditos de Avengers: Doomsday equivale a Greenland. El director solo confirmó que es la Tierra Salvaje.",
+      "status": "por confirmar",
+      "url": "https://screenrant.com/avengers-doomsday-post-credits-scene-red-hulk-secret-wars-russo-brothers/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "CBR, reseña de Planet Hulk #3",
+      "url": "https://www.cbr.com/planet-hulk-3/"
+    },
+    {
+      "title": "CBR, reseña de Planet Hulk #4",
+      "url": "https://www.cbr.com/planet-hulk-4/"
+    },
+    {
+      "title": "ComiConverse, reseña de Planet Hulk #5",
+      "url": "https://comiconverse.com/review-planet-hulk-5-4887"
+    },
+    {
+      "title": "We The Nerdy, reseña de Planet Hulk #1",
+      "url": "https://wethenerdy.com/planet-hulk-1-review/"
+    },
+    {
+      "title": "We The Nerdy, reseña de Planet Hulk #5",
+      "url": "http://wethenerdy.com/planet-hulk-5-review/"
+    },
+    {
+      "title": "Bam Smack Pow, reseña de Planet Hulk #1",
+      "url": "https://bamsmackpow.com/2015/05/28/planet-hulk-1-review/"
+    },
+    {
+      "title": "The Brown Bag, Planet Hulk #2",
+      "url": "https://thebrownbagaeccb.blogspot.com/2015/11/planet-hulk-2-marvel-comics.html"
+    },
+    {
+      "title": "The Brown Bag, Planet Hulk #4",
+      "url": "https://thebrownbagaeccb.blogspot.com/2015/12/planet-hulk-4-marvel-comics.html"
+    },
+    {
+      "title": "Chronology Project, análisis de Planet Hulk",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13086"
+    },
+    {
+      "title": "Wikipedia, Planet Hulk",
+      "url": "https://en.wikipedia.org/wiki/Planet_Hulk"
+    },
+    {
+      "title": "Multiverse Atlas, Greenland",
+      "url": "https://multiverseatlas.app/territories/greenland/"
+    }
+  ]
+}

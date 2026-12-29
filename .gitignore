@@ -1,0 +1,16 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+tmp/
+.env*
+.previous-assets/
+.next-assets/
+.wrangler/
+# Third-party comic art: local reference only, never published (D-0006)
+research/**/*.jpg
+research/**/*.jpeg
+research/**/*.png
+research/**/*.webp
+research/**/*.gif
+research/**/*.pdf

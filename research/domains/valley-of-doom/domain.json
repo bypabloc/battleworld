@@ -1,0 +1,214 @@
+{
+  "n": 6,
+  "slug": "valley-of-doom",
+  "name": "Valley of Doom",
+  "origin": {
+    "universe": "Tierra-51920",
+    "work": "1872 (concepto nuevo de 2015)",
+    "year": "2015",
+    "text": "No adapta una saga anterior: es una versión del oeste creada para Secret Wars. Traslada a los Vengadores y a sus villanos al pueblo de Timely, cuyo nombre recuerda a la antigua editorial de la que nació Marvel."
+  },
+  "places": [
+    {
+      "name": "Timely",
+      "text": "Pueblo minero y ferroviario de fachadas de madera, controlado por el alcalde Fisk."
+    },
+    {
+      "name": "Presa Roxxon",
+      "text": "Dique que desvía el río para la minería y deja sin agua a la gente de Red Wolf; es el objetivo de toda la trama."
+    },
+    {
+      "name": "Río Kirby",
+      "text": "Río del valle dibujado en el mapa de la serie, con nombre en homenaje a Jack Kirby."
+    },
+    {
+      "name": "Minas de plata Roxxon",
+      "text": "Explotación que justifica la presa y sostiene el poder de la compañía."
+    },
+    {
+      "name": "Pym's Hardware",
+      "text": "Ferretería donde se esconden Red Wolf y Natasha en el número 3."
+    },
+    {
+      "name": "Oficina del sheriff y cárcel",
+      "text": "Lugar donde Rogers protege a Red Wolf del linchamiento."
+    },
+    {
+      "name": "Parker Homestead",
+      "text": "Granja marcada en el mapa, hacia donde apunta un guiño del epílogo."
+    }
+  ],
+  "people": [
+    {
+      "name": "Red Wolf",
+      "role": "Cheyene que intenta volar la presa; vence a Fisk y termina como sheriff."
+    },
+    {
+      "name": "Steve Rogers",
+      "role": "Sheriff honesto que impide el linchamiento y muere asesinado en el número 2."
+    },
+    {
+      "name": "Tony Stark",
+      "role": "Inventor alcohólico, culpable por el arma que vendió; construye una armadura de hierro remachado."
+    },
+    {
+      "name": "Bruce Banner",
+      "role": "Boticario que se sacrifica para volar la presa."
+    },
+    {
+      "name": "Natasha Barnes",
+      "role": "Viuda del ayudante Bucky; pelea junto a Red Wolf y mata a Fisk."
+    },
+    {
+      "name": "Wilson Fisk",
+      "role": "Alcalde corrupto al servicio de Roxxon."
+    },
+    {
+      "name": "Bullseye, Elektra, Grizzly y Otto Octavius",
+      "role": "Asesinos contratados por Fisk."
+    },
+    {
+      "name": "Ben Urich",
+      "role": "Periodista y narrador de la historia."
+    },
+    {
+      "name": "Carol Danvers",
+      "role": "Sufragista que entra al gobierno del pueblo al final."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "Un linchamiento frustrado",
+      "text": "Capturan a Red Wolf cuando intenta dinamitar la presa. Rogers evita que lo ahorquen y lo encierra para que tenga un juicio, así que Fisk llama a sus asesinos."
+    },
+    {
+      "title": "La caída del sheriff",
+      "text": "En el duelo de la calle principal, Rogers muere a manos de Fisk y su gente. Red Wolf escapa y Stark, sacudido por la culpa, vuelve a su taller."
+    },
+    {
+      "title": "La estrella cambia de dueño",
+      "text": "Red Wolf toma el sombrero y la placa, mata a Bullseye y recibe ayuda de Natasha y de Stark, que aparece con su armadura humeante."
+    },
+    {
+      "title": "La presa vuela",
+      "text": "Natasha elimina a Simon Williams y a sus hombres. Banner se queda atrás, detona la carga y el río vuelve a correr."
+    },
+    {
+      "title": "Un nuevo orden",
+      "text": "Red Wolf derrota a Fisk y lo arresta, pero Natasha lo mata. Red Wolf queda como sheriff de Timely."
+    }
+  ],
+  "comics": [
+    {
+      "title": "1872",
+      "issues": "#1-4",
+      "writer": "Gerry Duggan",
+      "artist": "Nik Virella; color de Lee Loughridge",
+      "date": "2015-07",
+      "url": "https://en.wikipedia.org/wiki/1872_(comic_book)"
+    },
+    {
+      "title": "Red Wolf (continuación en Tierra-616)",
+      "issues": "#1-6",
+      "writer": "Nathan Edmondson",
+      "artist": "Dalibor Talajic; portadas de Jeffrey Veregge",
+      "date": "2015-12",
+      "url": "https://en.wikipedia.org/wiki/Red_Wolf_(comics)"
+    }
+  ],
+  "links": [
+    {
+      "to": 25,
+      "text": "Un Deadpool con ropa del oeste aparece en Valley of Flame en Secret Wars: Battleworld #3; no es seguro que sea el de Timely."
+    }
+  ],
+  "aftermath": "El río corre de nuevo, Red Wolf es sheriff y Timely cambia de autoridades. Red Wolf pasa después a la Tierra-616, con serie propia y un lugar en Occupy Avengers.",
+  "visual": [
+    "Presa que cierra el río y seca el valle, con una carga explosiva como amenaza",
+    "Calle principal con fachadas falsas de madera, porches, saloon rojizo con balcón y letreros pintados",
+    "Armadura de Stark: hierro remachado, dos chimeneas humeantes y careta amarilla de rejilla",
+    "Estrella de sheriff de cinco puntas sobre sombrero y chaleco",
+    "Red Wolf con pintura blanca en rostro y hombros y medallón de lobo",
+    "Desierto naranja y amarillo con mesetas, saguaros y sombras negras",
+    "Tren, diligencia y minas de plata",
+    "Mapa antiguo con la inscripción «Valley of Doom est. 1872» y la presa encerrada en rojo"
+  ],
+  "claims": [
+    {
+      "text": "1872 no se basa en una saga anterior.",
+      "status": "verificado",
+      "url": "https://www.cbr.com/duggan-brings-old-west-justice-to-secret-wars-in-1872/"
+    },
+    {
+      "text": "El «gobernador Roxxon» es el barón. Roxxon se menciona, pero no aparece en persona; el poder visible es el alcalde Fisk.",
+      "status": "tercero",
+      "url": "https://www.cbr.com/marvel-1872-secret-wars-west/"
+    },
+    {
+      "text": "Fisk mata personalmente a Rogers por la espalda; otra sinopsis se lo atribuye a los asesinos.",
+      "status": "por confirmar",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13023"
+    },
+    {
+      "text": "El Deadpool de Secret Wars: Battleworld #3 es el mismo de Timely.",
+      "status": "por confirmar",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13070"
+    },
+    {
+      "text": "El artista de las portadas: unas fuentes citan a Alex Maleev y otras a Leonard Kirk.",
+      "status": "por confirmar",
+      "url": "https://en.wikipedia.org/wiki/1872_(comic_book)"
+    },
+    {
+      "text": "Un episodio del oeste de What If...? (temporada 3) adapta 1872.",
+      "status": "tercero",
+      "url": "https://en.wikipedia.org/wiki/1872_(comic_book)"
+    }
+  ],
+  "sources": [
+    {
+      "title": "CBR, reseña de 1872 #1",
+      "url": "https://www.cbr.com/1872-1/"
+    },
+    {
+      "title": "CBR, reseña de 1872 #2",
+      "url": "https://www.cbr.com/1872-2/"
+    },
+    {
+      "title": "CBR, reseña de 1872 #3",
+      "url": "https://www.cbr.com/1872-3/"
+    },
+    {
+      "title": "CBR, repaso de 1872",
+      "url": "https://www.cbr.com/marvel-1872-secret-wars-west/"
+    },
+    {
+      "title": "CBR, entrevista con Gerry Duggan",
+      "url": "https://www.cbr.com/duggan-brings-old-west-justice-to-secret-wars-in-1872/"
+    },
+    {
+      "title": "Every Day Is Like Wednesday, reseña del tomo",
+      "url": "https://www.everydayislikewednesday.com/2016/01/review-marvel-1872.html"
+    },
+    {
+      "title": "AV Club, avance de 1872",
+      "url": "https://www.avclub.com/exclusive-marvel-preview-the-avengers-get-a-wild-west-1798281931"
+    },
+    {
+      "title": "Chronology Project, análisis de 1872",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13023"
+    },
+    {
+      "title": "Wikipedia, 1872",
+      "url": "https://en.wikipedia.org/wiki/1872_(comic_book)"
+    },
+    {
+      "title": "Wikipedia, Red Wolf",
+      "url": "https://en.wikipedia.org/wiki/Red_Wolf_(comics)"
+    },
+    {
+      "title": "Multiverse Atlas, Valley of Doom",
+      "url": "https://multiverseatlas.app/territories/valley-of-doom/"
+    }
+  ]
+}

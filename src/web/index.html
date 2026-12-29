@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es-419">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Battleworld: mapa interactivo de Secret Wars</title>
+<meta name="description" content="Explora en 3D los dominios de Battleworld y descubre en qué universo de Marvel se basa cada uno. Se abren territorios nuevos cada mes hasta Avengers: Secret Wars.">
+<meta name="theme-color" content="#16261f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/geo/field.bin" as="fetch" crossorigin>
+</head>
+<body>
+<header class="masthead">
+  <h1>Battleworld</h1>
+  <p id="tagline">Un planeta roto, unido con oro por Doom.</p>
+</header>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Mapa 3D de Battleworld. Flechas para moverte, más y menos para acercarte. Todos los dominios están también en el índice."></div>
+  <div id="labels" aria-hidden="true"></div>
+</main>
+<div class="tools" role="group" aria-label="Controles del mapa">
+  <button id="btn-index" type="button" aria-expanded="false" aria-controls="index">Índice</button>
+  <button id="btn-flat" type="button" aria-pressed="false">Ver plano</button>
+  <button id="btn-all" type="button" aria-pressed="false">Romper los sellos</button>
+  <button id="btn-about" type="button" aria-haspopup="dialog">Acerca de</button>
+  <span class="zoom"><button id="zoom-in" type="button" aria-label="Acercar">+</button><button id="zoom-out" type="button" aria-label="Alejar">−</button></span>
+</div>
+<aside id="index" class="panel" aria-label="Índice de dominios" hidden></aside>
+<aside id="sheet" class="panel" aria-label="Ficha del dominio" hidden></aside>
+<nav id="calendar" aria-label="Calendario de aperturas"></nav>
+<p id="live" class="visually-hidden" role="status"></p>
+<dialog id="intro" aria-labelledby="intro-title">
+  <h2 id="intro-title">Antes de entrar</h2>
+  <p>Este mapa cuenta el final de <cite>Avengers: Doomsday</cite>. Si aún no la has visto, puedes recorrerlo solo con los cómics de 2015.</p>
+  <div class="choices">
+    <button id="enter-all" type="button" class="primary">Ya la vi, entrar</button>
+    <button id="enter-safe" type="button">Entrar sin spoilers</button>
+  </div>
+  <p class="fine">Los primeros dominios ya están abiertos. El resto sigue en porcelana y se abre el día 1 de cada mes de 2027, hasta el estreno de <cite>Avengers: Secret Wars</cite>. Proyecto de fans, sin relación con Marvel ni Disney.</p>
+</dialog>
+<dialog id="about" aria-labelledby="about-title" closedby="any">
+  <div class="panel-head"><h2 id="about-title">Sobre este mapa</h2><button type="button" class="close" aria-label="Cerrar">×</button></div>
+  <p>Lo hace Pablo Contreras, fan de los cómics. No tiene relación con Marvel ni Disney.</p>
+  <h3>Apoya el proyecto</h3>
+  <p>El mapa es gratis y está completo. Tu aporte es voluntario y no desbloquea nada.</p>
+  <ul role="list" class="links">
+    <li><a class="primary" href="https://ko-fi.com/bypabloc" target="_blank" rel="noopener noreferrer">Ko-fi<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+    <li><a class="primary" href="https://buymeacoffee.com/bypablo" target="_blank" rel="noopener noreferrer">Buy Me a Coffee<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+  </ul>
+  <h3>Sígueme</h3>
+  <ul role="list" class="links">
+    <li><a href="https://www.instagram.com/bypabloc/" target="_blank" rel="noopener noreferrer">Instagram<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+    <li><a href="https://github.com/bypabloc" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+  </ul>
+  <h3>Código</h3>
+  <ul role="list" class="links">
+    <li><a href="https://github.com/bypabloc/battleworld" target="_blank" rel="noopener noreferrer">Ver el repositorio<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+  </ul>
+</dialog>
+<noscript><p style="padding:2rem">El mapa necesita JavaScript.</p></noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

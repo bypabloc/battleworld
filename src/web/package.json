@@ -1,0 +1,28 @@
+{
+  "name": "battleworld-map",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "geo": "node scripts/build-geo.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test:e2e": "playwright test",
+    "deploy": "bash scripts/deploy.sh",
+    "research": "node scripts/sync-research.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/grenze-gotisch": "^6.0.0",
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

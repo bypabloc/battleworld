@@ -1,0 +1,233 @@
+{
+  "n": 36,
+  "slug": "bar-sinister",
+  "name": "Bar Sinister",
+  "origin": {
+    "universe": "Tierra-21919",
+    "work": "Uncanny X-Men (etapa de Kieron Gillen)",
+    "year": "2011",
+    "text": "La idea de un Sinister que es una sociedad entera de clones viene de la etapa de Kieron Gillen en Uncanny X-Men. Jonathan Hickman la convierte en 2015 en una isla roja con barón propio. No tiene serie propia."
+  },
+  "places": [
+    {
+      "name": "Isla roja",
+      "text": "Territorio separado de Higher Avalon por mar, con aspecto de cristal rojo."
+    },
+    {
+      "name": "Salón del trono",
+      "text": "Sala donde los clones custodian al barón y adonde llegan los Thors a buscarlo."
+    },
+    {
+      "name": "Cocina y comedor de la corte",
+      "text": "Escenario del relato breve \"Hell's Kitchen\", con platillos hechos de criaturas raras."
+    }
+  ],
+  "people": [
+    {
+      "name": "Mister Sinister",
+      "role": "Barón vanidoso y conspirador; sobrevive a una decapitación y cae ante Holocaust."
+    },
+    {
+      "name": "Clones de Sinister",
+      "role": "Guardia, corte y ejército del barón."
+    },
+    {
+      "name": "Captain Marvel",
+      "role": "Llega desde la Tierra-616; aparece luego con un diamante rojo en la frente y junto a Sinister."
+    },
+    {
+      "name": "Fare-Devil (Matt Murdock)",
+      "role": "Chef de la corte en Secret Wars Journal #2."
+    },
+    {
+      "name": "Collektra (Elektra)",
+      "role": "Cazadora de ingredientes raros; muere y vuelve clonada sin saberlo."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "Los Thors citan al barón",
+      "text": "Dos Thors vuelan a la isla y llevan a Sinister ante Doom. Lo acusan de conspirar contra Higher Avalon y de difamar a la casa Braddock."
+    },
+    {
+      "title": "Duelo en Doomstadt",
+      "text": "Sinister pide un juicio por combate contra Brian Braddock. Pierde la cabeza, se la vuelve a colocar y vence, pero Doom impide que mate a su rival."
+    },
+    {
+      "title": "Castigo público",
+      "text": "Jamie Braddock asume la culpa y termina en The Shield. Sinister también recibe azotes en público."
+    },
+    {
+      "title": "Una heroína en la isla",
+      "text": "Captain Marvel, sobreviviente de la Tierra-616, acaba en Bar Sinister. Más tarde aparece marcada con el diamante rojo."
+    },
+    {
+      "title": "Traición en la guerra",
+      "text": "Doom ordena atacar al Profeta. En plena batalla, los clones se vuelven contra la Goblin Queen y Holocaust decapita a Sinister."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Secret Wars",
+      "issues": "#2, #4-8",
+      "writer": "Jonathan Hickman",
+      "artist": "Esad Ribić",
+      "date": "2015-05",
+      "url": "https://mightyavengers.net/comics/issue/secret-wars-2"
+    },
+    {
+      "title": "Secret Wars Journal (\"Hell's Kitchen\")",
+      "issues": "#2",
+      "writer": "Simon Spurrier",
+      "artist": "Jonathan Marks",
+      "date": "2015-06",
+      "url": "https://chronologyproject.com/phpbb2/viewtopic.php?t=13069"
+    },
+    {
+      "title": "Powers of X",
+      "issues": "#4",
+      "writer": "Jonathan Hickman",
+      "artist": "R.B. Silva",
+      "date": "2019",
+      "url": "https://uncannyxmen.net/comics/issue/powers-of-x-4"
+    }
+  ],
+  "links": [
+    {
+      "to": 15,
+      "text": "La casa Braddock acusa a Sinister, y Brian Braddock pelea contra él ante Doom."
+    },
+    {
+      "to": 12,
+      "text": "La acusación incluye una alianza secreta con Hyperion, de Utopolis."
+    },
+    {
+      "to": 19,
+      "text": "El juicio, el duelo y la batalla final ocurren en territorio de Doom."
+    },
+    {
+      "to": 41,
+      "text": "Jamie Braddock termina en The Shield después del juicio."
+    },
+    {
+      "to": 37,
+      "text": "Los clones traicionan al ejército de la Goblin Queen."
+    },
+    {
+      "to": 3,
+      "text": "Holocaust decapita a Sinister y lleva su cabeza a Apocalypse."
+    },
+    {
+      "to": 14,
+      "text": "Los Thors son quienes lo llevan ante Doom."
+    },
+    {
+      "to": 11,
+      "text": "Vecino según el atlas de fans."
+    },
+    {
+      "to": 1,
+      "text": "Vecino según el atlas de fans."
+    }
+  ],
+  "aftermath": "Powers of X #4 (2019) muestra un Bar Sinister en la Tierra-616, en una isla del Pacífico sur y años antes del presente, con clones y corte de aire victoriano. No queda claro si es un resto de Battleworld o si siempre existió allí.",
+  "visual": [
+    "Isla roja que parece tallada en cristal",
+    "Diamante rojo como emblema en la frente y el pecho",
+    "Capa hecha de tiras, con cuello alto (visible en la versión de 2019)",
+    "Filas de clones idénticos de rostro pálido",
+    "Salón en tonos carmesí",
+    "Cabeza cortada que sigue hablando"
+  ],
+  "claims": [
+    {
+      "text": "La base citaba Mutant Massacre (1986) como origen; las fuentes consultadas remiten a la ciudad de clones de Gillen (2011).",
+      "status": "verificado",
+      "url": "https://www.housetoastonish.com/?p=4747"
+    },
+    {
+      "text": "La base incluía a Mystique; no encontré ninguna fuente que la ubique en este dominio en 2015.",
+      "status": "por confirmar",
+      "url": "https://multiverseatlas.app/territories/bar-sinister/"
+    },
+    {
+      "text": "Las fuentes difieren sobre si Sinister controla a Captain Marvel o ella lo empuja a rebelarse.",
+      "status": "por confirmar",
+      "url": "https://mightyavengers.net/comics/issue/secret-wars-6"
+    },
+    {
+      "text": "En Secret Wars #8 Sinister muere al caerle encima la nave de Maestro.",
+      "status": "por confirmar",
+      "url": "https://mightyavengers.net/comics/issue/secret-wars-8"
+    },
+    {
+      "text": "Si la isla de la Tierra-616 viene de Battleworld o ya existía.",
+      "status": "por confirmar",
+      "url": "https://uncannyxmen.net/comics/issue/powers-of-x-4"
+    },
+    {
+      "text": "El atlas dice que Sinister presenta la acusación; los resúmenes de Secret Wars #2 indican que él es el acusado.",
+      "status": "tercero",
+      "url": "https://multiverseatlas.app/territories/bar-sinister/"
+    },
+    {
+      "text": "Los vecinos geográficos proceden de un atlas de fans.",
+      "status": "tercero",
+      "url": "https://multiverseatlas.app/territories/bar-sinister/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Mighty Avengers: Secret Wars #2",
+      "url": "https://mightyavengers.net/comics/issue/secret-wars-2"
+    },
+    {
+      "title": "Mighty Avengers: Secret Wars #4",
+      "url": "https://mightyavengers.net/comics/issue/secret-wars-4"
+    },
+    {
+      "title": "Mighty Avengers: Secret Wars #6",
+      "url": "https://mightyavengers.net/comics/issue/secret-wars-6"
+    },
+    {
+      "title": "Mighty Avengers: Secret Wars #7",
+      "url": "https://mightyavengers.net/comics/issue/secret-wars-7"
+    },
+    {
+      "title": "Mighty Avengers: Secret Wars #8",
+      "url": "https://mightyavengers.net/comics/issue/secret-wars-8"
+    },
+    {
+      "title": "Chronology Project: Secret Wars",
+      "url": "https://chronologyproject.com/phpbb2/viewtopic.php?t=13132"
+    },
+    {
+      "title": "Chronology Project: Secret Wars Journal",
+      "url": "https://chronologyproject.com/phpbb2/viewtopic.php?t=13069"
+    },
+    {
+      "title": "House to Astonish: Powers of X",
+      "url": "https://www.housetoastonish.com/?p=4747"
+    },
+    {
+      "title": "Josh Link: historia de Mister Sinister",
+      "url": "https://joshlink.substack.com/p/mister-sinister-is-a-dick"
+    },
+    {
+      "title": "UncannyXmen.net: Powers of X #4",
+      "url": "https://uncannyxmen.net/comics/issue/powers-of-x-4"
+    },
+    {
+      "title": "CBR: Powers of X y Sinister",
+      "url": "https://www.cbr.com/powers-x-sinister-10-secrets-explored/"
+    },
+    {
+      "title": "Wikipedia: Battleworld",
+      "url": "https://en.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "title": "Multiverse Atlas",
+      "url": "https://multiverseatlas.app/territories/bar-sinister/"
+    }
+  ]
+}

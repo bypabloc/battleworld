@@ -1,0 +1,233 @@
+{
+  "n": 37,
+  "slug": "limbo",
+  "name": "Limbo",
+  "origin": {
+    "universe": "Tierra-91240",
+    "work": "Inferno",
+    "year": "1988-1989",
+    "text": "En el cruce original, los demonios S’ym y N’astirh usan a Illyana Rasputin y a Madelyne Pryor para invadir Manhattan, y los X-Men los detienen. En 2015 los X-Men perdieron: la isla lleva años en poder de los demonios e Illyana es su reina."
+  },
+  "places": [
+    {
+      "name": "Manhattan infernal",
+      "text": "Isla quemada y viva: hay autos, buzones y botes de basura con dientes."
+    },
+    {
+      "name": "La torre de Darkchilde",
+      "text": "El Empire State deformado con púas y tentáculos, trono de Illyana."
+    },
+    {
+      "name": "La puerta de ónix negro",
+      "text": "Entrada al salón del trono, donde Colossus fracasó el año anterior."
+    },
+    {
+      "name": "El distrito duende",
+      "text": "Territorio de Madelyne Pryor, sus hordas y sus celdas."
+    },
+    {
+      "name": "Las alcantarillas",
+      "text": "Laboratorio donde Mister Sinister cría clones e híbridos."
+    },
+    {
+      "name": "La barrera",
+      "text": "Campo de fuerza que encierra a los demonios hasta que cae."
+    },
+    {
+      "name": "Los distritos exteriores",
+      "text": "Zona a la que se retiraron los X-Men y que gobierna Scott Summers."
+    }
+  ],
+  "people": [
+    {
+      "name": "Colossus",
+      "role": "Hermano de Illyana; entra una vez al año a rescatarla y termina por matarla."
+    },
+    {
+      "name": "Illyana Rasputin",
+      "role": "Magik, ahora Darkchilde: reina demonio que rompe el encierro y recibe el título de baronesa."
+    },
+    {
+      "name": "Madelyne Pryor",
+      "role": "Reina Duende, aliada interesada de Colossus; se queda con el poder."
+    },
+    {
+      "name": "Scott Summers",
+      "role": "Cyclops, barón en silla de ruedas; pierde el dominio cuando cae la barrera."
+    },
+    {
+      "name": "Domino",
+      "role": "Pareja de Colossus y voz sensata del equipo."
+    },
+    {
+      "name": "Nightcrawler",
+      "role": "Capturado y convertido en un dragón que teletransporta: «Bamfy»."
+    },
+    {
+      "name": "Boom Boom",
+      "role": "Dada por muerta, sobrevive en el laboratorio de Sinister y vuelve cambiada."
+    },
+    {
+      "name": "Mister Sinister",
+      "role": "Científico oculto en las alcantarillas que mueve los hilos con un ejército de clones."
+    },
+    {
+      "name": "Alex Summers",
+      "role": "Havok, compañero sometido de Madelyne."
+    },
+    {
+      "name": "Nathan Summers",
+      "role": "Hijo de Madelyne y Scott; quiere que lo llamen Cable."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "La noche que no terminó",
+      "text": "Los X-Men pierden Manhattan y encierran a los demonios tras un campo de fuerza. Illyana queda dentro."
+    },
+    {
+      "title": "El rescate anual",
+      "text": "Cinco años después, Colossus entra otra vez con Domino, Nightcrawler y Boom Boom. El equipo cae y Madelyne lo salva."
+    },
+    {
+      "title": "La espada y el dragón",
+      "text": "Colossus se gana a los duendes con la Soulsword de su hermana. Ella arranca el alma a Nightcrawler y lo vuelve un monstruo."
+    },
+    {
+      "title": "Cae la barrera",
+      "text": "Colossus toma la torre, pero Illyana ya salió con Nightcrawler. Los demonios invaden el resto de la ciudad."
+    },
+    {
+      "title": "Baronesa Darkchilde",
+      "text": "Illyana derrota a los X-Men y el sheriff Strange le entrega la baronía de Scott. Los demás hallan a Sinister bajo tierra."
+    },
+    {
+      "title": "Colossus alza la espada",
+      "text": "Madelyne ataca a Sinister y hace que Boom Boom lo mate. En el duelo final Illyana hiere a Colossus y amenaza a Domino. Él la parte con la Soulsword y huye con sus amigas."
+    },
+    {
+      "title": "Reina de las llamas",
+      "text": "Madelyne llega con su hijo hasta el cadáver, absorbe la energía de Illyana y queda como soberana."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Inferno",
+      "issues": "#1-5",
+      "writer": "Dennis Hopeless",
+      "artist": "Javier Garrón; color de Chris Sotomayor",
+      "date": "2015-05",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/inferno-(2015)"
+    }
+  ],
+  "links": [
+    {
+      "to": 28,
+      "text": "Una versión de James Rhodes huye de Limbo en una nave y Carol Danvers la derriba en Hala Field."
+    },
+    {
+      "to": 36,
+      "text": "En Secret Wars #7, los clones de Sinister se vuelven contra el ejército de duendes de Madelyne."
+    },
+    {
+      "to": 4,
+      "text": "Madelyne es una de las baronesas que Doom envía contra el Profeta, conquistador de Egyptia."
+    },
+    {
+      "to": 41,
+      "text": "The Shield corre por su borde sur en el mapa oficial."
+    }
+  ],
+  "aftermath": null,
+  "visual": [
+    "Rascacielos retorcido como raíz o hueso, con púas, ojos rojos y aguja afilada, sobre una ciudad en ruinas",
+    "Horizonte de Manhattan calcinado, con humo y cielo rojo sangre",
+    "Autos y botes de basura con caras malignas y colmillos",
+    "Enredaderas y tentáculos demoníacos en las fachadas",
+    "Darkchilde con piel roja, cuernos y patas de cabra; Soulsword de luz blanca o azul",
+    "Dragón Nightcrawler, azul oscuro y magenta, entre humo púrpura",
+    "Cápsulas de clonación en filas bajo tierra",
+    "Colossus de metal bandeado con un brazo derecho deformado y botas rojas"
+  ],
+  "claims": [
+    {
+      "text": "La cadena de mando es Scott Summers, luego Darkchilde y al final Madelyne Pryor.",
+      "status": "tercero",
+      "url": "https://shadowandflamewithmagik.com/tag/garron-javier/"
+    },
+    {
+      "text": "La sinopsis habla de cinco años desde la caída de Manhattan; una reseña sitúa el prólogo a los cuatro.",
+      "status": "tercero",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/inferno-(2015)"
+    },
+    {
+      "text": "La torre de Illyana es el Empire State Building.",
+      "status": "tercero",
+      "url": "https://criticalblast.com/articles/2015/06/01/front-lines-secret-wars-week-may-27"
+    },
+    {
+      "text": "El cambio de alianza de los clones de Sinister en Secret Wars #7 se tomó de resúmenes de búsqueda, no de una reseña leída completa.",
+      "status": "por confirmar",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+    },
+    {
+      "text": "No se halló qué fue del dominio después de Secret Wars.",
+      "status": "por confirmar",
+      "url": "https://multiverseatlas.app/territories/limbo/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Critical Blast: reseña del número 1",
+      "url": "https://criticalblast.com/articles/2015/06/01/front-lines-secret-wars-week-may-27"
+    },
+    {
+      "title": "Critical Blast: reseña del número 2",
+      "url": "https://criticalblast.com/articles/2015/06/15/front-lines-secret-wars-week-june-10-2015"
+    },
+    {
+      "title": "Critical Blast: reseña del número 3",
+      "url": "https://criticalblast.com/articles/2015/07/14/front-lines-secret-wars-week-july-8-2015"
+    },
+    {
+      "title": "Healed1337: reseña del número 4",
+      "url": "https://healed1337.wordpress.com/2015/08/19/inferno-4-review/"
+    },
+    {
+      "title": "Shadow and Flame with Magik: números 2 a 5",
+      "url": "https://shadowandflamewithmagik.com/tag/garron-javier/"
+    },
+    {
+      "title": "Psycho Dad Comics: reseña del número 2",
+      "url": "https://psychodadcomics.wordpress.com/2015/06/14/inferno-2-things-go-from-bad-to-worse/"
+    },
+    {
+      "title": "Gabbing Geek: números 2 y 3, y Captain Marvel",
+      "url": "https://www.gabbinggeek.com/2015/08/04/jimmy-attempts-to-read-all-of-secret-wars-part-nineteen/"
+    },
+    {
+      "title": "CBR: entrevista con Dennis Hopeless",
+      "url": "https://www.cbr.com/hopeless-talks-creating-hell-on-earth-during-secret-wars-in-inferno/"
+    },
+    {
+      "title": "Wikipedia: Inferno",
+      "url": "https://en.wikipedia.org/wiki/Inferno_(Marvel_Comics)"
+    },
+    {
+      "title": "Wikipedia: Battleworld",
+      "url": "https://en.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "title": "Wikipedia: Secret Wars (2015)",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+    },
+    {
+      "title": "Multiverse Atlas: ficha del dominio",
+      "url": "https://multiverseatlas.app/territories/limbo/"
+    },
+    {
+      "title": "Mapa oficial de Marvel (2014), reproducido por Zona Negativa",
+      "url": "https://www.zonanegativa.com/imagenes/2014/11/Battleworld_Map_Hi-Res.jpg"
+    }
+  ]
+}

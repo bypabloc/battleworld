@@ -1,0 +1,15 @@
+# STATUS — índice
+
+Traspaso entre chats. Leer primero [current.md](current.md).
+
+- [current.md](current.md): snapshot actual (objetivo, última sesión, en progreso, siguiente paso, bloqueos). Máx. 40 líneas; se reescribe completo cada sesión.
+- [sessions/](sessions/): un archivo por sesión `YYYY-MM-DD-NN-slug.md`. Máx. 10; al pasar, la más antigua se resume en archive/ y se borra.
+- [archive/](archive/): una línea por sesión rotada, un archivo por mes `YYYY-MM.md`.
+
+## Sesiones vivas
+- [sessions/2026-12-27-01-setup.md](sessions/2026-12-27-01-setup.md): creación del proyecto desde el template.
+- [sessions/2026-12-27-02-textures-cast-publish.md](sessions/2026-12-27-02-textures-cast-publish.md): texturas, personajes animados y publicación.
+- [sessions/2026-12-28-03-repo-support-links.md](sessions/2026-12-28-03-repo-support-links.md): repositorio público y enlaces de apoyo, redes y código.
+
+## Archivo
+(vacío)

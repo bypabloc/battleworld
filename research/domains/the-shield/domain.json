@@ -1,0 +1,288 @@
+{
+  "n": 41,
+  "slug": "the-shield",
+  "name": "The Shield",
+  "origin": {
+    "universe": null,
+    "work": "S.H.I.E.L.D. y S.W.O.R.D.; concepto nuevo de Secret Wars",
+    "year": "2015",
+    "text": "No procede de una sola Tierra: es una muralla con personal traído de muchos mundos. En los primeros materiales se llamaba The Wall. Kieron Gillen la pensó como continuación espiritual de su serie S.W.O.R.D., con Abigail Brand al mando."
+  },
+  "places": [
+    {
+      "name": "La cima del muro",
+      "text": "Pasarela con torres y cañones que Brand recorre con su equipo."
+    },
+    {
+      "name": "La lente de Da Vinci",
+      "text": "Arma que concentra los rayos de miles de clones de Cyclops."
+    },
+    {
+      "name": "Celdas del Escudo",
+      "text": "Donde Thanos se entrega y Brand interroga a dos robots."
+    },
+    {
+      "name": "La celda de Grimm",
+      "text": "Lugar donde Thanos habla con la parte consciente del muro."
+    },
+    {
+      "name": "Breakland",
+      "text": "Región arrasada en una caída anterior; su existencia es dudosa."
+    },
+    {
+      "name": "Subterranea",
+      "text": "Reino que Mole Man excavó cerca del muro, sin obedecer a Doom."
+    }
+  ],
+  "people": [
+    {
+      "name": "Abigail Brand",
+      "role": "Comandante agotada que se niega a rendirse."
+    },
+    {
+      "name": "Ben Grimm",
+      "role": "Su cuerpo forma gran parte del muro; se levanta al saber la verdad."
+    },
+    {
+      "name": "Thanos",
+      "role": "Se deja capturar para convencer a Ben de abandonar su puesto."
+    },
+    {
+      "name": "Leah de Hel",
+      "role": "Primera segunda al mando; se marcha en busca de Illyana."
+    },
+    {
+      "name": "Kang",
+      "role": "Reemplaza a Leah; su yo futuro anuncia la caída."
+    },
+    {
+      "name": "Kate Bishop y America Chavez",
+      "role": "Pareja de combate: una arquera de estilo Robin Hood y la desterrada de Arcadia."
+    },
+    {
+      "name": "Leonardo da Vinci",
+      "role": "Inventor de cuatro brazos y cuatro piernas; construye las armas."
+    },
+    {
+      "name": "Endless Summers",
+      "role": "Batallón de clones de Scott Summers, fiel a Brand."
+    },
+    {
+      "name": "Nick Fury",
+      "role": "Antiguo jefe del muro, convertido en arma de Ultron."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "Una caída anterior",
+      "text": "Unos treinta años antes, el muro cedió por siete puntos. Doom dejó correr el desastre y después lo rehízo con un gesto."
+    },
+    {
+      "title": "Veinte días",
+      "text": "Un Kang herido llega del futuro, avisa que el Escudo caerá en veinte días y muere."
+    },
+    {
+      "title": "La espera",
+      "text": "Con el plazo corriendo, el número 2 muestra el desgaste de Brand; el líder de los Summers le impide usar un arma contra sí misma."
+    },
+    {
+      "title": "Fury ataca por Ultron",
+      "text": "Dos robots enamorados ayudan a frenarlo y Kang lo arrastra al flujo del tiempo. Leah e Illyana llegan sobre un Colossus gigante."
+    },
+    {
+      "title": "Thanos se entrega",
+      "text": "Aplaude la victoria, dice que solo quiere hablar y pide ver a Grimm."
+    },
+    {
+      "title": "El muro se levanta",
+      "text": "Thanos convence a Ben de que Doom le mintió. El gigante camina al norte y las hordas del sur atacan."
+    },
+    {
+      "title": "La última defensa",
+      "text": "Da Vinci dispara un arma que hace razonar a los zombis hasta tumbarlos. Brand y Summers resisten en la imagen final."
+    },
+    {
+      "title": "Ben contra Doom",
+      "text": "En Secret Wars #8, Ben aplasta la nave de Maestro, descubre que Franklin es hijo de Sue y deja de pelear. Galactus lo mata."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Siege",
+      "issues": "#1-4",
+      "writer": "Kieron Gillen",
+      "artist": "Filipe Andrade",
+      "date": "2015-07",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/siege-(2015)/1"
+    },
+    {
+      "title": "Secret Wars",
+      "issues": "#2, #6, #8",
+      "writer": "Jonathan Hickman",
+      "artist": "Esad Ribić",
+      "date": "2015-05",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+    },
+    {
+      "title": "Red Skull",
+      "issues": "#1-3",
+      "writer": "Joshua Williamson",
+      "artist": "Luca Pizzari",
+      "date": "2015-07",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/red-skull-(2015)/1"
+    },
+    {
+      "title": "Secret Wars Journal",
+      "issues": "#4",
+      "writer": null,
+      "artist": null,
+      "date": "2015",
+      "url": "https://www.gabbinggeek.com/2015/10/28/jimmy-attempts-to-read-all-of-secret-wars-xxxii-anthology-edition/"
+    }
+  ],
+  "links": [
+    {
+      "to": 38,
+      "text": "Contiene a los zombis; ser arrojado al otro lado equivale a morir."
+    },
+    {
+      "to": 39,
+      "text": "Contiene a los Ultrons, que atacan en Siege #3."
+    },
+    {
+      "to": 40,
+      "text": "Contiene a la Ola de Aniquilación."
+    },
+    {
+      "to": 35,
+      "text": "De ahí llega America Chavez; Loki abre un hueco en el muro."
+    },
+    {
+      "to": 36,
+      "text": "Los Endless Summers son clones descartados del reino de Sinister."
+    },
+    {
+      "to": 15,
+      "text": "James Braddock, de Higher Avalon, es desterrado al muro y muere más allá."
+    },
+    {
+      "to": 19,
+      "text": "Ben Grimm marcha hacia el castillo de Doom."
+    },
+    {
+      "to": 4,
+      "text": "Un Punisher de Egyptia sirve en el muro."
+    },
+    {
+      "to": 3,
+      "text": "Un Iron Fist del dominio de Apocalypse sirve en el muro."
+    }
+  ],
+  "aftermath": "No llega al final del evento: cae en Secret Wars #6 y Ben Grimm muere en el #8.",
+  "visual": [
+    "Muralla curva color arena y cobre que se pierde en el horizonte",
+    "Entre 60 y 76 metros de alto, según la fuente (200 o 250 pies)",
+    "Torretas trapezoidales y cañones largos que asoman en pares",
+    "Sillares irregulares como placas de piedra, afines a la piel de Ben Grimm",
+    "Boca de fuego dorada que lanza un haz rojo en abanico",
+    "Cielo violeta y azul, con la cabeza de Knowhere como luna y un dirigible",
+    "Hormigas gigantes de rasgos humanos al pie del muro",
+    "Brand: pelo verde, lentes redondos celestes y hombreras en punta",
+    "Ben Grimm como coloso de piedra de pie"
+  ],
+  "claims": [
+    {
+      "text": "Abigail Brand comanda el Escudo.",
+      "status": "verificado",
+      "url": "https://www.cbr.com/gillen-lays-siege-to-secret-wars-battleworld/"
+    },
+    {
+      "text": "El muro cae cuando Ben Grimm se va a enfrentar a Doom.",
+      "status": "verificado",
+      "url": "https://en.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "text": "Ben forma la mayor parte del muro, no necesariamente todo.",
+      "status": "tercero",
+      "url": "https://samquixote.blogspot.com/2016/04/battleworld-siege-review-kieron-gillen.html"
+    },
+    {
+      "text": "El muro mide 250 pies; otra reseña dice más de 200.",
+      "status": "tercero",
+      "url": "https://shadowandflamewithmagik.com/2016/03/07/siege-volume-two-issue-1/"
+    },
+    {
+      "text": "Extensión: una reseña dice que rodea el planeta y otra que rodea el hemisferio sur.",
+      "status": "por confirmar",
+      "url": "https://graphicpolicy.com/2015/07/17/review-siege-1/"
+    },
+    {
+      "text": "Breakland existió de verdad.",
+      "status": "por confirmar",
+      "url": "https://en.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "text": "Destino final de Brand, Kate y America: las reseñas no lo aclaran.",
+      "status": "por confirmar",
+      "url": "https://xmenxpert.wordpress.com/page/56/?wref=bif"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Shadow and Flame: Siege #1",
+      "url": "https://shadowandflamewithmagik.com/2016/03/07/siege-volume-two-issue-1/"
+    },
+    {
+      "title": "Graphic Policy: Siege #1",
+      "url": "https://graphicpolicy.com/2015/07/17/review-siege-1/"
+    },
+    {
+      "title": "Us Geekly: Siege #2",
+      "url": "https://usgeeklysite.wordpress.com/2015/09/15/siege-2-review-810-there-is-no-hope/"
+    },
+    {
+      "title": "Graphic Policy: Siege #3",
+      "url": "https://graphicpolicy.com/2015/09/21/review-siege-3/"
+    },
+    {
+      "title": "XMenXpert: Siege #4",
+      "url": "https://xmenxpert.wordpress.com/page/56/?wref=bif"
+    },
+    {
+      "title": "Bam Smack Pow: semana 23, Siege #4 y Secret Wars #6",
+      "url": "https://bamsmackpow.com/2015/10/08/secret-wars-battle-report-week-twenty-three/"
+    },
+    {
+      "title": "CBR: entrevista a Kieron Gillen",
+      "url": "https://www.cbr.com/gillen-lays-siege-to-secret-wars-battleworld/"
+    },
+    {
+      "title": "Kieron Gillen: presentación del reparto",
+      "url": "https://kierongillen.tumblr.com/post/115052887137/ive-been-teasing-this-for-a-while-but-heres-my"
+    },
+    {
+      "title": "Gabbing Geek: Secret Wars Journal #4",
+      "url": "https://www.gabbinggeek.com/2015/10/28/jimmy-attempts-to-read-all-of-secret-wars-xxxii-anthology-edition/"
+    },
+    {
+      "title": "Critical Blast: Red Skull #3 y Siege #3",
+      "url": "https://criticalblast.com/articles/2015/09/17/front-lines-secret-wars-week-september-9-2015"
+    },
+    {
+      "title": "Mighty Avengers: resumen de Secret Wars #8",
+      "url": "https://mightyavengers.net/comics/issue/secret-wars-8"
+    },
+    {
+      "title": "Wikipedia: Secret Wars (cómic de 2015)",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)"
+    },
+    {
+      "title": "Wikipedia: Battleworld (tabla de dominios de 2015)",
+      "url": "https://en.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "title": "Multiverse Atlas: The Shield",
+      "url": "https://multiverseatlas.app/territories/the-shield/"
+    }
+  ]
+}

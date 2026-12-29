@@ -1,0 +1,167 @@
+import * as THREE from 'three';
+import geo from '../data/geo.json';
+import { DOMAINS } from '../data/domains';
+import { Actors, clearings, planStages } from './actors';
+import { MapCamera, place } from './camera';
+import { STATE_W } from './glsl';
+import { GROUND } from './ground';
+import { paintMaterials } from './materials';
+import { createMonuments, createMoon } from './monuments';
+import { Pipeline, type Quality } from './pipeline';
+import { createPlanet, REL, fieldTexture, loadField, type Field, type Shared } from './planet';
+
+export const MOON = 42;
+const MOON_AT = { lon: 47, lat: 50, r: 1.4 };
+const G = geo.domains as Record<string, { lon: number; lat: number; inner: number; radius: number; neighbors: number[] }>;
+
+export const anchorOf = (n: number) => (n === MOON ? { ...MOON_AT, radius: 0.13 } : { lon: G[n].lon, lat: G[n].lat, r: 1.03, radius: G[n].radius });
+export const neighborsOf = (n: number) => G[n]?.neighbors ?? [];
+
+/** Owns the renderer and the per-domain state that the shaders read. */
+export class World {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly camera: MapCamera;
+  private scene = new THREE.Scene();
+  private state = new Float32Array(STATE_W * 5 * 4);
+  private stateTex: THREE.DataTexture;
+  private shared: Shared;
+  private field!: Field;
+  private moonYaw = -0.45; private moon!: THREE.Mesh; private actors!: Actors;
+  private delay = new Float32Array(STATE_W);
+  opened = new Set<number>();
+  selected = 0; hovered = 0;
+  /** 1 = shards scattered before the world is forged, 0 = assembled. */
+  scatter = 1; assembled = false;
+  onFrame: () => void = () => {};
+  private pipe: Pipeline; quality: Quality; private sea!: THREE.Object3D; private chips!: THREE.Points; private seaInView = true; private frames = 0; private slow = 0;
+  private last = 0; private time = 0; private raf = 0;
+
+  constructor(private host: HTMLElement, private reduced: () => boolean, onUser: () => void) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    host.append(this.renderer.domElement);
+    this.camera = new MapCamera(host, reduced, onUser);
+    this.stateTex = new THREE.DataTexture(this.state, STATE_W, 5, THREE.RGBAFormat, THREE.FloatType);
+    for (const d of DOMAINS) d.ramp.forEach((c, i) => { const k = new THREE.Color(c); this.state.set([k.r, k.g, k.b, 1], ((i + 1) * STATE_W + d.n) * 4); });
+    for (const [n, g] of Object.entries(GROUND)) this.state.set(g, (4 * STATE_W + +n) * 4);
+    const v = () => ({ value: new THREE.Vector3() });
+    this.shared = { uState: { value: this.stateTex }, uField: { value: null }, uFlat: { value: 0 }, uTime: { value: 0 }, uDetail: { value: 0 }, uKey: v(), uFill: v(), uSky: v(), uEye: v(), uFogC: { value: new THREE.Color('#8fa48a') }, uClip: { value: new THREE.Vector4(0, 0, 0, 1) }, uFog: { value: new THREE.Vector2() }, uMatA: { value: null }, uMatB: { value: null },
+      uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: v(), uMirror: { value: null }, uMirrorM: { value: new THREE.Matrix4() }, uMirrorP: { value: new THREE.Vector4(0, 0, 1, 0) }, uMirrorOn: { value: 0 } };
+    this.quality = matchMedia('(pointer: coarse)').matches ? 1 : 2;
+    this.pipe = new Pipeline(this.renderer, this.shared); if (this.quality !== 2) this.pipe.setQuality(this.quality);
+  }
+
+  async load() {
+    const t0 = performance.now(), log = (s: string) => console.debug(s, Math.round(performance.now() - t0));
+    const [paint, field, relief] = await Promise.all([
+      paintMaterials(this.renderer, this.quality === 2 ? 1024 : 512),
+      loadField('./geo/field.bin'),
+      new THREE.TextureLoader().loadAsync('./geo/relief.webp'),
+    ]);
+    this.field = field;
+    relief.wrapS = THREE.RepeatWrapping; relief.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.shared.uField.value = fieldTexture(field);
+    log('materials and map'); this.shared.uMatA.value = paint.a; this.shared.uMatB.value = paint.b;
+    const planet = createPlanet(field, relief, this.shared); this.sea = planet.getObjectByName('sea')!; this.chips = this.stars();
+    const stages = planStages(field); this.actors = new Actors(field, this.shared, stages, this.quality === 2);
+    this.scene.add(this.pipe.sky, planet, createMonuments(field, this.shared, this.quality === 2 ? 1 : 0.55, clearings(stages)), this.actors.group, (this.moon = createMoon(this.shared)), this.chips);
+    log('scene');
+    const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host); this.resize(); await this.pipe.warm(this.scene, this.camera.cam); log('programs');
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.start()));
+    this.start();
+  }
+
+  private stars() {
+    // Battleworld has no stars; these are gold chips left over from the mending.
+    const n = 240, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const t = i * 2.39996, y = 1 - (2 * (i + 0.5)) / n, r = 2.6 + ((i * 7919) % 100) / 45, c = Math.sqrt(1 - y * y); a.set([Math.cos(t) * c * r, y * r, Math.sin(t) * c * r], i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+    return new THREE.Points(g, new THREE.PointsMaterial({ color: '#d9a441', size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.4 }));
+  }
+
+  private resize() {
+    const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return;
+    const cap = [1, 1.5, 1.75][this.quality]; this.renderer.setPixelRatio(Math.min(devicePixelRatio, cap)); this.renderer.setSize(w, h); this.camera.resize(w, h);
+    const s = this.renderer.getDrawingBufferSize(new THREE.Vector2()); this.pipe.setSize(s.x, s.y);
+  }
+  start() { if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick); } }
+  stop() { cancelAnimationFrame(this.raf); this.raf = 0; }
+
+  /** Opens domains, staggered so a batch fires one shard after another. */
+  setOpened(next: Set<number>, instant = false) {
+    let i = 0; for (const n of next) if (!this.opened.has(n)) this.delay[n] = instant ? 0 : i++ * Math.min(0.28, 5 / next.size);
+    this.opened = new Set(next);
+    if (instant) for (const n of next) this.state[n * 4 + 1] = 1;
+  }
+
+  private tick = (now: number) => {
+    this.raf = requestAnimationFrame(this.tick);
+    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.time += dt;
+    const still = this.reduced(), k = still ? 1 : 1 - Math.exp(-dt * 7);
+    if (this.assembled) this.scatter = still ? 0 : Math.max(0, this.scatter - dt / 2.6);
+    for (const d of DOMAINS) {
+      const i = d.n * 4, on = this.opened.has(d.n);
+      const wait = ((d.n * 37) % 41) / 41 * 0.55, s = Math.min(1, Math.max(0, (this.scatter - wait) / 0.45));
+      const float = s * s * (0.16 + ((d.n * 53) % 17) / 60);
+      const lift = (this.selected === d.n ? 0.022 : 0) + (this.hovered === d.n ? 0.01 : 0) + float;
+      this.state[i] += (lift - this.state[i]) * (s > 0 ? 1 : k);
+      if (this.delay[d.n] > 0) this.delay[d.n] -= dt;
+      else this.state[i + 1] = on ? (still ? 1 : Math.min(1, this.state[i + 1] + dt / 1.9)) : still ? 0 : Math.max(0, this.state[i + 1] - dt / 0.7);
+      this.state[i + 2] += ((this.hovered === d.n || this.selected === d.n ? 1 : 0) - this.state[i + 2]) * k;
+      this.state[i + 3] += ((this.selected && this.selected !== d.n ? 0.55 : 0) - this.state[i + 3]) * k;
+    }
+    this.stateTex.needsUpdate = true;
+    this.camera.update(dt);
+    const cam = this.camera.cam, x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3(); cam.matrixWorld.extractBasis(x, y, z);
+    this.shared.uFlat.value = this.camera.flat; this.shared.uTime.value = still ? 0 : this.time;
+    const c = this.camera, near = THREE.MathUtils.smoothstep(c.view.zoom, 0.12, 0.6), S = this.shared;
+    S.uDetail.value = THREE.MathUtils.smoothstep(c.view.zoom, 0.1, 0.7);
+    // Studio light over the whole globe; a low sun behind the scenery once the camera comes down.
+    const key = (S.uKey.value as THREE.Vector3).set(0, 0, 0).addScaledVector(x, -0.62).addScaledVector(y, 0.6).addScaledVector(z, 0.5).normalize().multiplyScalar(1 - near).addScaledVector(new THREE.Vector3().addScaledVector(c.east, -0.68).addScaledVector(c.north, 0.24).addScaledVector(c.up, 0.62).normalize(), near).normalize();
+    (S.uFill.value as THREE.Vector3).set(0, 0, 0).addScaledVector(x, 0.8).addScaledVector(y, -0.3).addScaledVector(z, 0.4).normalize();
+    (S.uSky.value as THREE.Vector3).set(0, 0, 0).addScaledVector(y, 0.8).addScaledVector(z, 0.6).normalize().lerp(c.up, near).normalize();
+    (S.uEye.value as THREE.Vector3).copy(cam.position); (S.uFog.value as THREE.Vector2).set(near * 1.15, c.dist * 1.05);
+    const m = this.moonPoint(); this.moon.position.copy(m.p); this.moon.scale.setScalar(0.085 + (this.selected === MOON ? 0.006 : 0));
+    this.moon.quaternion.copy(cam.quaternion); this.moonYaw += ((this.selected === MOON ? 0.12 + (still ? 0 : Math.sin(this.time * 0.25) * 0.06) : still ? -0.45 : -0.45 + Math.sin(this.time * 0.25) * 0.35) - this.moonYaw) * k; this.moon.rotateY(this.moonYaw); this.moon.rotateX(0.12 - Math.PI / 2);
+    (this.moon.material as THREE.ShaderMaterial).uniforms.uFired.value = this.opened.has(MOON) ? 1 : 0;
+    this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moon.matrixWorld);
+    if (this.frames++ % 12 === 0) { this.seaInView = false; for (let i = 0; i < 35 && !this.seaInView; i++) { const g = c.pick((((i % 7) + 0.5) / 7) * this.host.clientWidth, ((Math.floor(i / 7) + 0.5) / 5) * this.host.clientHeight); if (g && this.field.at(...g) === 0) this.seaInView = true; } }
+    this.pipe.render(this.scene, cam, { eye: cam.position, key, focus: c.focus, up: c.up, dist: c.dist, zoom: c.view.zoom, flat: c.flat, seaInView: this.seaInView }, this.sea, [this.moon, this.chips]);
+    this.adapt(now);
+    this.onFrame();
+  };
+  /** Steps the quality down when frames stay slow, never back up. */
+  private lastNow = 0;
+  private adapt(now: number) {
+    const ms = now - this.lastNow; this.lastNow = now; if (this.frames < 90 || ms > 400) return;
+    this.slow = this.slow * 0.97 + ms * 0.03; if (this.slow > 30 && this.quality > 0) { this.quality = (this.quality - 1) as Quality; this.slow = 0; this.frames = 0; this.pipe.setQuality(this.quality); this.resize(); }
+  }
+  private moonPoint() {
+    const f = this.camera.flat, m = place(MOON_AT.lon, MOON_AT.lat, MOON_AT.r + (this.reduced() ? 0 : Math.sin(this.time * 0.5) * 0.012), f);
+    return m;
+  }
+
+  /** Screen position of a domain anchor; visible is false behind the horizon. */
+  project(n: number) {
+    const a = anchorOf(n), f = this.camera.flat, q = n === MOON ? this.moonPoint() : place(a.lon, a.lat, a.r, f), cam = this.camera.cam;
+    const facing = f > 0.6 || (n === MOON ? !this.occluded(q.p) : q.u.dot(cam.position.clone().sub(q.p).normalize()) > 0.32);
+    const v = q.p.clone().project(cam);
+    return { x: ((v.x + 1) / 2) * this.host.clientWidth, y: ((1 - v.y) / 2) * this.host.clientHeight, visible: facing && v.z < 1 };
+  }
+  /** Where to look to see the scene of a domain up close. */
+  sceneView(n: number) { if (n === MOON) return { lon: MOON_AT.lon, lat: MOON_AT.lat - 2.3, alt: MOON_AT.r - 1.13, zoom: 1.05 }; const s = this.actors.stage(n); return { lon: s.lon, lat: s.lat + s.c * 28, alt: s.up + s.c * 0.5, zoom: Math.min(1.5, Math.log(0.36 / s.c) / 1.966) }; }
+  /** Screen positions above the heads of a domain's cast; size is a figure's height in pixels. */
+  castTags(n: number) {
+    if (!this.actors) return []; const cam = this.camera.cam, W = this.host.clientWidth, H = this.host.clientHeight, px = (p: THREE.Vector3) => { const v = p.clone().project(cam); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H }; };
+    return this.actors.tags(n).map((t) => { let p: THREE.Vector3; if (n === MOON) p = t.deck.applyMatrix4(this.moon.matrixWorld); else { const q = place(t.lon, t.lat, 1 + (t.h - 0.25) * REL + this.state[n * 4], this.camera.flat); p = q.p.addScaledVector(q.u, t.up); } const c = n === MOON ? this.actors.stage(n).c * this.moon.scale.x : this.actors.stage(n).c; return { name: t.name, ...px(p), size: (c / (p.distanceTo(cam.position) * 2 * Math.tan((cam.fov * Math.PI) / 360))) * H }; });
+  }
+  private occluded(p: THREE.Vector3) {
+    const o = this.camera.cam.position, d = p.clone().sub(o), L = d.length(); d.normalize();
+    const hit = new THREE.Ray(o.clone(), d).intersectSphere(new THREE.Sphere(new THREE.Vector3(), 1), new THREE.Vector3());
+    return !!hit && hit.distanceTo(o) < L;
+  }
+  /** Domain under a screen point; 0 for sea or empty space. */
+  domainAt(x: number, y: number) {
+    const m = this.project(MOON); if (m.visible && Math.hypot(m.x - x, m.y - y) < 26 + this.camera.view.zoom * 60) return MOON;
+    const g = this.camera.pick(x, y); return g ? this.field.at(...g) : 0;
+  }
+}

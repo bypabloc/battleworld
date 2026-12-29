@@ -1,0 +1,190 @@
+import '@fontsource-variable/grenze-gotisch/wght.css';
+import '@fontsource/alegreya-sans/400.css';
+import '@fontsource/alegreya-sans/400-italic.css';
+import '@fontsource/alegreya-sans/500.css';
+import '@fontsource/alegreya-sans/700.css';
+import './style.css';
+import { batchOf, BATCHES, daysLeft, isDue, monthName, opensOn, yearOf, type Batch } from './data/calendar';
+import { byN, DOMAINS } from './data/domains';
+import { renderSheet } from './sheet';
+import { anchorOf, MOON, World } from './scene/world';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const stage = $('stage'), labels = $('labels'), sheet = $('sheet'), index = $('index'), calendar = $('calendar');
+const intro = $<HTMLDialogElement>('intro'), about = $<HTMLDialogElement>('about');
+const mq = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width: 820px)');
+
+// ?fecha=2027-06-15 previews the map as it will look on that day.
+const asked = new URLSearchParams(location.search).get('fecha');
+const now = asked && !Number.isNaN(Date.parse(asked)) ? new Date(`${asked}T12:00:00`) : new Date();
+
+const store = {
+  get broken(): number[] { try { return JSON.parse(localStorage.getItem('bw:broken') ?? '[]'); } catch { return []; } },
+  set broken(v: number[]) { try { localStorage.setItem('bw:broken', JSON.stringify(v)); } catch { /* private mode */ } },
+};
+const broken = new Set(store.broken);
+let all = false, safe = false, entered = false, selected = 0, lastFocus: HTMLElement | null = null;
+
+const isOpen = (n: number) => all || isDue(n, now) || broken.has(n);
+const openSet = () => new Set(DOMAINS.filter((d) => isOpen(d.n)).map((d) => d.n));
+const batchTitle = (b: Batch) => (safe && b.safeTitle) || b.title;
+const say = (t: string) => { $('live').textContent = t; };
+
+let world: World | null = null;
+try { world = new World(stage, () => mq.matches, () => {}); } catch { document.body.classList.add('no-webgl'); }
+
+// ---- selection ----
+function insets() {
+  if (!world) return;
+  const c = world.camera.inset, open = !sheet.hidden, idx = !index.hidden, small = narrow.matches;
+  c.right = open && !small ? sheet.offsetWidth + 24 : 0;
+  c.left = idx && !small ? index.offsetWidth + 24 : 0;
+  c.bottom = open && small ? innerHeight * 0.52 : calendar.offsetHeight + (small ? 0 : 8);
+  c.top = small ? 90 : 20;
+}
+function select(n: number, o: { fly?: boolean; focus?: boolean; hash?: boolean } = {}) {
+  const d = byN.get(n); if (!d) return;
+  if (!selected) lastFocus = document.activeElement as HTMLElement;
+  selected = n;
+  if (narrow.matches) toggleIndex(false);
+  renderSheet(sheet, d, { open: isOpen(n), safe, now, onGo: (m) => select(m, { focus: true }), onClose: close, onScene: () => { if (!world) return; const v = world.sceneView(n); world.camera.flyTo(v, 1.4); if (narrow.matches) sheet.scrollTop = 0; }, onBreak: () => { broken.add(n); store.broken = [...broken]; refresh(); select(n, { fly: false, focus: true }); say(`Sello roto: ${d.name}`); } });
+  sheet.hidden = false; sheet.scrollTop = 0;
+  if (o.hash !== false) history.replaceState(null, '', `#/${d.slug}`);
+  document.title = `${d.name} · Battleworld`;
+  if (world) {
+    world.selected = n; insets();
+    if (o.fly !== false) { const a = anchorOf(n), v = isOpen(n) && n !== MOON ? world.sceneView(n) : a, t = n === 41 ? 1 : 0.45; world.camera.flyTo({ lon: a.lon + (v.lon - a.lon) * t, lat: Math.max(-72, Math.min(74, a.lat + (v.lat - a.lat) * t)), alt: n === MOON ? a.r - 1.02 : 0, zoom: n === MOON ? 0.72 : isOpen(n) ? Math.max(0.5, Math.min(0.94, 1 - a.radius * 0.95)) : 0.42 }); }
+  }
+  markCurrent();
+  if (o.focus !== false) sheet.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+}
+function close() {
+  if (!selected) return;
+  selected = 0; sheet.hidden = true; if (world) world.selected = 0; insets();
+  history.replaceState(null, '', location.pathname + location.search);
+  document.title = 'Battleworld: mapa interactivo de Secret Wars';
+  world?.camera.flyTo({ zoom: Math.min(world.camera.view.zoom, 0.22) }, 1.2);
+  markCurrent(); (lastFocus?.isConnected ? lastFocus : stage).focus({ preventScroll: true });
+}
+
+// ---- index ----
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const haystack = new Map(DOMAINS.map((d) => [d.n, { open: fold([d.name, d.es, d.earth, d.based, d.baron, ...d.who, d.series].join(' ')), closed: fold(`${d.name} ${d.es ?? ''}`), cinema: fold(d.cinema?.name ?? '') }]));
+function buildIndex() {
+  index.innerHTML = `<div class="panel-head"><h2 tabindex="-1">Índice</h2><button type="button" class="close" aria-label="Cerrar el índice">×</button></div>
+    <label class="search"><span>Busca un dominio, personaje o cómic</span><input type="search" autocomplete="off" spellcheck="false"></label>
+    <p class="none" hidden>Nada coincide. Los dominios sellados solo se encuentran por su nombre.</p>
+    ${BATCHES.map((b) => `<section data-ym="${b.ym}"><h3>${batchTitle(b)} <small>${monthName(b)} ${yearOf(b)}</small></h3><ul role="list">${b.ids.map((n) => { const d = byN.get(n)!; return `<li><button type="button" data-n="${n}"><i style="--a:${d.ramp[1]};--b:${d.ramp[2]}"></i><b>${d.name}</b><span></span></button></li>`; }).join('')}</ul></section>`).join('')}`;
+  index.querySelector('.close')!.addEventListener('click', () => { toggleIndex(false); $('btn-index').focus(); });
+  index.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-n]'); if (b) select(+b.dataset.n!); });
+  index.querySelector('input')!.addEventListener('input', (e) => {
+    const q = fold((e.target as HTMLInputElement).value.trim()); let hits = 0;
+    for (const s of index.querySelectorAll<HTMLElement>('section')) {
+      let any = false;
+      for (const b of s.querySelectorAll<HTMLElement>('[data-n]')) { const n = +b.dataset.n!, h = haystack.get(n)!; const ok = (isOpen(n) ? h.open : h.closed).includes(q) || (!safe && h.cinema !== '' && h.cinema.includes(q)); b.parentElement!.hidden = !ok; if (ok) { any = true; hits++; } }
+      s.hidden = !any;
+    }
+    index.querySelector<HTMLElement>('.none')!.hidden = hits > 0;
+  });
+}
+function toggleIndex(on: boolean) { index.hidden = !on; $('btn-index').setAttribute('aria-expanded', String(on)); if (on && narrow.matches && selected) close(); insets(); if (on) index.querySelector<HTMLElement>('input')!.focus(); }
+
+// ---- calendar ----
+function buildCalendar() {
+  const next = BATCHES.find((b) => opensOn(b) > now);
+  calendar.innerHTML = `<p class="count"><strong>${daysLeft(now)}</strong> <span>días para <cite>Secret Wars</cite></span></p><ol role="list">${BATCHES.map((b) => `<li><button type="button" data-ym="${b.ym}" class="${opensOn(b) <= now ? 'due' : b === next ? 'next' : ''}"><span class="m">${monthName(b)}</span><span class="pips" aria-hidden="true">${b.ids.map((n) => `<i data-pip="${n}" style="--c:${byN.get(n)!.ramp[1]}"></i>`).join('')}</span><span class="t">${batchTitle(b)}</span></button></li>`).join('')}</ol>`;
+  calendar.querySelector('.due:last-of-type')?.scrollIntoView?.({ inline: 'start', block: 'nearest' });
+}
+calendar.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ym]'); if (!b) return;
+  const batch = BATCHES.find((x) => x.ym === b.dataset.ym)!; const i = batch.ids.indexOf(selected);
+  select(batch.ids[(i + 1) % batch.ids.length], { focus: false });
+});
+
+function markCurrent() {
+  for (const b of document.querySelectorAll<HTMLElement>('[data-n]')) b.toggleAttribute('data-current', +b.dataset.n! === selected);
+  const ym = selected ? batchOf.get(selected)!.ym : '';
+  for (const b of calendar.querySelectorAll<HTMLElement>('[data-ym]')) { if (b.dataset.ym === ym) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+}
+function refresh(instant = false) {
+  const s = openSet(); world?.setOpened(s, instant);
+  for (const b of index.querySelectorAll<HTMLElement>('[data-n]')) {
+    const n = +b.dataset.n!, d = byN.get(n)!, on = s.has(n);
+    b.classList.toggle('sealed', !on); b.querySelector('span')!.textContent = on ? d.based : 'Sellado';
+  }
+  for (const i of calendar.querySelectorAll<HTMLElement>('[data-pip]')) i.classList.toggle('on', s.has(+i.dataset.pip!));
+  for (const [n, el] of tag) el.classList.toggle('sealed', !s.has(n));
+  $('btn-all').setAttribute('aria-pressed', String(all));
+  $('btn-all').textContent = all ? 'Volver a sellar' : 'Romper los sellos';
+}
+
+// ---- labels ----
+const tag = new Map<number, HTMLElement>();
+for (const d of DOMAINS) { const el = document.createElement('span'); el.textContent = d.name; labels.append(el); tag.set(d.n, el); }
+const size = new Map<number, [number, number]>();
+document.fonts.ready.then(() => size.clear());
+const names: HTMLElement[] = [];
+/** Name plates over the cast of the selected domain once the figures are big enough to tell apart. */
+function layoutCast(boxes: number[][]) {
+  const cast = entered && selected && isOpen(selected) ? world!.castTags(selected).filter((t) => t.size > (narrow.matches ? 34 : 58)) : [];
+  cast.forEach((t, i) => {
+    let el = names[i]; if (!el) { el = document.createElement('span'); el.className = 'who'; labels.append(el); names.push(el); }
+    if (el.textContent !== t.name) { el.textContent = t.name; el.dataset.w = String(el.offsetWidth); }
+    const w = +el.dataset.w! || 60, y = t.y - 20, b = [t.x - w / 2 - 3, y, t.x + w / 2 + 3, y + 18], show = !boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    if (show) { boxes.push(b); el.style.transform = `translate(${(t.x - w / 2).toFixed(1)}px,${y.toFixed(1)}px)`; } el.classList.toggle('on', show);
+  });
+  for (let i = cast.length; i < names.length; i++) names[i].classList.remove('on');
+}
+function layoutLabels() {
+  if (!world) return;
+  const z = world.camera.view.zoom, boxes: number[][] = []; layoutCast(boxes); const castShown = boxes.length > 0;
+  const rank = (n: number) => (n === selected ? 9 : 0) + (n === world!.hovered ? 8 : 0) + (isOpen(n) ? 2 : 0) + anchorOf(n).radius;
+  const order = DOMAINS.map((d) => d.n).sort((a, b) => rank(b) - rank(a));
+  for (const n of order) {
+    const el = tag.get(n)!; let show = entered && world.scatter < 0.05;
+    const p = world.project(n), r = anchorOf(n).radius;
+    show &&= p.visible && (n === selected || n === world.hovered || isOpen(n) || r * (1 + z * 5) > (narrow.matches ? 0.5 : 0.27));
+    if (n === selected && castShown) show = false;
+    if (show) {
+      let s = size.get(n); if (!s) { s = [el.offsetWidth, el.offsetHeight]; size.set(n, s); }
+      const y = p.y + 10 + z * 72, b = [p.x - s[0] / 2 - 5, y - 2, p.x + s[0] / 2 + 5, y + s[1] + 2];
+      show = !boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+      if (show) { boxes.push(b); el.style.transform = `translate(${(p.x - s[0] / 2).toFixed(1)}px,${y.toFixed(1)}px)`; }
+    }
+    el.classList.toggle('on', show); el.classList.toggle('sel', n === selected || n === world.hovered);
+  }
+}
+
+// ---- wiring ----
+stage.addEventListener('pointermove', (e) => { if (!world || e.pointerType !== 'mouse' || e.buttons) return; world.hovered = entered ? world.domainAt(e.clientX, e.clientY) : 0; stage.style.cursor = world.hovered ? 'pointer' : ''; });
+stage.addEventListener('pointerleave', () => { if (world) world.hovered = 0; });
+stage.addEventListener('click', (e) => { if (!world || world.camera.moved > 7) return; const n = world.domainAt(e.clientX, e.clientY); if (n) select(n, { focus: false }); else close(); });
+$('btn-index').addEventListener('click', () => toggleIndex(!!index.hidden));
+$('btn-flat').addEventListener('click', (e) => { if (!world) return; const on = !world.camera.flatTarget; world.camera.flatTarget = on ? 1 : 0; const b = e.currentTarget as HTMLElement; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Ver globo' : 'Ver plano'; if (!selected) world.camera.flyTo({ zoom: 0 }); });
+$('btn-all').addEventListener('click', () => { all = !all; if (!all) { broken.clear(); store.broken = []; } refresh(); if (selected) select(selected, { fly: false, focus: false }); else world?.camera.flyTo({ zoom: 0 }); say(all ? 'Todos los dominios están abiertos.' : 'Los sellos vuelven a su fecha.'); });
+$('zoom-in').addEventListener('click', () => world?.camera.flyTo({ zoom: Math.min(1.5, world.camera.view.zoom + 0.2) }, 0.6));
+$('zoom-out').addEventListener('click', () => world?.camera.flyTo({ zoom: Math.max(0, world.camera.view.zoom - 0.2) }, 0.6));
+$('btn-about').addEventListener('click', () => about.showModal());
+about.querySelector('.close')!.addEventListener('click', () => about.close());
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !intro.open && !about.open) { if (selected) close(); else if (!index.hidden) { toggleIndex(false); $('btn-index').focus(); } } });
+addEventListener('resize', () => { size.clear(); insets(); });
+const fromHash = () => { const d = DOMAINS.find((x) => `#/${x.slug}` === location.hash); if (d) select(d.n, { hash: false }); };
+addEventListener('hashchange', () => { if (entered) fromHash(); });
+
+function enter(spoilerFree: boolean) {
+  safe = spoilerFree; entered = true; intro.close(); document.body.classList.add('entered');
+  buildIndex(); buildCalendar(); refresh(); insets();
+  if (world) { world.assembled = true; world.camera.view = { lon: -62, lat: 20, zoom: 0 }; world.camera.flyTo({ lon: -14, lat: 14, zoom: 0 }, 2.8); setTimeout(() => { if (world && !selected) world.camera.spin = !world.camera.moved; }, 4200); }
+  if (location.hash.length > 2) setTimeout(fromHash, mq.matches ? 0 : 2200);
+  if (!world) toggleIndex(true);
+}
+$('enter-all').addEventListener('click', () => enter(false));
+$('enter-safe').addEventListener('click', () => enter(true));
+intro.addEventListener('cancel', (e) => { e.preventDefault(); enter(true); });
+intro.showModal();
+
+if (world) {
+  world.onFrame = layoutLabels;
+  world.load().then(() => document.body.classList.add('ready')).catch((err) => { console.error(err); document.body.classList.add('no-webgl'); world = null; if (entered) toggleIndex(true); });
+}
+if (import.meta.env.DEV || asked || new URLSearchParams(location.search).has('debug')) Object.assign(window, { bw: { get world() { return world; }, select, MOON } });

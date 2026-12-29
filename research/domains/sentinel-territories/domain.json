@@ -1,0 +1,233 @@
+{
+  "n": 30,
+  "slug": "sentinel-territories",
+  "name": "Sentinel Territories",
+  "origin": {
+    "universe": "Tierra-25158",
+    "work": "Days of Future Past (Uncanny X-Men #141-142)",
+    "year": "1981",
+    "text": "Parte del futuro de 1981 en el que los Centinelas dominan Norteamérica y encierran a los mutantes. En 2015 ese mundo sigue en pie bajo Doom y se llama a sí mismo United Doomstates. La protagonista es la hija de Kate Pryde y Colossus."
+  },
+  "places": [
+    {
+      "name": "South Bronx Mutant Internment Center",
+      "text": "Campo donde los mutantes viven con uniforme, número y collar inhibidor."
+    },
+    {
+      "name": "Ruinas del zoológico del Bronx",
+      "text": "Lugar donde Christina busca medicinas y la ataca un tigre."
+    },
+    {
+      "name": "Centrum",
+      "text": "Refugio mutante bajo tierra dirigido por Angel, con una cabeza de Centinela usada como detector."
+    },
+    {
+      "name": "Cuevas bajo Centrum",
+      "text": "Guarida de un Lockheed gigante y casi ciego por la radiación."
+    },
+    {
+      "name": "Catedral de Doom en Coney Island",
+      "text": "Templo donde Nightcrawler es sacerdote y da asilo a los fugitivos."
+    },
+    {
+      "name": "Mutant Internment Camp No. 1432",
+      "text": "Campo situado junto a la feria de Coney Island, donde estalla la revuelta."
+    },
+    {
+      "name": "National Plaza",
+      "text": "Escenario del enfrentamiento final alrededor del presidente Kelly."
+    }
+  ],
+  "people": [
+    {
+      "name": "Christina \"Chrissie\" Pryde",
+      "role": "Protagonista; última mutante nacida antes de la esterilización y rostro del plan rebelde."
+    },
+    {
+      "name": "Kate Pryde",
+      "role": "Madre de Christina y líder de la fuga."
+    },
+    {
+      "name": "Colossus",
+      "role": "Padre de Christina, prisionero del campo."
+    },
+    {
+      "name": "Robert Kelly",
+      "role": "Presidente y barón; usa la propaganda para conservar la ley antimutante."
+    },
+    {
+      "name": "Wolverine",
+      "role": "Rescata a Christina y crio a Cameron fuera del campo."
+    },
+    {
+      "name": "Cameron",
+      "role": "Hijo perdido de Kate y Colossus; termina queriendo matar a Kelly."
+    },
+    {
+      "name": "Rachel Summers",
+      "role": "Ayuda en la fuga y es cómplice del plan de Magneto."
+    },
+    {
+      "name": "Magneto",
+      "role": "Maestro de la rebelión que planea convertir a Christina en mártir."
+    },
+    {
+      "name": "Lockheed",
+      "role": "Dragón gigante que protege los túneles y el final de la historia."
+    }
+  ],
+  "timeline": [
+    {
+      "title": "Fuga del campo",
+      "text": "Christina conoce a Wolverine y su familia se libra de los collares. La explosión de un Centinela activa el poder metálico de la joven."
+    },
+    {
+      "title": "Una salvadora ante las cámaras",
+      "text": "El grupo planea que Christina rescate a Kelly en público para desmentir la propaganda. Los Doom Sentinels llegan antes."
+    },
+    {
+      "title": "Refugio en Centrum",
+      "text": "Los fugitivos bajan por las alcantarillas hasta la comunidad de Angel. Rachel libera a Storm, a quien usaban como batería viviente."
+    },
+    {
+      "title": "Lockheed cubre la huida",
+      "text": "El dragón enfrenta a los Doom Sentinels bajo tierra. Christina descubre que Cameron es su hermano."
+    },
+    {
+      "title": "Revuelta en Coney Island",
+      "text": "Los prisioneros se levantan y mueren Avalanche y Pyro. Magneto revela que quería sacrificar a Christina y Cameron lo mata."
+    },
+    {
+      "title": "Hermana contra hermano",
+      "text": "Cameron captura a Kelly en National Plaza. Christina defiende al presidente y mata a su hermano; Kelly ordena a los tiradores no disparar."
+    }
+  ],
+  "comics": [
+    {
+      "title": "Years of Future Past",
+      "issues": "#1-5",
+      "writer": "Marguerite Bennett",
+      "artist": "Mike Norton",
+      "date": "2015-06",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/years-of-future-past/1"
+    }
+  ],
+  "links": [
+    {
+      "to": 41,
+      "text": "Cruzar las fronteras sin permiso se castiga con el envío a The Shield."
+    },
+    {
+      "to": 19,
+      "text": "El Estado rinde culto a Doom y tiene una catedral dedicada a él."
+    },
+    {
+      "to": 33,
+      "text": "Otra versión de Robert Kelly gobierna Westchester."
+    },
+    {
+      "to": 28,
+      "text": "Vecino según el atlas de fans."
+    },
+    {
+      "to": 15,
+      "text": "Vecino según el atlas de fans."
+    },
+    {
+      "to": 11,
+      "text": "Vecino según el atlas de fans."
+    },
+    {
+      "to": 23,
+      "text": "Vecino según el atlas de fans."
+    }
+  ],
+  "aftermath": null,
+  "visual": [
+    "Horizonte de Nueva York en ruinas bajo un crepúsculo rojizo y gris",
+    "Muros de ladrillo cubiertos de carteles de propaganda rotos, con puños rojos y el rostro de Kelly",
+    "Autobús urbano tirado por caballos",
+    "Cabeza gigante de Centinela clásico en púrpura",
+    "Doom Sentinels de metal blanco con capucha verde",
+    "Lockheed convertido en un dragón magenta de gran tamaño",
+    "Uniformes verdes con la letra M y collares metálicos",
+    "Catedral de Doom junto a una feria abandonada"
+  ],
+  "claims": [
+    {
+      "text": "Los Doom Sentinels sienten dolor, piensan y tienen más derechos que los mutantes.",
+      "status": "verificado",
+      "url": "https://www.cbr.com/x-position-bennett-crafts-a-war-torn-coming-of-age-story-in-years-of-future-past/"
+    },
+    {
+      "text": "La clasificación completa incluye H, M y A (humano, mutante, anómalo); en las páginas revisadas solo distinguí H y M.",
+      "status": "por confirmar",
+      "url": "https://www.cbr.com/exclusive-secret-wars-resurrects-a-mutant-nightmare-in-years-of-future-past/"
+    },
+    {
+      "text": "No encontré ninguna aparición posterior de este dominio.",
+      "status": "por confirmar",
+      "url": "https://en.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "text": "El número de Tierra 25158 procede de listados de referencia, no del cómic.",
+      "status": "tercero",
+      "url": "https://en.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "text": "Los vecinos geográficos proceden de un atlas de fans.",
+      "status": "tercero",
+      "url": "https://multiverseatlas.app/territories/sentinel-territories/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Shadow and Flame: #1",
+      "url": "https://shadowandflamewithmagik.com/2016/01/11/years-of-future-past-1/"
+    },
+    {
+      "title": "Shadow and Flame: #2",
+      "url": "https://shadowandflamewithmagik.com/2016/02/22/years-of-future-past-2/"
+    },
+    {
+      "title": "Shadow and Flame: #3",
+      "url": "https://shadowandflamewithmagik.com/2016/03/09/years-of-future-past-3/"
+    },
+    {
+      "title": "Shadow and Flame: #4",
+      "url": "https://shadowandflamewithmagik.com/2016/03/30/years-of-future-past-4/"
+    },
+    {
+      "title": "Shadow and Flame: #5",
+      "url": "https://shadowandflamewithmagik.com/2016/04/26/years-of-future-past-5/"
+    },
+    {
+      "title": "X-Men Supreme: reseña del #4",
+      "url": "https://xmen-supreme.blogspot.com/2015/08/scanned-thoughts-years-of-future-past-4.html?m=1"
+    },
+    {
+      "title": "ComicsVerse: reseña del #4",
+      "url": "https://comicsverse.com/years-future-past-4-review-x-men-betrayed/"
+    },
+    {
+      "title": "CBR: adelanto exclusivo del #1",
+      "url": "https://www.cbr.com/exclusive-secret-wars-resurrects-a-mutant-nightmare-in-years-of-future-past/"
+    },
+    {
+      "title": "CBR: entrevista a Marguerite Bennett",
+      "url": "https://www.cbr.com/x-position-bennett-crafts-a-war-torn-coming-of-age-story-in-years-of-future-past/"
+    },
+    {
+      "title": "CBR: adelanto del #3",
+      "url": "https://www.cbr.com/years-of-future-past-3-2/"
+    },
+    {
+      "title": "Wikipedia: Battleworld",
+      "url": "https://en.wikipedia.org/wiki/Battleworld"
+    },
+    {
+      "title": "Multiverse Atlas",
+      "url": "https://multiverseatlas.app/territories/sentinel-territories/"
+    }
+  ]
+}
