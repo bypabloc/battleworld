@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const open = async (p: Page, url = '/?debug&fecha=2027-12-17') => { await p.goto(url); await p.waitForSelector('body.ready'); await p.click('#enter-all'); };
+const open = async (p: Page, url = '/?debug&fecha=2027-12-17') => { await p.goto(url); await p.waitForSelector('body.ready'); if (await p.locator('#intro').isVisible()) await p.click('#enter-all'); };
 /** Counts what reaches the synthesizer. */
 const spy = (p: Page) => p.evaluate(() => { const w = window as any, log: string[] = (w.heard = []), S = w.bw.Synth.prototype, { ui, scene } = S; S.ui = function (c: string) { log.push(c); ui.call(this, c); }; S.scene = function (c: any, g: number, x: number) { log.push(`${c.k}`); if (!(g > 0 && g <= 1 && Math.abs(x) <= 1)) throw new Error(`bad mix ${g} ${x}`); scene.call(this, c, g, x); }; });
 const heard = (p: Page) => p.evaluate(() => (window as any).heard as string[]);
@@ -23,7 +23,7 @@ test('the interface and the fight sound once it is on, and stop when it is off',
   await page.evaluate(() => (window as any).bw.select(22)); await page.waitForTimeout(2500); expect((await heard(page)).length).toBe(n);
 });
 test('the choice is remembered on the next visit', async ({ page }) => {
-  await open(page); await page.click('#btn-sound'); await open(page); await expect(page.locator('#btn-sound')).toHaveAttribute('aria-pressed', 'true');
+  await open(page); await page.click('#btn-sound'); await open(page); await expect(page.locator('#btn-sound')).toHaveAttribute('aria-pressed', 'true'); await page.mouse.click(700, 450);
   await expect.poll(() => page.evaluate(() => (window as any).bw.sound.ctx?.state)).toBe('running');
 });
 test('every cue is audible, finite and does not clip', async ({ page }) => {

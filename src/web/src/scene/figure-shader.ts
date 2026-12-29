@@ -68,6 +68,7 @@ export const FIGURE_FRAG = /* glsl */ `
     if (K == ${FUR}) alb *= .7 + .6 * vnoise(vL * vec3(150., 150., 38.));
     if (K == ${HAIR}) alb *= .6 + .7 * vnoise(vL * vec3(120., 120., 9.));
     vec3 col = pbr(alb, metal, rough, M, V, ao, sh, sss, vP);
+    col += flash(alb, M, vP) * mix(.5, 1., ao);
     if (K == ${SKIN}) { // light that enters the skin and leaves redder: past the terminator and through thin parts
       vec3 wrap = max(vec3(0.), (vec3(nl) + vec3(.42, .16, .1)) / vec3(1.42, 1.16, 1.1)) - max(0., nl); col += alb * SUN * wrap * mix(.4, 1., sh) * ao * .8;
       col += alb * vec3(1., .28, .16) * SUN * vK.y * pow(max(0., dot(V, -normalize(uKey + N * .3))), 2.) * .9;

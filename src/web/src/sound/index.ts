@@ -7,6 +7,8 @@ export class Sound {
   on = false; private ctx: AudioContext | null = null; private synth: Synth | null = null; private blow: ((v: number) => void) | null = null; private lastUi = 0; private recent: number[] = []; private sleep = 0;
   constructor() {
     try { this.on = localStorage.getItem(KEY) === '1'; } catch { /* private mode */ }
+    // A returning visitor skips the entrance, so the first touch anywhere is what lets the browser play.
+    for (const e of ['pointerup', 'keydown']) document.addEventListener(e, () => { if (this.on) this.wake(); }, { once: true, capture: true });
     document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) void this.ctx.suspend(); else if (this.on) void this.ctx.resume(); });
   }
   toggle() {

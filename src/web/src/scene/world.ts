@@ -51,7 +51,7 @@ export class World {
     for (const [n, g] of Object.entries(GROUND)) this.state.set(g, (4 * STATE_W + +n) * 4);
     const v = () => ({ value: new THREE.Vector3() });
     this.shared = { uState: { value: this.stateTex }, uField: { value: null }, uFlat: { value: 0 }, uTime: { value: 0 }, uDetail: { value: 0 }, uKey: v(), uFill: v(), uSky: v(), uEye: v(), uFogC: { value: new THREE.Color('#8fa48a') }, uClip: { value: new THREE.Vector4(0, 0, 0, 1) }, uFog: { value: new THREE.Vector2() }, uMatA: { value: null }, uMatB: { value: null },
-      uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: v(), uMirror: { value: null }, uMirrorM: { value: new THREE.Matrix4() }, uMirrorP: { value: new THREE.Vector4(0, 0, 1, 0) }, uMirrorOn: { value: 0 } };
+      uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowP: v(), uMirror: { value: null }, uMirrorM: { value: new THREE.Matrix4() }, uMirrorP: { value: new THREE.Vector4(0, 0, 1, 0) }, uMirrorOn: { value: 0 }, uFlash: { value: new THREE.Vector4() }, uFlashR: { value: 0.1 } };
     this.quality = matchMedia('(pointer: coarse)').matches ? 1 : 2;
     this.pipe = new Pipeline(this.renderer, this.shared); if (this.quality !== 2) this.pipe.setQuality(this.quality);
   }
@@ -135,12 +135,17 @@ export class World {
     const m = this.moonPoint(); this.moon.position.copy(m.p); this.moon.scale.setScalar(0.085 + (this.selected === MOON ? 0.006 : 0));
     this.moon.quaternion.copy(cam.quaternion); this.moonYaw += ((this.selected === MOON ? 0.12 + (still ? 0 : Math.sin(this.time * 0.25) * 0.06) : still ? -0.45 : -0.45 + Math.sin(this.time * 0.25) * 0.35) - this.moonYaw) * k; this.moon.rotateY(this.moonYaw); this.moon.rotateX(0.12 - Math.PI / 2);
     (this.moon.material as THREE.ShaderMaterial).uniforms.uFired.value = this.opened.has(MOON) ? 1 : 0;
-    this.moon.updateMatrixWorld(); this.moonDeck.copy(this.moon.matrixWorld); this.moon.scale.multiplyScalar(MOON_SCALE); this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moonDeck); this.landmarks.update(dt, still, c.view, this.selected, this.opened, cam.position, c.flat);
+    this.moon.updateMatrixWorld(); this.moonDeck.copy(this.moon.matrixWorld); this.moon.scale.multiplyScalar(MOON_SCALE); this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moonDeck); this.flash(); this.landmarks.update(dt, still, c.view, this.selected, this.opened, cam.position, c.flat);
     if (this.frames++ % 12 === 0) { this.seaInView = false; for (let i = 0; i < 35 && !this.seaInView; i++) { const g = c.pick((((i % 7) + 0.5) / 7) * this.host.clientWidth, ((Math.floor(i / 7) + 0.5) / 5) * this.host.clientHeight); if (g && this.field.at(...g) === 0) this.seaInView = true; } }
     this.pipe.render(this.scene, cam, { eye: cam.position, key, focus: c.focus, up: c.up, dist: c.dist, zoom: c.view.zoom, flat: c.flat, seaInView: this.seaInView }, this.sea, [this.moon, this.chips]);
     this.adapt(now);
     this.onFrame();
   };
+  /** Lends the light of the strongest bolt to everything around it. */
+  private flash() {
+    const f = this.actors.flash, u = this.shared.uFlash.value as THREE.Vector4; if (!f) { u.w = 0; return; }
+    const q = place(f.lon, f.lat, 1 + (f.ground - 0.25) * REL + this.state[f.n * 4], this.camera.flat), p = q.p.addScaledVector(q.u, f.up); u.set(p.x, p.y, p.z, f.power); this.shared.uFlashR.value = f.reach;
+  }
   /** Steps the quality down when frames stay slow, never back up. */
   private lastNow = 0;
   private adapt(now: number) {

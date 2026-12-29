@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const enter = async (p: Page, url = '/?debug&fecha=2026-12-27', safe = false) => {
   await p.goto(url);
   await p.waitForSelector('body.ready');
-  await p.click(safe ? '#enter-safe' : '#enter-all');
+  if (await p.locator('#intro').isVisible()) await p.click(safe ? '#enter-safe' : '#enter-all');
 };
 const sealed = (p: Page) => p.locator('#index [data-n].sealed').count();
 
@@ -30,6 +30,25 @@ test('breaking one seal persists and resealing clears it', async ({ page }) => {
   expect(await sealed(page)).toBe(37);
   await page.click('#btn-all'); expect(await sealed(page)).toBe(0);
   await page.click('#btn-all'); expect(await sealed(page)).toBe(38);
+});
+
+test('the answer before entering is remembered and can be changed', async ({ page }) => {
+  await enter(page, '/?debug&fecha=2026-12-27', true);
+  await page.reload(); await page.waitForSelector('body.entered');
+  await expect(page.locator('#intro')).toBeHidden(); await expect(page.locator('#calendar')).not.toContainText('Doomsday');
+  await page.click('#btn-about'); await expect(page.locator('#mode-now')).toContainText('sin nada de la película');
+  await page.click('#btn-mode'); await expect(page.locator('#intro')).toBeVisible();
+  await page.waitForSelector('body.ready'); await page.click('#enter-all');
+  await page.reload(); await page.waitForSelector('body.entered');
+  await expect(page.locator('#intro')).toBeHidden(); await expect(page.locator('#calendar')).toContainText('Doomsday');
+});
+
+test('breaking every seal persists until they are mended', async ({ page }) => {
+  await enter(page); await page.click('#btn-all');
+  await page.reload(); await page.waitForSelector('body.entered');
+  expect(await sealed(page)).toBe(0); await expect(page.locator('#btn-all')).toHaveText('Volver a sellar');
+  await page.click('#btn-all'); await page.reload(); await page.waitForSelector('body.entered');
+  expect(await sealed(page)).toBe(38);
 });
 
 test('spoiler-free mode hides everything about the film', async ({ page }) => {

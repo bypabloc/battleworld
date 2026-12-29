@@ -476,6 +476,7 @@ export const solidFrag = (carved = false) => /* glsl */ `
 ${carved ? '' : WATER}    float sss = L == 12 ? .3 : L == 13 ? .8 : L == 14 ? .7 : L == 5 ? .3 : 0.;
     float sh = sunlight(vP, N);
     vec3 col = pbr(alb, metal, a.z, M, V, ao, sh, sss, vP);
+    col += flash(alb, M, vP);
     if (L == 10) col += vec3(1.5, .92, .42) * b.a * .75;
     if (L == 3) col += vec3(4., 1.0, .12) * b.a * 1.3 * smoothstep(.42, .66, fbm3(vL * 34. + 5., 4));
 ${carved ? '' : '    if (wet > 0.) col += (vec3(.10, .24, .28) + foam * .35) * (.35 + .65 * sh);\n'}    col += (vC.rgb + .03) * glow * glow * 2.3 * (.8 + .3 * fbm3(vL * 130. - vec3(0., 0., uTime * .9), 2));

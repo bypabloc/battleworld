@@ -323,6 +323,9 @@ function hands(k: Sculpt, s: Shape, l: Look, fine: boolean, mat: number, color: 
   for (const q of [1, -1]) k.solid(f, [q * C[0] - m, C[1] - m, C[2] - m], [q * C[0] + m, C[1] + m, C[2] + m], (fine ? 0.0045 : 0.0075) * r, { mat, color, bind, thin: true });
 }
 
+/** Middle of a hammer's head, where props() leaves it in the sculpted hand. */
+export function hammerHead(l: Look): V3 { const s = shape(l), a = ANGLE - s.splay, w = s.upper + s.fore, r = 0.55 + 0.45 * s.l, h = turn([s.S[0] + DIR[0] * (w + 0.045 * r) + DIR[2] * 0.014 * r, 0, s.S[2] + DIR[2] * (w + 0.045 * r) - DIR[0] * 0.014 * r], s.S, a); return turn([-h[0], -0.345, h[2]], [-s.S[0], s.S[1], s.S[2]], a); }
+
 /** Weapons and shields, laid out for a hanging arm with the grip along y and carried back to where the hand was sculpted. */
 function props(k: Sculpt, s: Shape, l: Look) {
   const a = ANGLE - s.splay, w = s.upper + s.fore, r = 0.55 + 0.45 * s.l, hang = turn([s.S[0] + DIR[0] * (w + 0.045 * r) + DIR[2] * 0.014 * r, 0, s.S[2] + DIR[2] * (w + 0.045 * r) - DIR[0] * 0.014 * r], s.S, a), occ = k.occluder; k.occluder = null;

@@ -83,6 +83,7 @@ export class Synth {
       if (k === 'hit' && ranged && special) return this.impact(pow, s);
       if (k === 'block') { if (to?.shield) { this.ring(rand(410, 450), [1, 1.51, 2.32, 3.4, 4.7], 0.95, 0.2); this.hiss({ f: 4200, q: 0.8, d: 0.04, g: 0.26 }); } else this.body(s, 0.8, 0.24); return; }
       if (ranged && !gun && !bow) { this.hiss({ kind: 'lowpass', f: 2600, f1: 160, d: 0.34, g: 0.42 }); this.tone({ f: 170, f1: 38, d: 0.3, g: 0.42 }); if (!burns(by)) for (let i = 0; i < 4; i++) this.hiss({ f: rand(2500, 5000), q: 5, d: 0.03, g: 0.3, t: 0.04 + i * rand(0.03, 0.05) }); return; }
+      if (by.thor) this.impact('lightning', s);
       this.body(s, Math.max(0.8, heavy), atk === 'smash' ? 0.55 : 0.4);
       if (atk === 'smash') { this.tone({ f: 70, f1: 28, d: 0.42, g: 0.5 }); this.hiss({ kind: 'lowpass', f: 420, f1: 90, d: 0.4, g: 0.4 }); if (hold === 'hammer') this.ring(rand(210, 240), [1, 2.1, 3.4, 5.2], 0.8, 0.13); }
       if (blade || atk === 'slash') { this.hiss({ f: 5200, f1: 2200, q: 1.4, d: 0.09, g: 0.3 }); if (s === 'metal') this.ring(rand(1500, 1900), [1, 1.41, 2.2], 0.5, 0.1); }

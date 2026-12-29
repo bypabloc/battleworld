@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import geo from '../data/geo.json';
+import { Bolts } from './bolts';
 import { powOf, SCENES, type Look, type Scene } from './cast';
 import { FIGURE_DEPTH, FIGURE_FRAG, figureVertex } from './figure-shader';
-import { ARM_ANGLE, ARM_L, ARM_R, bandRest, CAPE, FORE_L, FORE_R, FXB, HEAD, LEG_L, LEG_R, SHIN_L, SHIN_R, skeleton, TORSO, type Skeleton } from './figures';
+import { ARM_ANGLE, ARM_L, ARM_R, bandRest, CAPE, FORE_L, FORE_R, FXB, hammerHead, HEAD, LEG_L, LEG_R, SHIN_L, SHIN_R, skeleton, TORSO, type Skeleton } from './figures';
 import type { Clearing } from './monuments';
-import type { Field, Shared } from './planet';
+import { REL, type Field, type Shared } from './planet';
 import type { V3 } from './sculpt';
 import { figureGeometry, Studio } from './studio';
+import { crawl, game, GAMES, hurl, play, smite, type Flash, type Spark } from './thunder';
 import { wallLatitude } from './wall';
 import type { SceneCue } from '../sound/synth';
 
@@ -20,7 +22,7 @@ const BONES = 12, TEXELS = BONES * 3 + 2, D = 180 / Math.PI, MOON = 42, HALF = M
 // ---- pose channels ----
 const LEAN = 0, TWIST = 1, NOD = 2, LOOK = 3, AL = 4, SL = 5, EL = 6, AR = 7, SR = 8, ER = 9, LL = 10, LR = 11, KL = 12, KR = 13, UP = 14, FALL = 15, FLAP = 16, CH = 17;
 type Act = 'idle' | 'go' | 'strike' | 'back' | 'cast' | 'hurt' | 'block' | 'down';
-interface Actor { look: Look; name: string; row: number; i: number; bones: Skeleton; mesh: THREE.Mesh | null; level: number; asked: number; born: number; h: number; x: number; y: number; hx: number; hy: number; yaw: number; act: Act; t: number; cd: number; done: boolean; foe: number; pose: Float32Array; goal: Float32Array; phase: number; pace: number; beat: number; px: number; py: number; close?: boolean; bands?: Bands; fx: { len: number; size: number; at: number; pitch: number; yaw?: number } | null; sx: number; sy: number }
+interface Actor { look: Look; name: string; row: number; i: number; bones: Skeleton; mesh: THREE.Mesh | null; level: number; asked: number; born: number; h: number; x: number; y: number; hx: number; hy: number; yaw: number; act: Act; t: number; cd: number; done: boolean; foe: number; pose: Float32Array; goal: Float32Array; phase: number; pace: number; beat: number; px: number; py: number; close?: boolean; bands?: Bands; fx: { len: number; size: number; at: number; pitch: number; yaw?: number } | null; sx: number; sy: number; /** Hammer and body as last posed, in stage units. */ spark: Spark; head: V3 | null; /** Seconds of current left in the body. */ zap: number }
 /** Ten rings worn on the forearms: how far each is from the arm (0 to 1), and its loose place, turn and size. */
 interface Bands { rest: THREE.Matrix4[]; size: number[]; away: Float32Array; p: THREE.Vector3[]; q: THREE.Quaternion[]; r: Float32Array; glow: number; spin: number }
 const THROW = 2.3, flight = (k: number, i: number) => (k - 0.2 - i * 0.035) / 0.54;
@@ -53,17 +55,19 @@ export class Actors {
   private troupes = new Map<number, Troupe>(); private data: Float32Array; private tex: THREE.DataTexture; private moonM = { value: new THREE.Matrix4() };
   private m = Array.from({ length: BONES }, () => new THREE.Matrix4()); private a = new THREE.Matrix4(); private b = new THREE.Matrix4(); private root = new THREE.Matrix4();
 
+  private bolts: Bolts; /** Strongest lightning of this frame, for the light it casts. */ flash: { n: number; lon: number; lat: number; ground: number; up: number; power: number; reach: number } | null = null;
   private skin: THREE.ShaderMaterial; private depth: THREE.ShaderMaterial; private studio: Studio;
 
   constructor(private field: Field, shared: Shared, private stages: Map<number, Stage>, public fine: boolean) {
     const rows = Object.values(SCENES).reduce((s, x) => s + x.cast.length + x.cast.filter((l) => l.bands).length, 0); this.data = new Float32Array(rows * TEXELS * 4); this.tex = new THREE.DataTexture(this.data, TEXELS, rows, THREE.RGBAFormat, THREE.FloatType);
     const uniforms = { ...shared, uBones: { value: this.tex }, uMoonM: this.moonM }, vertexShader = figureVertex(BONES);
     this.skin = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader, fragmentShader: FIGURE_FRAG }); this.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader, fragmentShader: FIGURE_DEPTH });
+    this.bolts = new Bolts(shared, this.moonM, fine ? 260 : 130, fine); this.group.add(this.bolts.mesh);
     this.cap = fine ? 14 : 6; this.studio = new Studio(Math.max(1, Math.min(fine ? 6 : 2, (navigator.hardwareConcurrency || 4) - 2)), (d) => { const a = this.troupes.get(d.n)!.actors[d.i]; a.asked = -1; this.dress(a, figureGeometry(d.baked), +d.fine); });
     const none = this.mesh(figureGeometry({ pos: new Float32Array(9), nor: new Int8Array(12), col: new Uint8Array(12), par: new Uint8Array(12), bone: new Uint8Array(12), wei: new Uint8Array(12), idx: new Uint32Array(3) })); none.visible = false; // lets the programs compile before anyone arrives
     let row = 0;
     for (const [key, scene] of Object.entries(SCENES)) {
-      const n = +key, actors = scene.cast.map((look, i): Actor => ({ look, name: look.name, row: row + scene.cast.slice(0, i).filter((l) => l.bands).length + i, i, bones: skeleton(look), mesh: null, level: -1, asked: -1, born: 0, h: look.h ?? (look.build === 'kid' ? 0.72 : look.build === 'bulk' ? 1.25 : look.build === 'woman' ? 0.97 : 1), x: 0, y: 0, hx: 0, hy: 0, yaw: 0, act: 'idle', t: 0, cd: 0.4 + i * 0.9, done: false, foe: 0, pose: new Float32Array(CH), goal: new Float32Array(CH), phase: i * 1.7, pace: 0, beat: 0, px: 0, py: 0, fx: null, sx: 0, sy: 0 })); for (const a of actors) if (a.look.bands) { a.bands = strap(a.look); row++; }
+      const n = +key, actors = scene.cast.map((look, i): Actor => ({ look, name: look.name, row: row + scene.cast.slice(0, i).filter((l) => l.bands).length + i, i, bones: skeleton(look), mesh: null, level: -1, asked: -1, born: 0, h: look.h ?? (look.build === 'kid' ? 0.72 : look.build === 'bulk' ? 1.25 : look.build === 'woman' ? 0.97 : 1), x: 0, y: 0, hx: 0, hy: 0, yaw: 0, act: 'idle', t: 0, cd: 0.4 + i * 0.9, done: false, foe: 0, pose: new Float32Array(CH), goal: new Float32Array(CH), phase: i * 1.7, pace: 0, beat: 0, px: 0, py: 0, fx: null, sx: 0, sy: 0, spark: { tip: [0, 0, 1], mid: [0, 0, 0.6], h: 1 }, head: look.thor ? hammerHead(look) : null, zap: 0 })); for (const a of actors) if (a.look.bands) { a.bands = strap(a.look); row++; }
       row += actors.length;
       const t: Troupe = { ...stages.get(n)!, scene, actors, on: false, far: 9, clock: 0, seed: n * 7919 + 13, ready: false }; this.block(t); this.troupes.set(n, t);
     }
@@ -109,7 +113,7 @@ export class Actors {
   private guard(a: Actor, time: number) { const g = a.goal, w = Math.sin(time * 2.4 + a.phase); g[LEAN] = 0.1; g[AL] = 0.75 + w * 0.06; g[EL] = 1.25; g[AR] = a.look.hold ? 0.45 : 0.6; g[ER] = a.look.hold ? 0.7 : 1.35; g[LL] = 0.28; g[LR] = -0.24; g[KL] = 0.24; g[KR] = 0.24; g[UP] = -0.012 + w * 0.006; if (a.look.hold?.[0] === 'bow') { g[AR] = 0.55; g[ER] = 0.95; } if (a.look.shamble) { g[AL] = 1.25 + w * 0.12; g[AR] = 1.4 - w * 0.1; g[EL] = g[ER] = 0.2; g[NOD] = 0.2 + w * 0.15; } }
   private struck(t: Troupe, a: Actor, by: Actor, heavy: boolean) {
     if (a.act === 'down') return; const d = Math.hypot(a.x - by.x, a.y - by.y) || 1, block = a.act === 'idle' && (a.look.shield ? this.rnd(t) < 0.8 : this.rnd(t) < 0.35);
-    a.sx = (a.x - by.x) / d; a.sy = (a.y - by.y) / d; a.act = block ? 'block' : heavy && a.h < 1.3 && this.rnd(t) < (t.scene.kind === 'horde' && a.i >= (t.scene.heroes ?? 1) ? 0.75 : 0.3) ? 'down' : 'hurt'; a.t = 0; a.fx = null; this.cue(t, by, a.act === 'block' ? 'block' : 'hit', a);
+    a.sx = (a.x - by.x) / d; a.sy = (a.y - by.y) / d; a.act = block ? 'block' : heavy && a.h < 1.3 && this.rnd(t) < (t.scene.kind === 'horde' && a.i >= (t.scene.heroes ?? 1) ? 0.75 : 0.3) ? 'down' : 'hurt'; a.t = 0; a.fx = null; if (by.look.thor) a.zap = block ? 0.4 : 0.9; this.cue(t, by, a.act === 'block' ? 'block' : 'hit', a);
   }
   private rival(t: Troupe, a: Actor) {
     const N = t.actors.length, { kind, heroes = 1 } = t.scene, any = (lo: number, hi: number) => lo + Math.floor(this.rnd(t) * (hi - lo));
@@ -128,10 +132,10 @@ export class Actors {
   private fight(t: Troupe, a: Actor, dt: number) {
     const g = a.goal, f = t.actors[a.foe], atk = a.look.atk ?? 'punch', slow = a.look.shamble; a.t += dt; this.guard(a, t.clock); this.face(a, f.x, f.y, dt);
     const stab = a.look.hold?.[0] === 'spear' || a.look.hold?.[0] === 'trident', bow = a.look.hold?.[0] === 'bow', reach = stab ? 0.72 * a.h + 0.08 * f.h : 0.36 + (a.h + f.h) * 0.13 + (a.look.hold ? 0.12 : 0) + (a.look.build === 'dino' ? 0.3 : 0);
-    if (a.act === 'idle') { this.walk(a, a.hx + Math.sin(t.clock * 0.5 + a.phase) * 0.12, a.hy + Math.cos(t.clock * 0.6 + a.phase) * 0.08, 0.35, dt); a.cd -= dt; if (a.cd <= 0) { if (a.bands) a.close = !a.close && this.rnd(t) < 0.55; a.foe = this.rival(t, a); if (t.actors[a.foe].act !== 'down') { a.act = (atk === 'beam' || atk === 'orb') && !a.close ? 'cast' : 'go'; a.t = 0; a.done = false; if (a.act === 'go') this.cue(t, a, slow ? 'cry' : 'dash'); } else a.cd = 0.5; } }
+    if (a.act === 'idle') { this.walk(a, a.hx + Math.sin(t.clock * 0.5 + a.phase) * 0.12, a.hy + Math.cos(t.clock * 0.6 + a.phase) * 0.08, 0.35, dt); a.cd -= dt; if (a.cd <= 0) { if (a.bands) a.close = !a.close && this.rnd(t) < 0.55; a.foe = this.rival(t, a); if (t.actors[a.foe].act !== 'down') { a.act = a.look.thor ? (this.rnd(t) < 0.45 ? 'cast' : 'go') : (atk === 'beam' || atk === 'orb') && !a.close ? 'cast' : 'go'; a.t = 0; a.done = false; if (a.act === 'go') this.cue(t, a, slow ? 'cry' : 'dash'); } else a.cd = 0.5; } }
     else if (a.act === 'go') { const d = Math.hypot(a.x - f.x, a.y - f.y) || 1; if (this.walk(a, f.x + ((a.x - f.x) / d) * reach, f.y + ((a.y - f.y) / d) * reach, slow ? 0.42 : 2.1, dt) || a.t > 7) { a.act = 'strike'; a.t = 0; } }
     else if (a.act === 'strike') {
-      const T = atk === 'smash' ? 0.95 : 0.7, k = a.t / T, hit = 0.46, was = (a.t - dt) / T; if (was < 0.4 && k >= 0.4) this.cue(t, a, a.look.build === 'dog' ? 'cry' : 'swing');
+      const T = atk === 'smash' ? 0.95 : 0.7, k = a.t / T, hit = 0.46, was = (a.t - dt) / T; if (a.look.thor && was < 0.1 && k >= 0.1) this.cue(t, a, 'charge'); if (was < 0.4 && k >= 0.4) this.cue(t, a, a.look.build === 'dog' ? 'cry' : 'swing');
       if (k < hit) { if (atk === 'smash') { g[AL] = g[AR] = 2.75; g[EL] = g[ER] = 0.5; g[LEAN] = -0.2; } else if (stab) { g[AR] = -0.6; g[ER] = 0.9; g[TWIST] = -0.35; g[AL] = 0.9; } else if (atk === 'slash') { g[AR] = 1.9; g[SR] = 1.1; g[ER] = 1; g[TWIST] = -0.75; } else { g[AR] = -0.5; g[ER] = 1.9; g[TWIST] = -0.55; g[AL] = 1.1; } }
       else if (k < 0.8) { if (atk === 'smash') { g[AL] = g[AR] = 0.75; g[EL] = g[ER] = 0.1; g[LEAN] = 0.6; g[UP] = -0.05; } else if (stab) { const rise = Math.atan2(this.lift(f, t) + 0.55 * f.h - this.lift(a, t) - 0.45 * a.h, reach); g[AR] = 0.36 + rise; g[ER] = 0; g[SR] = 0.02; g[TWIST] = 0.05; g[LEAN] = 0.3; } else if (atk === 'slash') { g[AR] = 0.9; g[SR] = -0.7; g[ER] = 0.1; g[TWIST] = 0.8; g[LEAN] = 0.25; } else { g[AR] = 1.55; g[ER] = 0; g[TWIST] = 0.6; g[LEAN] = 0.25; } g[LL] = 0.6; g[LR] = -0.45; }
       if (k > 0.55 && !a.done) { a.done = true; this.struck(t, f, a, atk === 'smash' || this.rnd(t) < 0.4); }
@@ -143,6 +147,11 @@ export class Actors {
       if (k < 0.18) { g[AR] = -0.35; g[ER] = 1.7; g[TWIST] = -0.7; g[AL] = 1.45; g[EL] = 0.35; g[LEAN] = -0.05; } else if (k < 0.5) { g[AR] = 1.52 + pitch; g[ER] = 0; g[TWIST] = 0.65; g[AL] = -0.3; g[EL] = 1.5; g[LEAN] = 0.24; } else { g[AR] = 1.35 + pitch; g[ER] = 0.45; g[TWIST] = 0.2; g[AL] = 0.8; g[EL] = 1.5; } g[LL] = 0.6; g[LR] = -0.45; g[KL] = 0.5; g[UP] = -0.03;
       if (k > hit && !a.done) { a.done = true; this.struck(t, f, a, this.rnd(t) < 0.5); } const b = (k - hit) / 0.13; a.fx = b > 0 && b < 1 ? { len: 1, size: 0.35 + b * 0.9 - Math.max(0, b - 0.7) * 3.6, at: 0.3 + d, pitch } : null;
       if (k >= 1) { a.act = 'idle'; a.fx = null; a.cd = 0.6 + this.rnd(t) * 1.8; }
+    }
+    else if (a.act === 'cast' && a.look.thor) { // calls a bolt down on the hammer and throws it
+      const T = 1.9, k = a.t / T, was = (a.t - dt) / T; if (was < 0.06 && k >= 0.06) this.cue(t, a, 'charge'); if (was < 0.46 && k >= 0.46) this.cue(t, a, 'beam');
+      if (k < 0.42) { g[AR] = 2.3; g[ER] = 0.1; g[SR] = 0.25; g[AL] = -0.2; g[SL] = 0.5; g[LEAN] = -0.14; g[NOD] = -0.25; } else if (k < 0.85) { g[AR] = 0.85; g[ER] = 0; g[SR] = 0.05; g[TWIST] = 0.5; g[LEAN] = 0.3; g[LL] = 0.6; g[LR] = -0.45; g[KL] = 0.5; g[AL] = -0.5; }
+      if (k > 0.5 && !a.done) { a.done = true; this.struck(t, f, a, this.rnd(t) < 0.5); } if (k >= 1) { a.act = 'idle'; a.cd = 0.8 + this.rnd(t) * 2; }
     }
     else if (a.act === 'cast') {
       const T = 1.5, k = a.t / T, was = (a.t - dt) / T; if (was < 0.1 && k >= 0.1) this.cue(t, a, 'charge'); if (was < 0.3 && k >= 0.3) this.cue(t, a, atk === 'beam' ? 'beam' : 'launch');
@@ -171,6 +180,7 @@ export class Actors {
       return;
     }
     if (kind === 'talk' || kind === 'court') a.fx = null;
+    if (kind === 'talk' && a.look.thor && this.frolic(t, a, dt)) return;
     if (kind === 'talk') { const who = Math.floor(T / 3.4) % N, s = t.actors[who]; if (a.i === who) { this.face(a, 0, 0, dt, 4); this.speak(t, a, 1, T); this.conjure(t, a, (T % 3.4) / 3.4); } else { this.face(a, s.x * 0.7, s.y * 0.7, dt, 4); g[NOD] = Math.max(0, Math.sin(T * 3 + a.phase * 3)) * 0.16; if (a.i % 2) { g[AL] = 0.75; g[AR] = 0.75; g[EL] = g[ER] = 1.75; g[SL] = g[SR] = -0.25; } } return; }
     if (kind === 'court') {
       const turn = 1 + (Math.floor(T / 4.5) % (N - 1)), k = (T % 4.5) / 4.5, s = t.actors[turn];
@@ -180,6 +190,18 @@ export class Actors {
     if (t.n === 41) { const L = 1.75, p = (T * 0.42 - a.i * 0.62 + 40) % (L * 4), x = p < L * 2 ? p - L : L * 3 - p, dir = p < L * 2 ? 1 : -1; a.x = x; a.y = dir * 0.2; this.face(a, x + dir, a.y, dt, 7); if (a.look.hold) { g[AR] = 0.8; g[ER] = 1.1; } g[LOOK] = Math.sin(T * 0.8 + a.i) * 0.5; return; }
     if (!a.i) { const p = Math.sin(T * 0.42), dir = Math.cos(T * 0.42) > 0 ? 1 : -1; a.x = p * 1.35; this.face(a, a.x + dir, a.y + (Math.abs(p) < 0.9 ? 0.55 : 0), dt, 5); g[AL] = -0.35; g[EL] = 0.8; g[AR] = -0.35; g[ER] = 0.8; return; }
     const near = Math.abs(t.actors[0].x - a.x) < 0.42; this.face(a, near ? t.actors[0].x : a.x, -0.6, dt, 6); if (this.beat(a, +near) && near) this.cue(t, a, 'salute'); if (near) { g[AR] = 1.15; g[SR] = 0.75; g[ER] = 2.1; g[NOD] = -0.08; }
+  }
+
+  /** Poses for the games with lightning; false while they are just talking. */
+  private frolic(t: Troupe, a: Actor, dt: number) {
+    const { kind, t: s } = game(t.clock), g = a.goal, N = t.actors.length, last = a.i === N - 1; if (kind === 'talk') return false;
+    if (kind === 'pass') {
+      const n = Math.min(GAMES.hops - 1, Math.floor(s / GAMES.hop)), f = s / GAMES.hop - n, from = n % N, to = (n + 1) % N, see = t.actors[a.i === to || f < 0.4 ? from : to]; if (see !== a) this.face(a, see.x, see.y, dt, 8); g[AR] = 0.6; g[ER] = 0.7; g[AL] = 0.3; g[EL] = 0.6;
+      if (a.i === from && f < 0.45) { g[AR] = 1.0; g[ER] = 0; g[TWIST] = 0.5; g[LEAN] = 0.25; } else if (a.i === to) { g[AR] = f > 0.35 ? 1.9 : 1.3; g[ER] = 0.2; g[TWIST] = -0.3; g[LEAN] = -0.08; if (this.beat(a, n)) this.cue(t, a, n === GAMES.hops - 1 ? 'launch' : 'charge'); } return true;
+    }
+    if (kind === 'ring') { this.face(a, 0, 0, dt, 6); const up = s > 0.3 && s < 4.4; g[AR] = up ? 1.75 : 0.5; g[ER] = up ? 0.05 : 0.6; g[AL] = -0.25; g[SL] = 0.45; g[LEAN] = s > 3.5 && up ? -0.22 : 0.06; g[NOD] = up ? -0.3 : 0; if (!a.i && this.beat(a, 100 + (s < 0.5 ? 0 : s < 2 ? 1 : s < 3.5 ? 2 : 3)) && s > 0.5) this.cue(t, a, s < 3.5 ? 'charge' : 'beam'); return true; }
+    const p = t.actors[N - 1]; if (last) { this.face(a, 0, 0, dt, 6); const up = s > 0.4 && s < 3.2; g[AR] = up ? 2.3 : 0.6; g[ER] = up ? 0 : 0.8; g[SL] = 0.5; g[UP] = s > 3 ? Math.abs(Math.sin(s * 7)) * 0.12 : 0; if (this.beat(a, 200 + (s < 0.5 ? 0 : s < 1.5 ? 1 : 2)) && s > 0.5) this.cue(t, a, s < 1.5 ? 'charge' : 'beam'); return true; }
+    this.face(a, p.x, p.y, dt, 7); if (s > 1.5 && s < 3) { g[LEAN] = -0.42; g[NOD] = -0.2; g[AL] = 1.6; g[EL] = 1.3; g[SL] = -0.2; g[AR] = 0.4; g[SR] = 0.7; g[LL] = 0.5; } else { g[AR] = 0.4; g[ER] = 0.8; g[AL] = s > 3 ? 0.9 : 0.5; g[EL] = 1.6; g[NOD] = s > 3 ? Math.sin(s * 9 + a.i) * 0.14 : 0; } return true;
   }
 
   // ---- animation ----
@@ -200,11 +222,26 @@ export class Actors {
     this.bone(ARM_L, body, p[2], -q[AL], -q[SL]); this.bone(ARM_R, body, p[3], -q[AR], q[SR]); this.bone(FORE_L, m[ARM_L], p[8], -q[EL]); this.bone(FORE_R, m[ARM_R], p[9], -q[ER]);
     this.bone(LEG_L, R, p[4], -q[LL]); this.bone(LEG_R, R, p[5], -q[LR]); this.bone(SHIN_L, m[LEG_L], p[10], q[KL]); this.bone(SHIN_R, m[LEG_R], p[11], q[KR]);
     this.bone(CAPE, body, p[6], a.look.cape ? q[FLAP] - q[LEAN] * 0.6 : 0, 0, a.look.cape ? 0 : Math.sin(t.clock * 4 + a.i) * 0.25); if (a.look.ride) m[CAPE].copy(R).multiply(this.a.makeRotationFromEuler(E.set(-0.06 - a.pace * 0.03, Math.sin(t.clock * 1.7 + a.phase) * 0.12, 0)));
-    this.hang(a.bones); if (a.bands) this.wield(t, a, a.bands, dt, still || !t.ready, R); const f = still ? null : a.fx, F = m[FXB]; if (f && f.size > 0.01) { const long = a.look.atk === 'beam', y = f.at; F.makeRotationZ(f.yaw ?? a.yaw).setPosition(0, 0, this.muzzle(a) + fly / a.h).multiply(this.a.makeRotationX(-f.pitch)).multiply(this.b.makeTranslation(0, -y, 0)).multiply(S1.makeScale(f.size, long ? f.len : f.size, f.size)); } else F.makeScale(0, 0, 0);
+    this.hang(a.bones); this.locate(t, a); if (a.bands) this.wield(t, a, a.bands, dt, still || !t.ready, R); const f = still ? null : a.fx, F = m[FXB]; if (f && f.size > 0.01) { const long = a.look.atk === 'beam', y = f.at; F.makeRotationZ(f.yaw ?? a.yaw).setPosition(0, 0, this.muzzle(a) + fly / a.h).multiply(this.a.makeRotationX(-f.pitch)).multiply(this.b.makeTranslation(0, -y, 0)).multiply(S1.makeScale(f.size, long ? f.len : f.size, f.size)); } else F.makeScale(0, 0, 0);
     const o = a.row * TEXELS * 4, D4 = this.data; for (let i = 0; i < BONES; i++) { const e = m[i].elements; for (let r = 0; r < 3; r++) { const j = o + (i * 3 + r) * 4; D4[j] = e[r]; D4[j + 1] = e[4 + r]; D4[j + 2] = e[8 + r]; D4[j + 3] = e[12 + r]; } }
     const j = o + BONES * 12; if (t.n === MOON) { D4[j] = a.x * t.c; D4[j + 1] = -1.62 + a.y * t.c; D4[j + 2] = -1.33; } else { const [lon, lat] = this.geo(t, a); D4[j] = lon / D; D4[j + 1] = lat / D; D4[j + 2] = this.field.ground(lon, lat); } D4[j + 3] = t.c * a.h;
     if (a.mesh) a.born = still ? 1 : Math.min(1, a.born + dt * 2.2); D4[j + 4] = t.n; D4[j + 5] = a.born; D4[j + 6] = a.i * 2.1; D4[j + 7] = Math.min(2, a.pace);
     if (a.bands) { const n = j + TEXELS * 4; for (let i = 0; i < 6; i++) D4[n + i] = D4[j + i]; D4[n + 6] = -1; D4[n + 7] = a.bands.glow; }
+  }
+  /** Notes where the hammer and the chest ended up, measured from the middle of the stage. */
+  private locate(t: Troupe, a: Actor) {
+    if (!t.actors.some((b) => b.look.thor)) return; const { spark: s } = a, up = t.n === MOON ? 0 : ((this.field.ground(...this.geo(t, a)) - this.field.ground(t.lon, t.lat)) * REL) / t.c; s.h = a.h;
+    P1.set(0, 0, a.look.build === 'head' ? 0.4 : 0.64).applyMatrix4(this.m[TORSO]).multiplyScalar(a.h); s.mid = [a.x + P1.x, a.y + P1.y, P1.z + up]; if (a.head) { P1.set(...a.head).applyMatrix4(this.m[FORE_R]).multiplyScalar(a.h); s.tip = [a.x + P1.x, a.y + P1.y, P1.z + up]; }
+  }
+  /** Draws the lightning of one domain and keeps its brightest spot. */
+  private storm(t: Troupe, dt: number) {
+    if (!t.actors.some((a) => a.look.thor) || t.actors.some((a) => a.look.thor && a.born < 0.6)) return; const g0 = this.field.ground(t.lon, t.lat), B = this.bolts, T = t.clock; B.stage(t.n, [t.lon / D, t.lat / D, g0], t.c); let best: Flash | null = null; const keep = (f: Flash | null) => { if (f && f.power > (best?.power ?? 0)) best = f; };
+    if (t.scene.kind === 'talk') keep(play(B, t.actors.map((a) => a.spark), T));
+    else for (const a of t.actors) {
+      if (a.look.thor) { const f = t.actors[a.foe].spark, salt = a.i * 13 + t.n; if (a.act === 'strike') keep(smite(B, a.spark, f, T, a.t / 0.95, salt)); else if (a.act === 'cast') keep(hurl(B, a.spark, f, T, a.t / 1.9, salt)); else crawl(B, a.spark.tip, 0.12 * a.h, T, salt, 0.6 * THREE.MathUtils.smoothstep(Math.sin(T * 1.1 + a.i), 0.2, 0.8), 2); }
+      if (a.zap > 0) { a.zap -= dt; crawl(B, a.spark.mid, 0.24 * a.h, T, a.i * 17, Math.min(1, a.zap * 2), 5, 1.5); }
+    }
+    const f = best as Flash | null; if (f && f.power > (this.flash?.power ?? 0.02)) { const [lon, lat] = this.geo(t, { x: f.at[0], y: f.at[1] }); this.flash = { n: t.n, lon, lat, ground: g0, up: f.at[2] * t.c, power: f.power, reach: t.c * 1.3 }; }
   }
   /** Moves the ten rings: worn at rest, circling on the run, a wall when blocking, a ram on the fist, or thrown and back. */
   private wield(t: Troupe, a: Actor, b: Bands, dt: number, still: boolean, R: THREE.Matrix4) {
@@ -228,7 +265,7 @@ export class Actors {
   private geo(t: Troupe, a: { x: number; y: number }): [number, number] { const lat = t.lat + a.y * t.c * D, lon = t.lon + (a.x * t.c * D) / Math.max(0.2, Math.cos(lat / D)); return [lon, t.n === 41 ? wallLatitude(lon) + a.y * t.c * D : lat]; }
 
   update(dt: number, still: boolean, view: { lon: number; lat: number; zoom: number }, opened: Set<number>, selected: number, moon: THREE.Matrix4) {
-    this.moonM.value.copy(moon); const span = 0.95 - 0.45 * Math.min(1, view.zoom);
+    this.moonM.value.copy(moon); this.bolts.begin(); this.flash = null; const span = 0.95 - 0.45 * Math.min(1, view.zoom);
     for (const t of this.troupes.values()) {
       t.far = t.n === MOON ? (selected === MOON ? 0 : 9) : Math.hypot(Math.sin((view.lon - t.lon) / D / 2) * 2 * Math.cos(t.lat / D), (view.lat - t.lat) / D);
       t.on = opened.has(t.n) && view.zoom > 0.16 && t.far < span; for (const a of t.actors) if (a.mesh) a.mesh.visible = t.on; if (!t.on) continue;
@@ -236,9 +273,10 @@ export class Actors {
       for (const a of t.actors) this.act(t, a, step);
       for (const a of t.actors) for (const b of t.actors) { if (a.i >= b.i || a.look.fly || b.look.fly || t.scene.kind === 'chase' || t.scene.kind === 'patrol') continue; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, gap = (a.h + b.h) * 0.2 - L; if (gap > 0) { a.x -= (dx / L) * gap * 0.5; a.y -= (dy / L) * gap * 0.5; b.x += (dx / L) * gap * 0.5; b.y += (dy / L) * gap * 0.5; } }
       for (const a of t.actors) this.animate(t, a, step, still);
+      if (!still) this.storm(t, step);
       t.ready = true; this.tex.needsUpdate = true;
     }
-    const near = [...this.troupes.values()].filter((t) => t.on); this.heard = near.find((t) => t.n === selected)?.n ?? near.sort((a, b) => a.far - b.far)[0]?.n ?? 0;
+    this.bolts.end(); const near = [...this.troupes.values()].filter((t) => t.on); this.heard = near.find((t) => t.n === selected)?.n ?? near.sort((a, b) => a.far - b.far)[0]?.n ?? 0;
     this.commission(view.zoom, selected);
   }
   stage(n: number) { return this.stages.get(n)!; }

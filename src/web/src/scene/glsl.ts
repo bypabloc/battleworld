@@ -76,6 +76,9 @@ vec3 gold(vec3 N, vec3 V, float n, float sh) {
   float r = .22 + .2 * n, nl = max(0., dot(N, uKey)), nh = max(0., dot(N, normalize(uKey + V)));
   return g * (env(reflect(-V, N), r) * .95 + .10 + .4 * nl * sh + pow(nh, 60.) * 1.1 * sh);
 }
+/** Light of the nearest lightning, wrapped so that clouds glow through. uFlash: where, and how strong; uFlashR: its reach. */
+uniform vec4 uFlash; uniform float uFlashR;
+vec3 flash(vec3 alb, vec3 N, vec3 P) { if (uFlash.w <= 0.) return vec3(0.); vec3 d = uFlash.xyz - P; float q = dot(d, d) / (uFlashR * uFlashR); return (alb + .015) * vec3(.42, .68, 1.) * uFlash.w * 3.2 * max(0., dot(N, normalize(d)) * .65 + .35) / (1. + q * 2.) * smoothstep(9., 4., q); }
 vec3 aerial(vec3 c, vec3 P) {
   float d = max(0., distance(P, uEye) - uFog.y) * uFog.x, k = 1. - exp(-d * d);
   vec3 v = normalize(P - uEye);
