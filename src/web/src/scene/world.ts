@@ -133,7 +133,7 @@ export class World {
   private lastNow = 0;
   private adapt(now: number) {
     const ms = now - this.lastNow; this.lastNow = now; if (this.frames < 90 || ms > 400) return;
-    this.slow = this.slow * 0.97 + ms * 0.03; if (this.slow > 30 && this.quality > 0) { this.quality = (this.quality - 1) as Quality; this.slow = 0; this.frames = 0; this.pipe.setQuality(this.quality); this.resize(); }
+    this.slow = this.slow * 0.97 + ms * 0.03; if (this.slow > 30 && this.quality > 0) { this.quality = (this.quality - 1) as Quality; this.slow = 0; this.frames = 0; this.actors.fine = false; this.pipe.setQuality(this.quality); this.resize(); }
   }
   private moonPoint() {
     const f = this.camera.flat, m = place(MOON_AT.lon, MOON_AT.lat, MOON_AT.r + (this.reduced() ? 0 : Math.sin(this.time * 0.5) * 0.012), f);

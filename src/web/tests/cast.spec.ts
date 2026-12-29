@@ -15,6 +15,7 @@ test('the cast of an open domain moves, is named up close and stays hidden while
 test('the cast stands still with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/?debug&fecha=2026-12-27'); await page.waitForSelector('body.ready'); await page.click('#enter-all');
   await page.evaluate(() => (window as any).bw.select(19)); await page.click('[data-scene]'); await expect(page.locator('#labels .who.on').first()).toBeVisible();
+  await page.waitForFunction((count) => (window as any).bw.world.castTags(19).length === count, SCENES[19].cast.length, { timeout: 20000 }); // figures arrive one by one from the workers
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const tags = () => page.evaluate(() => JSON.stringify((window as any).bw.world.castTags(19))); const a = await tags(); await page.waitForTimeout(800); expect(await tags()).toBe(a);
 });
