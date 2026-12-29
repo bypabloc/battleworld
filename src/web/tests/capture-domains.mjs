@@ -1,10 +1,10 @@
 // Renders every domain from the running preview (:4173).
-//   node tests/capture-domains.mjs stills <dir>      one jpg each, plus sheet-N.jpg contact sheets
+//   node tests/capture-domains.mjs stills <dir> [n,n]  one jpg each, plus sheet-N.jpg contact sheets
 //   node tests/capture-domains.mjs research          map-scene.webp and map-unseal.webp into research/domains/<slug>/images
 import { chromium } from '@playwright/test';
 import { mkdirSync, existsSync } from 'node:fs';
 import sharp from 'sharp';
-const [mode, out] = process.argv.slice(2);
+const [mode, out, only] = process.argv.slice(2);
 const W = 900, H = 600;
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--headless=new', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: W, height: H } });
@@ -12,8 +12,9 @@ await p.goto('http://localhost:4173/?debug'); await p.waitForSelector('body.read
 await p.click('#enter-safe'); await p.waitForTimeout(3800);
 await p.addStyleTag({ content: '.panel,.tools,.masthead,#calendar{visibility:hidden!important}#labels span:not(.sel){display:none}' });
 const list = await p.evaluate(() => [...document.querySelectorAll('#index [data-n]')].map((x) => [+x.dataset.n, x.querySelector('b').textContent]).sort((a, c) => a[0] - c[0]));
-const cells = [];
+const cells = [], pick = only?.split(',').map(Number);
 for (const [n, name] of list) {
+  if (pick && !pick.includes(n)) continue;
   // Everything open except the subject, so the animation shows only its seal breaking.
   const slug = await p.evaluate(([k, animate]) => {
     const w = window.bw.world, all = new Set(Array.from({ length: 42 }, (_, i) => i + 1));
