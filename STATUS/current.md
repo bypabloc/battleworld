@@ -6,22 +6,22 @@
 Probar el sitio publicado en un teléfono real (T-003).
 
 ## Última sesión
-2026/12/29: publicados los objetos esculpidos, Knowhere y los cómics por zona. [Sesión 08](sessions/2026-12-29-08-publish-comics.md).
+2026/12/29: guía de lectura, anillos de Shang-Chi y ocho correcciones de modelos, publicadas. [Sesión 09](sessions/2026-12-29-09-guide-rings-model-fixes.md).
 
 ## En progreso
 Nada a medias.
 
 ## Siguiente paso
-1. Prueba en un teléfono real (T-003): ahora se dibujan hasta 3,4 millones de triángulos por cuadro.
-2. Corregir el botón cortado de la barra (T-014).
-3. Confirmar créditos de cómics (T-012) y detallar 8, 27 y 36 (T-013).
+1. Prueba en un teléfono real (T-003): el mayor riesgo; no se ha medido fuera de la computadora.
+2. Detallar The Regency (8), 2099 (27) y el resto de Bar Sinister (36) (T-013).
+3. Rostros toscos de cerca (T-010) y dos usos de los anillos de Shang-Chi (T-017).
 
 ## Bloqueos
 Ninguno por código. T-003 necesita un teléfono real.
 
 ## Publicación
 - Repositorio: https://github.com/bypabloc/battleworld (público, rama main; D-0011).
-- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), versión 3ebad2f2, commit 550f23b.
+- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), versión eadaf674, commit 44c60d0.
 - Para actualizar, primero commit y push (las fichas muestran el commit) y luego, en src/web/: `& "C:\Program Files\Git\bin\bash.exe" scripts/deploy.sh`; después, `node tests/live.mjs <url> <captura>`.
 - No tocar otro recurso de Cloudflare (D-0008). El planeta no cambia (D-0019).
 

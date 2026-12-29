@@ -15,6 +15,7 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [sessions/2026-12-29-06-sound-faces-map-objects.md](sessions/2026-12-29-06-sound-faces-map-objects.md): sonido, rostros, coherencia de escenas y objetos del mapa.
 - [sessions/2026-12-29-07-carved-landmarks-comics.md](sessions/2026-12-29-07-carved-landmarks-comics.md): objetos principales esculpidos, Knowhere y cómics por zona.
 - [sessions/2026-12-29-08-publish-comics.md](sessions/2026-12-29-08-publish-comics.md): publicación de la sesión 07.
+- [sessions/2026-12-29-09-guide-rings-model-fixes.md](sessions/2026-12-29-09-guide-rings-model-fixes.md): guía de lectura, anillos, banderas y ocho correcciones de modelos.
 
 ## Archivo
 (vacío)
