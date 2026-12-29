@@ -12,6 +12,7 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [sessions/2026-12-28-03-repo-support-links.md](sessions/2026-12-28-03-repo-support-links.md): repositorio público y enlaces de apoyo, redes y código.
 - [sessions/2026-12-28-04-plate-button-publish.md](sessions/2026-12-28-04-plate-button-publish.md): botón con aspecto de dominio y publicación del sitio.
 - [sessions/2026-12-28-05-sculpted-cast.md](sessions/2026-12-28-05-sculpted-cast.md): personajes esculpidos de nuevo y publicados.
+- [sessions/2026-12-29-06-sound-faces-map-objects.md](sessions/2026-12-29-06-sound-faces-map-objects.md): sonido, rostros, coherencia de escenas y objetos del mapa.
 
 ## Archivo
 (vacío)

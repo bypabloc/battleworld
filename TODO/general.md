@@ -7,4 +7,4 @@ Tareas sin área propia. Cuando un tema junte 3 o más tareas, se crea su archiv
 - [ ] T-004 · Actualizar los reinos del UCM cuando haya noticias oficiales de Avengers: Secret Wars · research/cinema/ · desde 2026/12/27
 - [ ] T-006 · Hacer que `npm run deploy` funcione desde Windows cuando `bash` abre WSL · src/web/ · desde 2026/12/28
 - [ ] T-007 · Decidir si se desactiva la analítica que Cloudflare inserta en el sitio; la política de seguridad ya la bloquea y solo deja un error en consola · src/web/ · desde 2026/12/28
-- [ ] T-009 · Revisar de cerca los elencos de los 30 dominios que faltan (`node tests/portraits.mjs`) · src/web/ · desde 2026/12/28
+- [ ] T-010 · Pulir rostros que aún se ven toscos de cerca: Domino, Boom Boom y Colossus (37), Thorlief (14), Ruby Summers y Maestro (2), Tony y Arno Stark (5); y el brazo del Juggernaut zombi que atraviesa a otro (38) · src/web/ · desde 2026/12/29

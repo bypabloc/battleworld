@@ -2,7 +2,7 @@
 
 Registro solo de agregar. Nunca se reescribe ni se borra una entrada: un cambio es una entrada nueva que termina en `· reemplaza D-NNNN`, y gana la más reciente sobre un tema.
 
-**Siguiente ID libre:** D-0016
+**Siguiente ID libre:** D-0020
 
 Formato: `- D-NNNN · YYYY/MM/DD · [área] · decisión · motivo · carpeta relacionada`
 
@@ -22,12 +22,14 @@ Máx. 15 líneas: lo que todo chat debe saber. Actualizar al agregar o reemplaza
 - D-0010 · Un elenco animado de miniaturas originales por dominio
 - D-0011 · Repositorio público bypabloc/battleworld, sin imágenes de cómics ni credenciales
 - D-0012 · Aportes voluntarios (Ko-fi, Buy Me a Coffee) y redes en el sitio; nada se desbloquea al pagar
-- D-0015 · Personajes esculpidos con la guía de 13 puntos, aprobados y publicados; planeta y monumentos sin cambios
+- D-0016 · Sonido generado por código, apagado por defecto
+- D-0018 · Rostros siempre visibles; lo que dice el texto de una escena se ve en ella
+- D-0019 · Personajes esculpidos y objetos del mapa rehechos, publicados; el planeta no cambia (reemplaza D-0015)
 
 ## Archivos
 | Archivo | IDs | Fechas | Áreas principales |
 |---|---|---|---|
-| [001-2026-12-27.md](001-2026-12-27.md) | D-0001 – D-0015 | 2026/12/27 – | proceso, diseño, producto, contenido, stack, hosting, gráficos, repo |
+| [001-2026-12-27.md](001-2026-12-27.md) | D-0001 – D-0019 | 2026/12/27 – | proceso, diseño, producto, contenido, stack, hosting, gráficos, repo |
 
 ## Archivo histórico
 - [archive/](archive/): (vacío)
