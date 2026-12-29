@@ -10,7 +10,7 @@ Límites: máx. 8 áreas, máx. 20 tareas abiertas por área.
 
 | Área | Abiertas | Contenido |
 |---|---|---|
-| [general.md](general.md) | 12 | Tareas que aún no tienen área propia |
+| [general.md](general.md) | 8 | Tareas que aún no tienen área propia |
 
 ## Terminadas
 - [done/](done/): un archivo por mes `YYYY-MM.md` (máx. 12; luego se juntan por año).
