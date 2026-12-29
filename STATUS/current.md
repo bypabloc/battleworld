@@ -6,7 +6,7 @@
 Probar el sitio publicado en un teléfono real (T-003).
 
 ## Última sesión
-2026/12/29: publicados «Solo el mapa», el panel de navegación y la ciudadela de Apocalypse. [Sesión 16](sessions/2026-12-29-16-publish-map-only.md).
+2026/12/29: publicado Knowhere sellada en porcelana y oro, y su giro con el mapa. [Sesión 17](sessions/2026-12-29-17-sealed-knowhere.md).
 
 ## En progreso
 Nada pendiente de publicar. No publicar cambios nuevos sin permiso.
@@ -22,7 +22,7 @@ Ninguno por código. T-003 necesita un teléfono real.
 
 ## Publicación
 - Repositorio: https://github.com/bypabloc/battleworld (público, rama main; D-0011).
-- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), commit 800d744.
+- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), commit 25dd705.
 - Para actualizar, primero commit y push (las fichas muestran el commit) y luego, en src/web/: `& "C:\Program Files\Git\bin\bash.exe" scripts/deploy.sh`; después, `node tests/live.mjs <url> <captura>`.
 - No tocar otro recurso de Cloudflare (D-0008). El planeta no cambia (D-0019).
 
