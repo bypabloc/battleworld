@@ -24,7 +24,7 @@ interface Actor { look: Look; name: string; row: number; i: number; bones: Skele
 /** Ten rings worn on the forearms: how far each is from the arm (0 to 1), and its loose place, turn and size. */
 interface Bands { rest: THREE.Matrix4[]; size: number[]; away: Float32Array; p: THREE.Vector3[]; q: THREE.Quaternion[]; r: Float32Array; glow: number; spin: number }
 const THROW = 2.3, flight = (k: number, i: number) => (k - 0.2 - i * 0.035) / 0.54;
-/** Centre, figure height and, on the wall, how far above the ground they stand. */
+/** Centre, figure height and, on the wall or over the clouds of Doomgard, how far above the ground they are. */
 export interface Stage { n: number; lon: number; lat: number; c: number; up: number }
 interface Troupe extends Stage { scene: Scene; actors: Actor[]; on: boolean; far: number; clock: number; seed: number; ready: boolean }
 
@@ -40,6 +40,7 @@ export function planStages(field: Field): Map<number, Stage> {
       const score = Math.min(edge, 0.02) * 60 - (a / 180) * 1.3 - Math.abs(d - 1.45) * 0.25 - (h1 - h0) * 0.6 - (1 - f) * 1.2; if (score > best) { best = score; at = { n, lon, lat, c, up: 0 }; }
     }
     if (n === 33) at.lat -= at.c * 0.75 * D; // leaves the mansion's fountain in view, not under the villain
+    if (n === 14) at.up = at.c * 1.5;
     out.set(n, at);
   }
   out.set(MOON, { n: MOON, lon: 0, lat: 0, c: 0.36, up: 0 }); return out;
@@ -224,7 +225,7 @@ export class Actors {
   }
   /** Arms are sculpted held away from the body; this brings them down before the pose is applied. */
   private hang({ swing, shoulder: [x, y, z] }: Skeleton) { if (swing) for (const [s, bones] of [[1, [ARM_L, FORE_L]], [-1, [ARM_R, FORE_R]]] as const) { this.a.makeRotationY(s * swing).setPosition(s * x, y, z).multiply(this.b.makeTranslation(-s * x, -y, -z)); for (const i of bones) this.m[i].multiply(this.a); } }
-  private geo(t: Troupe, a: { x: number; y: number }): [number, number] { const lat = t.lat + a.y * t.c * D, lon = t.lon + (a.x * t.c * D) / Math.max(0.2, Math.cos(lat / D)); return [lon, t.up ? wallLatitude(lon) + a.y * t.c * D : lat]; }
+  private geo(t: Troupe, a: { x: number; y: number }): [number, number] { const lat = t.lat + a.y * t.c * D, lon = t.lon + (a.x * t.c * D) / Math.max(0.2, Math.cos(lat / D)); return [lon, t.n === 41 ? wallLatitude(lon) + a.y * t.c * D : lat]; }
 
   update(dt: number, still: boolean, view: { lon: number; lat: number; zoom: number }, opened: Set<number>, selected: number, moon: THREE.Matrix4) {
     this.moonM.value.copy(moon); const span = 0.95 - 0.45 * Math.min(1, view.zoom);
