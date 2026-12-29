@@ -2,7 +2,7 @@
 
 Tareas accionables por área. La investigación pendiente vive en research/LEDGER.md.
 
-**Siguiente ID libre:** T-014
+**Siguiente ID libre:** T-015
 
 Formato: `- [ ] T-NNN · tarea · carpeta fuente/ · desde YYYY/MM/DD`. Al terminar o descartar, la línea se **mueve** a `done/YYYY-MM.md` (no se deja tachada en el área).
 

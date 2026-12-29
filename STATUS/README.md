@@ -14,6 +14,7 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [sessions/2026-12-28-05-sculpted-cast.md](sessions/2026-12-28-05-sculpted-cast.md): personajes esculpidos de nuevo y publicados.
 - [sessions/2026-12-29-06-sound-faces-map-objects.md](sessions/2026-12-29-06-sound-faces-map-objects.md): sonido, rostros, coherencia de escenas y objetos del mapa.
 - [sessions/2026-12-29-07-carved-landmarks-comics.md](sessions/2026-12-29-07-carved-landmarks-comics.md): objetos principales esculpidos, Knowhere y cómics por zona.
+- [sessions/2026-12-29-08-publish-comics.md](sessions/2026-12-29-08-publish-comics.md): publicación de la sesión 07.
 
 ## Archivo
 (vacío)
