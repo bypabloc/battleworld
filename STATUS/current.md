@@ -3,17 +3,17 @@
 **Actualizado:** 2026/12/29 (Lima)
 
 ## Objetivo ahora
-Que el usuario revise en local la navegación nueva, «Solo el mapa» y la ciudadela de Apocalypse, y decida si se publican.
+Probar el sitio publicado en un teléfono real (T-003).
 
 ## Última sesión
-2026/12/29: solo el mapa, panel de navegación y ciudadela de Apocalypse. [Sesión 15](sessions/2026-12-29-15-map-only-navigation-citadel.md).
+2026/12/29: publicados «Solo el mapa», el panel de navegación y la ciudadela de Apocalypse. [Sesión 16](sessions/2026-12-29-16-publish-map-only.md).
 
 ## En progreso
-Cambios de src/web/ terminados y probados, **sin commit ni publicar** (D-0028, D-0029). No publicar sin permiso.
+Nada pendiente de publicar. No publicar cambios nuevos sin permiso.
 
 ## Siguiente paso
-1. Visto bueno o ajustes a la navegación (T-046); después, publicar (T-047).
-2. Prueba en un teléfono real (T-003): el mayor riesgo; no se ha medido fuera de la computadora.
+1. Prueba en un teléfono real (T-003): el mayor riesgo; no se ha medido fuera de la computadora.
+2. Vigilar la carga en línea (T-048): una de 23 cargas automáticas no terminó; causa sin identificar.
 3. Detallar The Regency (8), 2099 (27) y el resto de Bar Sinister (36) (T-013).
 4. Rostros toscos de cerca (T-010) y dos usos de los anillos de Shang-Chi (T-017).
 
@@ -22,7 +22,7 @@ Ninguno por código. T-003 necesita un teléfono real.
 
 ## Publicación
 - Repositorio: https://github.com/bypabloc/battleworld (público, rama main; D-0011).
-- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), commit bf36d0b.
+- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), commit 800d744.
 - Para actualizar, primero commit y push (las fichas muestran el commit) y luego, en src/web/: `& "C:\Program Files\Git\bin\bash.exe" scripts/deploy.sh`; después, `node tests/live.mjs <url> <captura>`.
 - No tocar otro recurso de Cloudflare (D-0008). El planeta no cambia (D-0019).
 
