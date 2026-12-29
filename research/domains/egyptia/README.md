@@ -18,7 +18,7 @@ En el mapa oficial está en la costa norte, entre Domain of Apocalypse al oeste 
 - **Reino Bajo**: La otra mitad del dominio; ambas caen en manos del Profeta.
 - **Las pirámides de Khonshu**: Monumentos que levantan los mutantes; de noche muestran trazos geométricos verdes.
 - **El Nilo**: Río donde Fin Fang Foom, un cocodrilo gigante, ataca a los barqueros.
-- **La taberna de los esclavos**: Local donde los mutantes planean matar a su diosa.
+- **La taberna de los esclavos**: Local donde los mutantes planean matar a Khonshu.
 - **Zenn-La**: Pueblo del Silver Surfer, amenazado por el hambre de Galactus.
 
 ## Gobierno
@@ -27,7 +27,7 @@ Es la unión de un Reino Alto y uno Bajo. Khonshu manda con sus Moon Knights, qu
 
 ## Personajes
 
-- **Khonshu**: Diosa lunar, no dios: gobierna, esclaviza a los mutantes y marca a sus siervos.
+- **Khonshu**: Deidad de la luna con cráneo de ave: gobierna, esclaviza a los mutantes y marca a sus siervos.
 - **Bast**: Diosa pantera que comparte el gobierno según algunas fuentes.
 - **Marc Spector**: Antiguo Moon Knight que guía a los rebeldes hasta Khonshu y se transforma en hombre lobo.
 - **Shadowcat**: Dirige el atentado y vuelve convertida en sierva de Khonshu.
@@ -39,8 +39,8 @@ Es la unión de un Reino Alto y uno Bajo. Khonshu manda con sus Moon Knights, qu
 
 ## Trama de 2015 paso a paso
 
-1. **Un plan contra la diosa.** Shadowcat, Wolverine, Nightcrawler y Colossus salen de noche, algo prohibido, para matar a Khonshu.
-2. **Los Moon Knights aúllan.** Marc Spector los guía hasta ella, pero él y los demás caballeros se transforman en hombres lobo.
+1. **Un plan contra Khonshu.** Shadowcat, Wolverine, Nightcrawler y Colossus salen de noche, algo prohibido, para matar a Khonshu.
+2. **Los Moon Knights aúllan.** Marc Spector los guía hasta la deidad, pero él y los demás caballeros se transforman en hombres lobo.
 3. **La marca de la luna.** Khonshu los convence de que amos y esclavos son iguales ante el tiempo. Regresan con su marca y se vuelven lobos.
 4. **Galactus pasa hambre.** Norrin Radd y Juggernaut matan a Fin Fang Foom en el Nilo. Galactus ya devoró al pueblo y a Shalla-Bal, así que Norrin lo mata.
 5. **Dos reyes extraviados.** Black Panther y Namor llegan a Egyptia tras ser dispersados por Battleworld.
@@ -84,7 +84,7 @@ Propuesta para el monumento 3D (idea nuestra, no del cómic): Tres pirámides ne
 
 ## Correcciones al dato base
 
-- Khonshu es diosa en este dominio: «dos dioses» debería ser «dos diosas».
+- El género de Khonshu es contradictorio entre fuentes. La figura del mapa sigue la versión conocida, masculina y con cráneo de ave (D-0023), y el texto dice «deidad».
 - El gobierno compartido con Bast es discutible.
 - Falta un segundo cómic propio: Secret Wars: Battleworld #4, de James Stokoe.
 - «Forever Yesterday» solo inspira el dominio: la Esfinge y sus Vengadores no aparecen en las historias leídas.
@@ -95,7 +95,7 @@ Propuesta para el monumento 3D (idea nuestra, no del cómic): Tres pirámides ne
 - Los datos sobre Wakanda y el Reino Alto vienen de recopilaciones de fans; las wikis principales bloquearon el acceso.
 - El origen exacto del mundo de 1991 tiene dos numeraciones.
 
-- [tercero] Khonshu es una diosa en este dominio. (https://www.cbr.com/secret-wars-journal-1/)
+- [tercero] Las fuentes no coinciden en el género de Khonshu en este dominio: Marvel Database registra a la versión de Tierra-51910 como femenina; en los demás cómics es un dios masculino. (https://marvel.fandom.com/wiki/Khonshu_(Earth-51910))
 - [por confirmar] Gobierna Khonshu junto con Bast, según Wikipedia y Multiverse Atlas; un foro de 2015 la presenta como única soberana. (https://en.wikipedia.org/wiki/Battleworld)
 - [por confirmar] El parecido del Reino Alto con Wakanda proviene de recopilaciones de fans que citan al sheriff Strange. (http://moa.omnimulti.com/Battleworld)
 - [tercero] El Profeta derriba los reinos Alto y Bajo de Egyptia. (https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book))

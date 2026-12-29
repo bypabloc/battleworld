@@ -133,7 +133,7 @@ export class Kit {
     const v = new THREE.Vector3(), N = new THREE.Vector3(), turns = Math.max(1, Math.round(Math.PI * Math.max(w, d) * F)), P = src.p, same = corners(src), last = new Int32Array(P.length / 3).fill(-1);
     for (let i = 0; i < P.length; i += 3) {
       const x = P[i] * sx, y = P[i + 1] * sy, z = P[i + 2] * sz, f = i - (i % 9);
-      let m = mat, roof = 1, U = 0, V = 0;
+      let m = kind === 'flag' ? mat + 16 * Math.round(P[i] * 9) : mat, roof = 1, U = 0, V = 0; // cloth on a pole carries its distance to it, for the wind
       if (src.uv) { U = src.uv[(i / 3) * 2] * girth; V = src.uv[(i / 3) * 2 + 1] * long; }
       else if (src.round && Math.abs(src.n[f + 2]) < 0.93) {
         const a0 = Math.atan2(P[f + 1] + P[f + 4] + P[f + 7], P[f] + P[f + 3] + P[f + 6]); let a = Math.hypot(x, y) < 1e-5 ? a0 : Math.atan2(P[i + 1], P[i]); // unwrap around the triangle centre
@@ -150,7 +150,7 @@ export class Kit {
       N.set(src.n[i] / sx, src.n[i + 1] / sy, src.n[i + 2] / sz).normalize();
       v.set(x, y, z).applyMatrix4(this.m).multiplyScalar(this.s); N.transformDirection(this.m);
       this.pos.push(v.x, v.y, v.z - (this.field ? 0.0015 : 0)); this.nor.push(N.x, N.y, N.z);
-      const t = (src.tint?.[i / 3] ?? 1) * roof, q = c2 ? src.alt?.[i / 3] ?? 0 : 0, hot = q * (o.altGlow ?? 0), tone = (a: number, b: number) => Math.min(1, (a + (b - a) * q) * (t + (1 - t) * hot) ** 0.4545); this.col.push(tone(c.r, c2?.r ?? 0), tone(c.g, c2?.g ?? 0), tone(c.b, c2?.b ?? 0), Math.max(o.glow ?? 0, hot)); this.geo.push(lon / k, lat / k); this.h.push(hh); this.id.push(this.n); this.mat.push(m);
+      const t = (src.tint?.[i / 3] ?? 1) * roof, q = c2 ? src.alt?.[i / 3] ?? 0 : 0, hot = q * (o.altGlow ?? 0), tone = (a: number, b: number) => Math.min(1, (a + (b - a) * q) * (t + (1 - t) * hot) ** 0.4545); this.col.push(tone(c.r, c2?.r ?? 0), tone(c.g, c2?.g ?? 0), tone(c.b, c2?.b ?? 0), kind === 'flag' ? (w * this.s) / FLAG : Math.max(o.glow ?? 0, hot)); this.geo.push(lon / k, lat / k); this.h.push(hh); this.id.push(this.n); this.mat.push(m);
     }
     return true;
   }
@@ -191,7 +191,7 @@ export class Kit {
     return true;
   }
   /** Flagpole with a streaming pennant. */
-  banner(e: number, n: number, u: number, h: number, c: string, o: Opt = {}) { this.add('box', e, n, u, 0.012, 0.012, h, '#caa24a', { mat: MAT.metal, ...o }); this.add('flag', e, n, u + h * 0.6, h * 0.75, h * 0.6, h * 0.38, c, { rz: -0.3, ...o }); }
+  banner(e: number, n: number, u: number, h: number, c: string, o: Opt = {}, size = 1) { this.add('box', e, n, u, 0.012, 0.012, h, '#caa24a', { mat: MAT.metal, ...o }); this.add('flag', e, n, u + h * (0.98 - 0.38 * size), h * 0.75 * size, h * 0.6 * size, h * 0.38 * size, c, { rz: -0.3, ...o }); }
   trees(count: number, r0: number, r1: number, colors: string[], h = 0.28) { this.scatter(count, r0, r1, (e, n, i) => this.tree(e, n, this.range(0.7, 1.25) * h, this.pick(colors), i % 3 === 0)); }
   tree(e: number, n: number, k: number, c: string, round = false) {
     if (this.kept(e, n)) return;
@@ -252,7 +252,7 @@ export class Kit {
     this.add('box', x, y, 0, L, t, h, wall, m); this.add('box', x, y, 0, L, t * 1.35, h * 0.16, shade(wall, 0.75), m); this.add('box', x, y, h, L, t * 1.25, t * 0.28, shade(wall, 1.12), m);
     for (let i = 0; i < N; i++) { const f = (i + 0.5) / N; for (const s of this.fine ? [-1, 1] : [-1]) this.add('box', x0 + (x1 - x0) * f - Math.sin(a) * s * t * 0.48, y0 + (y1 - y0) * f + Math.cos(a) * s * t * 0.48, h + t * 0.26, (L / N) * 0.58, t * 0.24, t * 0.42, wall, m); }
   }
-  castle(k: number, wall: string, roof: string, hall = 1) {
+  castle(k: number, wall: string, roof: string, hall = 1, flag = roof) {
     const m = { mat: MAT.masonry }, w = 0.52 * k, d = 0.42 * k, h = 0.42 * k, t = 0.09 * k, g = { mat: MAT.planks };
     for (const [a, b, c, e] of [[-w, -d, w, -d], [w, -d, w, d], [w, d, -w, d], [-w, d, -w, -d]]) this.rampart(a, b, c, e, h, t, wall);
     for (const [x, y] of [[-w, -d], [w, -d], [-w, d], [w, d]]) this.tower(x, y, 0.22 * k, 0.78 * k, wall, roof);
@@ -263,7 +263,7 @@ export class Kit {
     this.add('box', 0, y - 0.13 * k, 0, 0.2 * k, 0.26 * k, 0.018 * k, '#8a7458', g); for (const s of [-1, 1]) this.add('box', s * 0.36 * k, -d - 0.055 * k, 0.16 * k, 0.1 * k, 0.012 * k, 0.24 * k, roof, { mat: MAT.cloth });
     // Great hall with buttresses and lit lancets under a steep roof, then the keep.
     this.add('box', 0, 0.1 * k, 0, 0.72 * k, 0.42 * k, 0.6 * k, wall, m); this.add('roof', 0, 0.1 * k, 0.6 * k, 0.76 * k, 0.5 * k, 0.32 * k, roof); for (let i = 0; i < 5; i++) { const x = (i - 2) * 0.15 * k; this.add('box', x, -0.115 * k, 0.34 * k, 0.045 * k, 0.02 * k, 0.17 * k, '#ffb858', { glow: 0.6 }); this.add('box', x + 0.075 * k, -0.125 * k, 0, 0.03 * k, 0.05 * k, 0.56 * k, shade(wall, 0.85), m); }
-    this.tower(0, 0.14 * k, 0.34 * k, 1.3 * k * hall, wall, roof, 0.5); this.banner(0, 0.14 * k, (1.95 * hall + 0.1) * k, 0.26 * k, roof); for (const s of [-1, 1]) this.banner(s * w, -d, 1.29 * k, 0.17 * k, '#c4452f');
+    this.tower(0, 0.14 * k, 0.34 * k, 1.3 * k * hall, wall, roof, 0.5); this.banner(0, 0.14 * k, (1.95 * hall + 0.1) * k, 0.26 * k, flag, {}, 1.7); for (const s of [-1, 1]) for (const y of [-d, d]) this.banner(s * w, y, 1.29 * k, 0.24 * k, '#c4452f', {}, 1.5);
   }
   volcano(e: number, n: number, w: number, h: number, rock: string) { this.rigid(e, n, () => this.volcanoAt(e, n, w, h, rock)); }
   dino(e: number, n: number, k: number, c: string) { this.rigid(e, n, () => this.dinoAt(e, n, k, c)); }
@@ -310,7 +310,7 @@ const RECIPES: Record<number, (k: Kit) => void> = {
     for (const s of [-1, 1]) { for (const [x, u, r] of [[0.035, 1.14, 0.05], [0.075, 1.12, 0.038], [0.03, 1.09, 0.03], [0.065, 1.085, 0.026]]) k.add('blob', s * x, -0.375 + x * 0.3, u - 0.01, r, r, r, '#ff5a3a', { glow: 1, force: true }); k.sweep(s * 0.05, -0.37, 1.05, [[0, 0, 0, 0.03], [s * 0.03, -0.07, -0.02, 0.022], [s * 0.005, -0.09, -0.12, 0.003]], '#1f2c3a', { sides: 6, force: true });
       for (let i = 0; i < 4; i++) { const a = -0.95 + i * 0.6, x = Math.cos(a) * s, y = Math.sin(a), L = i % 3 ? 0.82 : 0.95; k.sweep(s * 0.1, -0.2 + i * 0.06, 1.1, [[0, 0, 0, 0.034], [x * 0.24 * L, y * 0.24 * L, 0.24, 0.036], [x * 0.52 * L, y * 0.52 * L, 0.26, 0.024], [x * 0.74 * L, y * 0.74 * L, -0.06, 0.018], [x * 0.88 * L, y * 0.88 * L, -0.32, 0.006]], i % 2 ? c : d, { sides: 7, force: true }); } } },
   8(k) { k.add('hex', 0, 0, 0, 1.15, 1.15, 0.12, '#3a3436', { mat: MAT.masonry }); k.dotsOnRing(8, 0.48, (e, n, a) => { k.add('cyl', e, n, 0.1, 0.15, 0.15, 1, a % 1.6 < 0.8 ? '#b02a34' : '#2b2528', { mat: MAT.metal }); k.add('cyl', e, n, 0.42, 0.19, 0.19, 0.34, '#8fe0d8', { mat: MAT.crystal, glow: 0.35 }); }); k.add('box', 0, 0, 0.1, 0.42, 0.42, 1.55, '#e4e0dc', { mat: MAT.metal }); for (let i = 0; i < 4; i++) k.add('box', 0, -0.23, 1.18 + i * 0.09, 0.12 + i * 0.07, 0.04, 0.085, '#ff3a3a', { glow: 0.8 }); k.city(24, 1.8, 0.2, 0.75, ['#d39a96', '#b65a6b', '#e9cdbd', '#8a3550'], { r0: 0.95 }); },
-  9(k) { k.houses(16, 0.65, 1.5, ['#efe2c2', '#e3cfa4'], ['#7a3a24', '#8f5a30'], 0.24); k.behind(0.5, 0.42, () => k.castle(0.75, '#cfc2a0', '#5a3b2a')); k.trees(10, 1.4, 1.9, GREENS, 0.26); },
+  9(k) { k.houses(16, 0.65, 1.5, ['#efe2c2', '#e3cfa4'], ['#7a3a24', '#8f5a30'], 0.24); k.behind(0.5, 0.42, () => k.castle(0.75, '#cfc2a0', '#5a3b2a', 1, '#d8a83a')); k.trees(10, 1.4, 1.9, GREENS, 0.26); },
   10(k) { k.add('peak', 0, 0, 0.66, 2.35, 2.25, 1.05, '#8a4a6a', { rx: Math.PI, force: true }); k.scatter(12, 0.2, 0.85, (e, n, i) => k.add('cone', e, n, 0.55, 0.2, 0.2, 0.35 + (i % 3) * 0.14, i % 2 ? '#d0407c' : '#c0392e', { rx: Math.PI, mat: MAT.crystal, glow: 0.18, force: true })); k.add('hex', 0, 0, 0.6, 2.05, 1.95, 0.12, '#5fae5a', { mat: MAT.grass, force: true }); k.model('skull', -0.2, 0.3, 0.72, 0.95, { rz: 0.12 }); for (const [x, w] of [[0.3, 0.13], [0.4, 0.1], [0.48, 0.07]]) k.add('box', x, -0.9, -0.02, w, 0.05, 0.74, '#d8fbff', { mat: MAT.cloth, glow: 0.3, force: true }); k.add('puff', 0.38, -0.95, -0.02, 0.5, 0.36, 0.16, '#eefcff', { force: true }); k.tower(0.5, 0.35, 0.2, 1.35, '#5a3f78', '#d0527c'); k.scatter(12, 0.2, 0.85, (e, n, i) => k.add('gem', e, n, 0.7, 0.1, 0.1, k.range(0.18, 0.42), ['#38a89d', '#d0527c', '#f2b84b', '#7a5bb0'][i % 4], { mat: MAT.crystal, glow: 0.3, force: true })); k.trees(20, 1.3, 2, ['#38a89d', '#d0527c', '#7a5bb0'], 0.34); },
   11(k) { k.add('hex', 0, 0, 0, 1.5, 1.5, 0.4, '#6f8c74'); k.add('hex', 0, 0, 0.38, 1, 1, 0.3, '#8fae8a'); for (let i = 0; i < 5; i++) { const w = 0.66 - i * 0.095, u = 0.66 + i * 0.33; k.add('box', 0, 0, u, w * 0.74, w * 0.74, 0.27, '#b8372a', { mat: MAT.planks, rz: 0.6 }); for (let j = 0; j < 4; j++) k.add('cyl', Math.cos(1.385 + j * 1.5708) * w * 0.59, Math.sin(1.385 + j * 1.5708) * w * 0.59, u, 0.032, 0.032, 0.26, '#7a2018'); for (const r of [0.6, 2.1708]) k.add('box', 0, 0, u + 0.07, w * 0.77, w * 0.3, 0.13, '#ffc060', { rz: r, glow: 0.45 }); k.add('box', 0, 0, u - 0.01, w * 0.98, w * 0.98, 0.035, '#8a2a1e', { mat: MAT.planks, rz: 0.6 }); k.add('pagoda', 0, 0, u + 0.23, w * 1.34, w * 1.34, 0.19, '#d9a441', { rz: 0.6 }); } k.add('cone', 0, 0, 2.34, 0.05, 0.05, 0.34, '#e8c860', { mat: MAT.metal }); for (let i = 0; i < 9; i++) k.add('box', 0, -0.86 + i * 0.05, i * 0.075, 0.24, 0.06, 0.075, '#cfd4c0', { mat: MAT.masonry });
     k.dotsOnRing(7, 1.25, (e, n) => { k.add('box', e, n, 0, 0.22, 0.22, 0.2, '#b8372a', { mat: MAT.planks }); k.add('box', e, n - 0.112, 0, 0.07, 0.01, 0.14, '#ffc060', { glow: 0.5 }); k.add('pagoda', e, n, 0.18, 0.44, 0.44, 0.2, '#3f6b58'); }); for (const [e, n, w, h] of [[-0.95, 1.35, 1.1, 1.25], [0.1, 1.75, 1.3, 1.6], [1.1, 1.3, 1, 1.05], [-1.75, 0.7, 0.9, 0.85], [1.8, 0.6, 0.85, 0.8]]) k.add('peak', e, n, -0.04, w, w, h, '#7d9088', { alt: '#f4f8fa', rz: e * 3 }); },
@@ -437,6 +437,8 @@ export function toGeometry(k: Kit): THREE.BufferGeometry {
   return g;
 }
 
+/** Longest pennant, in globe radii: the colour alpha of a flag holds its length as a share of this. */
+const FLAG = 0.05;
 /** Clear ground the characters need: centre in degrees, radius in radians. */
 export interface Clearing { n: number; lon: number; lat: number; r: number }
 export function createMonuments(field: Field, shared: Shared, density = 1, clear: Clearing[] = []): { mesh: THREE.Mesh; models: Placement[] } {
@@ -464,12 +466,18 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
     for (const x of [-0.1, 0.1]) { k.add('keep', x, -0.1, 1.08, 0.09, 0.09, 0.55, '#8a8678', { ...g, rx: 0.95 }); k.add('cyl', x, -0.5, 1.36, 0.11, 0.11, 0.07, '#e0b04a', { ...g, rx: 0.95 }); }
   }
   const vertexShader = /* glsl */ `
-    ${PLACE} attribute vec4 aColor; attribute vec2 aGeo, aUv; attribute float aH, aId, aMat; ${VARY} ${LINEAR}
+    ${PLACE} attribute vec4 aColor; attribute vec2 aGeo, aUv; attribute float aH, aId, aMat; uniform float uTime; ${VARY} ${LINEAR}
     void main() {
       vec4 s = stateOf(aId, 0.);
       float t = clamp((s.y - .5) / .5, 0., 1.), grow = t * (1. + sin(t * PI) * .22);
       mat3 F; vec3 p = place(aGeo, 1. + (mix(.25 + (aH - .25) * .22, aH, s.y) - .25) * ${REL} + s.x, F);
-      vP = p + F * (position * grow); vN = F * normal; vC = lin(aColor); vDim = s.w; vL = position; vUv2 = aUv; vMat = aMat;
+      vec3 q = position, m = normal; vec4 c = aColor; float far = floor(aMat / 16.);
+      if (far > .5) { // a wave runs from the pole to the tip; at uTime = 0 the flag keeps its modelled fold
+        float x = far / 9., L = c.a * ${FLAG.toFixed(3)}, w = uTime * 5.5 + aGeo.x * 40. + position.x * 90., a = x * 7.5, gust = .75 + .25 * sin(uTime * .9 + aGeo.y * 30.), k = .17 * sqrt(x) * gust * min(1., uTime);
+        vec3 along = vec3(.9553, -.2955, 0.), side = vec3(.2955, .9553, 0.); q += L * (side * k * (sin(a - w) - sin(a) * .6) + vec3(0., 0., .07 * x * sin(uTime * 2.3 + aGeo.x * 40. - x * 3.) * min(1., uTime)));
+        m = normalize(m - along * k * 7.5 * (cos(a - w) - cos(a) * .6) * dot(m, side)); c.a = 0.;
+      }
+      vP = p + F * (q * grow); vN = F * m; vC = lin(c); vDim = s.w; vL = position; vUv2 = aUv; vMat = aMat - far * 16.;
       gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
     }`;
   const mesh = new THREE.Mesh(toGeometry(k), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared, vertexShader, fragmentShader: solidFrag() }));

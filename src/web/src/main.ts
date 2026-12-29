@@ -176,7 +176,7 @@ $('btn-about').addEventListener('click', () => { sound.ui('open'); about.showMod
 about.addEventListener('close', () => sound.ui('close'));
 about.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) sound.ui('tick'); });
 about.querySelector('.close')!.addEventListener('click', () => about.close());
-$('btn-guide').addEventListener('click', () => { sound.ui('open'); guide.showModal(); guide.scrollTop = 0; void fillGuide($('route')); });
+$('btn-guide').addEventListener('click', () => { sound.ui('open'); guide.showModal(); guide.scrollTop = 0; void fillGuide($('route'), $('favorites')); });
 guide.addEventListener('close', () => sound.ui('close'));
 guide.querySelector('.close')!.addEventListener('click', () => guide.close());
 guide.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]'); if (b) { guide.close(); select(+b.dataset.zone!); } });

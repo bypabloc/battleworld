@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import geo from '../data/geo.json';
 import { powOf, SCENES, type Look, type Scene } from './cast';
 import { FIGURE_DEPTH, FIGURE_FRAG, figureVertex } from './figure-shader';
-import { ARM_L, ARM_R, CAPE, FORE_L, FORE_R, FXB, HEAD, LEG_L, LEG_R, SHIN_L, SHIN_R, skeleton, TORSO, type Skeleton } from './figures';
+import { ARM_ANGLE, ARM_L, ARM_R, bandRest, CAPE, FORE_L, FORE_R, FXB, HEAD, LEG_L, LEG_R, SHIN_L, SHIN_R, skeleton, TORSO, type Skeleton } from './figures';
 import type { Clearing } from './monuments';
 import type { Field, Shared } from './planet';
 import type { V3 } from './sculpt';
@@ -20,7 +20,10 @@ const BONES = 12, TEXELS = BONES * 3 + 2, D = 180 / Math.PI, MOON = 42, HALF = M
 // ---- pose channels ----
 const LEAN = 0, TWIST = 1, NOD = 2, LOOK = 3, AL = 4, SL = 5, EL = 6, AR = 7, SR = 8, ER = 9, LL = 10, LR = 11, KL = 12, KR = 13, UP = 14, FALL = 15, FLAP = 16, CH = 17;
 type Act = 'idle' | 'go' | 'strike' | 'back' | 'cast' | 'hurt' | 'block' | 'down';
-interface Actor { look: Look; name: string; row: number; i: number; bones: Skeleton; mesh: THREE.Mesh | null; level: number; asked: number; born: number; h: number; x: number; y: number; hx: number; hy: number; yaw: number; act: Act; t: number; cd: number; done: boolean; foe: number; pose: Float32Array; goal: Float32Array; phase: number; pace: number; beat: number; px: number; py: number; fx: { len: number; size: number; at: number; pitch: number; yaw?: number } | null; sx: number; sy: number }
+interface Actor { look: Look; name: string; row: number; i: number; bones: Skeleton; mesh: THREE.Mesh | null; level: number; asked: number; born: number; h: number; x: number; y: number; hx: number; hy: number; yaw: number; act: Act; t: number; cd: number; done: boolean; foe: number; pose: Float32Array; goal: Float32Array; phase: number; pace: number; beat: number; px: number; py: number; close?: boolean; bands?: Bands; fx: { len: number; size: number; at: number; pitch: number; yaw?: number } | null; sx: number; sy: number }
+/** Ten rings worn on the forearms: how far each is from the arm (0 to 1), and its loose place, turn and size. */
+interface Bands { rest: THREE.Matrix4[]; size: number[]; away: Float32Array; p: THREE.Vector3[]; q: THREE.Quaternion[]; r: Float32Array; glow: number; spin: number }
+const THROW = 2.3, flight = (k: number, i: number) => (k - 0.2 - i * 0.035) / 0.54;
 /** Centre, figure height and, on the wall, how far above the ground they stand. */
 export interface Stage { n: number; lon: number; lat: number; c: number; up: number }
 interface Troupe extends Stage { scene: Scene; actors: Actor[]; on: boolean; far: number; clock: number; seed: number; ready: boolean }
@@ -51,14 +54,15 @@ export class Actors {
   private skin: THREE.ShaderMaterial; private depth: THREE.ShaderMaterial; private studio: Studio;
 
   constructor(private field: Field, shared: Shared, private stages: Map<number, Stage>, public fine: boolean) {
-    const rows = Object.values(SCENES).reduce((s, x) => s + x.cast.length, 0); this.data = new Float32Array(rows * TEXELS * 4); this.tex = new THREE.DataTexture(this.data, TEXELS, rows, THREE.RGBAFormat, THREE.FloatType);
+    const rows = Object.values(SCENES).reduce((s, x) => s + x.cast.length + x.cast.filter((l) => l.bands).length, 0); this.data = new Float32Array(rows * TEXELS * 4); this.tex = new THREE.DataTexture(this.data, TEXELS, rows, THREE.RGBAFormat, THREE.FloatType);
     const uniforms = { ...shared, uBones: { value: this.tex }, uMoonM: this.moonM }, vertexShader = figureVertex(BONES);
     this.skin = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader, fragmentShader: FIGURE_FRAG }); this.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader, fragmentShader: FIGURE_DEPTH });
     this.cap = fine ? 14 : 6; this.studio = new Studio(Math.max(1, Math.min(fine ? 6 : 2, (navigator.hardwareConcurrency || 4) - 2)), (d) => { const a = this.troupes.get(d.n)!.actors[d.i]; a.asked = -1; this.dress(a, figureGeometry(d.baked), +d.fine); });
     const none = this.mesh(figureGeometry({ pos: new Float32Array(9), nor: new Int8Array(12), col: new Uint8Array(12), par: new Uint8Array(12), bone: new Uint8Array(12), wei: new Uint8Array(12), idx: new Uint32Array(3) })); none.visible = false; // lets the programs compile before anyone arrives
     let row = 0;
     for (const [key, scene] of Object.entries(SCENES)) {
-      const n = +key, actors = scene.cast.map((look, i): Actor => ({ look, name: look.name, row: row++, i, bones: skeleton(look), mesh: null, level: -1, asked: -1, born: 0, h: look.h ?? (look.build === 'kid' ? 0.72 : look.build === 'bulk' ? 1.25 : look.build === 'woman' ? 0.97 : 1), x: 0, y: 0, hx: 0, hy: 0, yaw: 0, act: 'idle', t: 0, cd: 0.4 + i * 0.9, done: false, foe: 0, pose: new Float32Array(CH), goal: new Float32Array(CH), phase: i * 1.7, pace: 0, beat: 0, px: 0, py: 0, fx: null, sx: 0, sy: 0 }));
+      const n = +key, actors = scene.cast.map((look, i): Actor => ({ look, name: look.name, row: row + scene.cast.slice(0, i).filter((l) => l.bands).length + i, i, bones: skeleton(look), mesh: null, level: -1, asked: -1, born: 0, h: look.h ?? (look.build === 'kid' ? 0.72 : look.build === 'bulk' ? 1.25 : look.build === 'woman' ? 0.97 : 1), x: 0, y: 0, hx: 0, hy: 0, yaw: 0, act: 'idle', t: 0, cd: 0.4 + i * 0.9, done: false, foe: 0, pose: new Float32Array(CH), goal: new Float32Array(CH), phase: i * 1.7, pace: 0, beat: 0, px: 0, py: 0, fx: null, sx: 0, sy: 0 })); for (const a of actors) if (a.look.bands) { a.bands = strap(a.look); row++; }
+      row += actors.length;
       const t: Troupe = { ...stages.get(n)!, scene, actors, on: false, far: 9, clock: 0, seed: n * 7919 + 13, ready: false }; this.block(t); this.troupes.set(n, t);
     }
   }
@@ -120,9 +124,9 @@ export class Actors {
     if (this.beat(a, p) || !a.done) { a.done = true; this.cue(t, a, atk === 'beam' ? 'beam' : 'launch'); } a.fx = atk === 'beam' ? { len: d * Math.min(1, k * 3), size: Math.min(1, (1 - k) * 4), at: 0.3, pitch, yaw } : { len: 1, size: 1.1, at: 0.3 + d * k, pitch: pitch + (powOf(a.look) === 'bomb' ? 0.5 * (0.5 - k) : 0), yaw };
   }
   private fight(t: Troupe, a: Actor, dt: number) {
-    const g = a.goal, f = t.actors[a.foe], atk = a.look.atk ?? 'punch', far = atk === 'beam' || atk === 'orb', slow = a.look.shamble; a.t += dt; this.guard(a, t.clock); this.face(a, f.x, f.y, dt);
+    const g = a.goal, f = t.actors[a.foe], atk = a.look.atk ?? 'punch', slow = a.look.shamble; a.t += dt; this.guard(a, t.clock); this.face(a, f.x, f.y, dt);
     const stab = a.look.hold?.[0] === 'spear' || a.look.hold?.[0] === 'trident', bow = a.look.hold?.[0] === 'bow', reach = stab ? 0.72 * a.h + 0.08 * f.h : 0.36 + (a.h + f.h) * 0.13 + (a.look.hold ? 0.12 : 0) + (a.look.build === 'dino' ? 0.3 : 0);
-    if (a.act === 'idle') { this.walk(a, a.hx + Math.sin(t.clock * 0.5 + a.phase) * 0.12, a.hy + Math.cos(t.clock * 0.6 + a.phase) * 0.08, 0.35, dt); a.cd -= dt; if (a.cd <= 0) { a.foe = this.rival(t, a); if (t.actors[a.foe].act !== 'down') { a.act = far ? 'cast' : 'go'; a.t = 0; a.done = false; if (!far) this.cue(t, a, slow ? 'cry' : 'dash'); } else a.cd = 0.5; } }
+    if (a.act === 'idle') { this.walk(a, a.hx + Math.sin(t.clock * 0.5 + a.phase) * 0.12, a.hy + Math.cos(t.clock * 0.6 + a.phase) * 0.08, 0.35, dt); a.cd -= dt; if (a.cd <= 0) { if (a.bands) a.close = !a.close && this.rnd(t) < 0.55; a.foe = this.rival(t, a); if (t.actors[a.foe].act !== 'down') { a.act = (atk === 'beam' || atk === 'orb') && !a.close ? 'cast' : 'go'; a.t = 0; a.done = false; if (a.act === 'go') this.cue(t, a, slow ? 'cry' : 'dash'); } else a.cd = 0.5; } }
     else if (a.act === 'go') { const d = Math.hypot(a.x - f.x, a.y - f.y) || 1; if (this.walk(a, f.x + ((a.x - f.x) / d) * reach, f.y + ((a.y - f.y) / d) * reach, slow ? 0.42 : 2.1, dt) || a.t > 7) { a.act = 'strike'; a.t = 0; } }
     else if (a.act === 'strike') {
       const T = atk === 'smash' ? 0.95 : 0.7, k = a.t / T, hit = 0.46, was = (a.t - dt) / T; if (was < 0.4 && k >= 0.4) this.cue(t, a, a.look.build === 'dog' ? 'cry' : 'swing');
@@ -132,6 +136,12 @@ export class Actors {
       a.fx = k > 0.55 && k < 0.8 ? { len: 1, size: Math.sin(((k - 0.55) / 0.25) * Math.PI) * 1.15, at: reach / a.h, pitch: 0 } : null; if (k >= 1) { a.act = 'back'; a.t = 0; }
     }
     else if (a.act === 'back') { if (this.walk(a, a.hx, a.hy, slow ? 0.4 : 1.25, dt) || a.t > 6) { a.act = 'idle'; a.cd = 0.7 + this.rnd(t) * 2.4; } }
+    else if (a.act === 'cast' && a.bands) { // the right hand throws five rings, waits, and catches them
+      const k = a.t / THROW, was = (a.t - dt) / THROW, { d, pitch } = this.aim(t, a, f), hit = 0.2 + 0.54 * 0.5; if (was < 0.02 && k >= 0.02) this.cue(t, a, 'charge'); if (was < 0.2 && k >= 0.2) this.cue(t, a, 'launch');
+      if (k < 0.18) { g[AR] = -0.35; g[ER] = 1.7; g[TWIST] = -0.7; g[AL] = 1.45; g[EL] = 0.35; g[LEAN] = -0.05; } else if (k < 0.5) { g[AR] = 1.52 + pitch; g[ER] = 0; g[TWIST] = 0.65; g[AL] = -0.3; g[EL] = 1.5; g[LEAN] = 0.24; } else { g[AR] = 1.35 + pitch; g[ER] = 0.45; g[TWIST] = 0.2; g[AL] = 0.8; g[EL] = 1.5; } g[LL] = 0.6; g[LR] = -0.45; g[KL] = 0.5; g[UP] = -0.03;
+      if (k > hit && !a.done) { a.done = true; this.struck(t, f, a, this.rnd(t) < 0.5); } const b = (k - hit) / 0.13; a.fx = b > 0 && b < 1 ? { len: 1, size: 0.35 + b * 0.9 - Math.max(0, b - 0.7) * 3.6, at: 0.3 + d, pitch } : null;
+      if (k >= 1) { a.act = 'idle'; a.fx = null; a.cd = 0.6 + this.rnd(t) * 1.8; }
+    }
     else if (a.act === 'cast') {
       const T = 1.5, k = a.t / T, was = (a.t - dt) / T; if (was < 0.1 && k >= 0.1) this.cue(t, a, 'charge'); if (was < 0.3 && k >= 0.3) this.cue(t, a, atk === 'beam' ? 'beam' : 'launch');
       const { d, pitch } = this.aim(t, a, f), start = a.look.from ? 0.12 : 0.3; if (a.look.from) { g[NOD] = -pitch * 0.6; if (a.look.visor) { g[AR] = 1.25; g[ER] = 2.2; g[SR] = -0.1; } else { g[AL] = g[AR] = -0.35; g[SL] = g[SR] = 0.35; g[LEAN] = 0.18; } } else { g[AR] = 1.52 + pitch; g[ER] = k < 0.3 && !a.look.hold ? 0.9 : 0; g[TWIST] = 0.25; g[AL] = atk === 'orb' ? 1.1 : 0.3; if (bow) { g[SR] = 0; g[AL] = 1.35 + pitch; g[SL] = k < 0.3 ? -0.45 : 0.1; g[EL] = k < 0.3 ? 1.2 + k * 3 : 2.2; } } if (k > 0.3 && k < 0.4) g[LEAN] = -0.12;
@@ -188,10 +198,28 @@ export class Actors {
     this.bone(ARM_L, body, p[2], -q[AL], -q[SL]); this.bone(ARM_R, body, p[3], -q[AR], q[SR]); this.bone(FORE_L, m[ARM_L], p[8], -q[EL]); this.bone(FORE_R, m[ARM_R], p[9], -q[ER]);
     this.bone(LEG_L, R, p[4], -q[LL]); this.bone(LEG_R, R, p[5], -q[LR]); this.bone(SHIN_L, m[LEG_L], p[10], q[KL]); this.bone(SHIN_R, m[LEG_R], p[11], q[KR]);
     this.bone(CAPE, body, p[6], a.look.cape ? q[FLAP] - q[LEAN] * 0.6 : 0, 0, a.look.cape ? 0 : Math.sin(t.clock * 4 + a.i) * 0.25); if (a.look.ride) m[CAPE].copy(R).multiply(this.a.makeRotationFromEuler(E.set(-0.06 - a.pace * 0.03, Math.sin(t.clock * 1.7 + a.phase) * 0.12, 0)));
-    this.hang(a.bones); const f = still ? null : a.fx, F = m[FXB]; if (f && f.size > 0.01) { const long = a.look.atk === 'beam', y = f.at; F.makeRotationZ(f.yaw ?? a.yaw).setPosition(0, 0, this.muzzle(a) + fly / a.h).multiply(this.a.makeRotationX(-f.pitch)).multiply(this.b.makeTranslation(0, -y, 0)).multiply(S1.makeScale(f.size, long ? f.len : f.size, f.size)); } else F.makeScale(0, 0, 0);
+    this.hang(a.bones); if (a.bands) this.wield(t, a, a.bands, dt, still || !t.ready, R); const f = still ? null : a.fx, F = m[FXB]; if (f && f.size > 0.01) { const long = a.look.atk === 'beam', y = f.at; F.makeRotationZ(f.yaw ?? a.yaw).setPosition(0, 0, this.muzzle(a) + fly / a.h).multiply(this.a.makeRotationX(-f.pitch)).multiply(this.b.makeTranslation(0, -y, 0)).multiply(S1.makeScale(f.size, long ? f.len : f.size, f.size)); } else F.makeScale(0, 0, 0);
     const o = a.row * TEXELS * 4, D4 = this.data; for (let i = 0; i < BONES; i++) { const e = m[i].elements; for (let r = 0; r < 3; r++) { const j = o + (i * 3 + r) * 4; D4[j] = e[r]; D4[j + 1] = e[4 + r]; D4[j + 2] = e[8 + r]; D4[j + 3] = e[12 + r]; } }
     const j = o + BONES * 12; if (t.n === MOON) { D4[j] = a.x * t.c; D4[j + 1] = -1.62 + a.y * t.c; D4[j + 2] = -1.33; } else { const [lon, lat] = this.geo(t, a); D4[j] = lon / D; D4[j + 1] = lat / D; D4[j + 2] = this.field.ground(lon, lat); } D4[j + 3] = t.c * a.h;
     if (a.mesh) a.born = still ? 1 : Math.min(1, a.born + dt * 2.2); D4[j + 4] = t.n; D4[j + 5] = a.born; D4[j + 6] = a.i * 2.1; D4[j + 7] = Math.min(2, a.pace);
+    if (a.bands) { const n = j + TEXELS * 4; for (let i = 0; i < 6; i++) D4[n + i] = D4[j + i]; D4[n + 6] = -1; D4[n + 7] = a.bands.glow; }
+  }
+  /** Moves the ten rings: worn at rest, circling on the run, a wall when blocking, a ram on the fist, or thrown and back. */
+  private wield(t: Troupe, a: Actor, b: Bands, dt: number, still: boolean, R: THREE.Matrix4) {
+    const f = t.actors[a.foe], T = t.clock, k = a.t / THROW, busy = a.act !== 'idle' && a.act !== 'hurt' && a.act !== 'down', o = (a.row + 1) * TEXELS * 4; b.glow += ((busy ? 1 : 0.45) - b.glow) * Math.min(1, dt * 7); b.spin += dt * (busy ? 7 : 1.1);
+    for (let j = 0; j < 10; j++) {
+      const i = j % 5, left = j < 5, u = flight(k, i), out = !left && a.act === 'cast' && u > 0 && u < 1; let w = 0, r = 0.062, fist = false;
+      P1.set(0, 0, 0); N1.set(0, 0, 1);
+      if (out) { const { d, pitch } = this.aim(t, a, f), s = Math.sin(u * Math.PI), y = 0.34 + (d - 0.1) * s, side = Math.sin(u * Math.PI * 2) * 0.13 * (i - 2) + (u > 0.5 ? 0.12 : -0.04) * s; P1.set(-0.1 * (1 - s) + side, -y, this.muzzle(a) + Math.tan(pitch) * y + Math.sin(u * 6.28 + i * 1.3) * 0.05); N1.set(Math.sin(T * 9 + i) * 0.55, -1, Math.cos(T * 9 + i) * 0.55); w = 1; r = 0.07; }
+      else if (a.act === 'strike' && !left) { fist = true; w = 1; r = 0.05 + i * 0.006; }
+      else if (a.act === 'block') { const q = (j / 10) * 6.283 + T * 5, m = j % 2 ? 0.2 : 0.1; P1.set(Math.cos(q) * m, -0.36, 0.6 + Math.sin(q) * m * 1.25); N1.set(0, -1, 0); w = 1; r = 0.078; }
+      else if (a.act === 'go' || a.act === 'back' || (a.act === 'strike' && left) || (a.act === 'cast' && (left || k < 0.2))) { const q = (i / 5) * 6.283 + T * (left ? 4.6 : -4.6), tip = left ? 0.35 : -0.35, m = 0.33; P1.set(Math.cos(q) * m, Math.sin(q) * m, 0.56 + Math.cos(q) * tip * m * 1.6 + (left ? 0.05 : -0.05)); N1.set(-Math.sin(q), Math.cos(q), 0.25); w = a.act === 'back' ? 1 - Math.min(1, Math.max(0, a.t - 0.35 - i * 0.08) * 3) : 1; }
+      const goal = P1, p = b.p[j], q = b.q[j], arm = M1.multiplyMatrices(this.m[left ? FORE_L : FORE_R], b.rest[j]); arm.decompose(P2, Q2, S2); // the forearm as posed
+      if (fist) { N1.set(0, 0, 1).applyQuaternion(Q2); P1.copy(P2).addScaledVector(N1, 0.05 + (4 - i) * 0.012); Q1.copy(Q2); } else { goal.applyMatrix4(R); N1.normalize().transformDirection(R); Q1.setFromUnitVectors(Z1, N1); }
+      const fast = still ? 1 : 1 - Math.exp(-dt * (out ? 40 : 16)); if (w > 0) { p.lerp(P1, b.away[j] < 0.02 ? 1 : fast); q.slerp(Q1, b.away[j] < 0.02 ? 1 : fast); b.r[j] += (r - b.r[j]) * fast; }
+      b.away[j] += ((still ? 0 : w) - b.away[j]) * (still ? 1 : 1 - Math.exp(-dt * (out ? 30 : 11))); const e = b.away[j]; P2.lerp(p, e); Q2.slerp(q, e).multiply(Q1.setFromAxisAngle(Z1, b.spin * (left ? 1 : -1) + i)); const size = b.size[j] + (b.r[j] - b.size[j]) * e;
+      M1.compose(P2, Q2, S2.setScalar(size)); const m = M1.elements; for (let c = 0; c < 3; c++) { const x = o + (j * 3 + c) * 4; this.data[x] = m[c]; this.data[x + 1] = m[4 + c]; this.data[x + 2] = m[8 + c]; this.data[x + 3] = m[12 + c]; }
+    }
   }
   /** Arms are sculpted held away from the body; this brings them down before the pose is applied. */
   private hang({ swing, shoulder: [x, y, z] }: Skeleton) { if (swing) for (const [s, bones] of [[1, [ARM_L, FORE_L]], [-1, [ARM_R, FORE_R]]] as const) { this.a.makeRotationY(s * swing).setPosition(s * x, y, z).multiply(this.b.makeTranslation(-s * x, -y, -z)); for (const i of bones) this.m[i].multiply(this.a); } }
@@ -215,4 +243,9 @@ export class Actors {
   /** Names with the spot above each head: lon/lat and height over the ground, or a point on the moon's deck. */
   tags(n: number) { const t = this.troupes.get(n); return !t?.on ? [] : t.actors.filter((a) => a.mesh).map((a) => { const up = (this.lift(a, t) + a.h * 1.16) * t.c + t.up, [lon, lat] = this.geo(t, a); return { name: a.name, lon, lat, up, h: this.field.ground(lon, lat), deck: new THREE.Vector3(a.x * t.c, -1.62 + a.y * t.c, -1.33 + up) }; }); }
 }
-const E = new THREE.Euler(), S1 = new THREE.Matrix4();
+const E = new THREE.Euler(), S1 = new THREE.Matrix4(), M1 = new THREE.Matrix4(), P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), N1 = new THREE.Vector3(), S2 = new THREE.Vector3(), Z1 = new THREE.Vector3(0, 0, 1), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion();
+/** Puts five rings on each forearm, axis along the arm. */
+function strap(l: Look): Bands {
+  const five = bandRest(l), all = [1, -1].flatMap((s) => five.map((b) => ({ s, ...b })));
+  return { rest: all.map(({ s, at }) => new THREE.Matrix4().makeRotationY(s * (Math.PI - ARM_ANGLE)).setPosition(s * at[0], at[1], at[2])), size: all.map((b) => b.r), away: new Float32Array(10), p: all.map(() => new THREE.Vector3()), q: all.map(() => new THREE.Quaternion()), r: new Float32Array(10).fill(0.06), glow: 0.45, spin: 0 };
+}

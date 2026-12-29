@@ -12,6 +12,7 @@ const BUILD = {
   man: { w: 1, l: 1, leg: 1, dep: 1, waist: 1, hip: 0.5, top: 0.835, hs: 0.165, arm: 1, splay: 0.08 },
   woman: { w: 0.82, l: 0.76, leg: 0.9, dep: 0.86, waist: 0.8, hip: 0.51, top: 0.84, hs: 0.16, arm: 0.95, splay: 0.05 },
   bulk: { w: 1.42, l: 1.55, leg: 1.36, dep: 1.4, waist: 1.36, hip: 0.46, top: 0.84, hs: 0.155, arm: 1.12, splay: 0.3 },
+  gaunt: { w: 0.94, l: 0.62, leg: 0.78, dep: 0.76, waist: 0.7, hip: 0.525, top: 0.85, hs: 0.14, arm: 1.14, splay: 0.07 },
   kid: { w: 0.84, l: 0.86, leg: 0.88, dep: 0.95, waist: 1.02, hip: 0.4, top: 0.755, hs: 0.24, arm: 0.86, splay: 0.1 },
 };
 const ANGLE = 0.9, DIR: V3 = [Math.sin(ANGLE), 0, -Math.cos(ANGLE)];
@@ -35,7 +36,26 @@ const same = (a: V3): Finish['color'] => () => a;
 const shade = (c: string, k: number) => { const q = rgb(c).map((v) => clamp(v * k)); return '#' + q.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); };
 const grey = (c: string) => { const q = rgb(c); return Math.max(...q) - Math.min(...q) < 0.13; };
 
-export function build(k: Sculpt, l: Look, fine: boolean) { effects(k, l); (l.build === 'dino' ? dino : l.build === 'dog' ? dog : l.build === 'head' ? giant : human)(k, l, fine); }
+/** Where the five rings of the left forearm rest, in the space of the sculpted arm: centre, radius, and the way the arm points. */
+export function bandRest(l: Look): { at: V3; r: number }[] {
+  const s = shape(l), R = 0.7 + 0.3 * s.l;
+  return [0.3, 0.46, 0.62, 0.78, 0.94].map((q) => { const d = s.upper + s.fore * q, t = clamp((q - 0.36) / 0.64); return { at: [s.S[0] + DIR[0] * d, s.S[1] - 0.002, s.S[2] + DIR[2] * d], r: 0.027 * s.l * (1 - t) + 0.0165 * R * t + 0.0115 }; });
+}
+export const ARM_ANGLE = ANGLE;
+/** Ten heavy rings of unit radius around z. Each is a bone of its own, kept in the row after the wearer's. */
+function bands(k: Sculpt, [metal, script]: [string, string], fine: boolean) {
+  const W = 0.27, seg = fine ? 40 : 20, n = fine ? 9 : 6; k.row++;
+  for (let j = 0; j < 10; j++) {
+    const bind = rigid(j), edge: [number, number][] = [[0.84, -W], [1, -W * 1.05], [1.09, -W * 0.8], [1.05, -W * 0.62], [1.05, W * 0.62], [1.09, W * 0.8], [1, W * 1.05], [0.84, W], [0.84, -W]];
+    k.sheet(seg, edge.length - 1, (u, v) => { const q = clamp(v) * (edge.length - 1), i = Math.min(edge.length - 2, Math.floor(q)), t = q - i, a = u * Math.PI * 2, r = edge[i][0] + (edge[i + 1][0] - edge[i][0]) * t; return [Math.cos(a) * r, Math.sin(a) * r, edge[i][1] + (edge[i + 1][1] - edge[i][1]) * t]; }, { mat: STEEL, color: metal, glow: 0.3, bind });
+    // invented signs: a stem and two strokes, different on every ring
+    const mark = (a: number, z: number, da: number, dz: number) => k.sheet(2, 1, (u, v) => { const q = a + (u - 0.5) * da, y = z + (v - 0.5) * dz; return [Math.cos(q) * 1.075, Math.sin(q) * 1.075, y]; }, { mat: STEEL, color: script, glow: 1, bind });
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, h = (i * 5 + j * 3) % 7; mark(a, 0, 0.09, W * 1.05); mark(a + 0.14, (h % 3 - 1) * W * 0.36, 0.24, W * 0.22); if (fine) mark(a + (h % 2 ? 0.26 : -0.12), h > 3 ? W * 0.2 : -W * 0.2, 0.08, W * 0.6); }
+  }
+  k.row--;
+}
+
+export function build(k: Sculpt, l: Look, fine: boolean) { effects(k, l); if (l.bands) bands(k, l.bands, fine); (l.build === 'dino' ? dino : l.build === 'dog' ? dog : l.build === 'head' ? giant : human)(k, l, fine); }
 
 /** Beam (one unit long), projectile or impact star; the bone scales it to zero while idle. */
 function effects(k: Sculpt, l: Look) {
@@ -51,7 +71,8 @@ function effects(k: Sculpt, l: Look) {
     else { k.rod([0, 0, 0], [0, -1, 0], 0.028, 0.028, o); k.rod([0, 0, 0], [0, -1, 0], 0.011, 0.011, core); if (l.mat === 'metal') for (const y of [-0.04, -0.12]) ring(y, 0.055 - y * 0.1, 0.006, o); }
   }
   else if (a === 'orb' && p !== 'energy' && p !== 'plasma') {
-    if (p === 'bullet') for (let i = 0; i < 3; i++) { const x = (i - 1) * 0.022, y = i * 0.11; k.rod([x, y, 0], [x, y + 0.09, 0], 0.008, 0.008, core); k.rod([x, y + 0.02, 0], [x, y + 0.22, 0], 0.011, 0.011, o, [1, 0, 0], 1, 0.1); }
+    if (p === 'rings') { for (let i = 0; i < 3; i++) ring(0.05 - i * 0.05, 0.09 + i * 0.075, 0.011 - i * 0.002, i % 2 ? { ...o, color: '#ffd890' } : o); for (let i = 0; i < 12; i++) { const q = (i * Math.PI) / 6, m = i % 2 ? 0.2 : 0.29; k.rod([Math.cos(q) * 0.06, 0, Math.sin(q) * 0.06], [Math.cos(q) * m, -0.04, Math.sin(q) * m], 0.012, 0.012, o, [0, 1, 0], 1, 0.05); } }
+    else if (p === 'bullet') for (let i = 0; i < 3; i++) { const x = (i - 1) * 0.022, y = i * 0.11; k.rod([x, y, 0], [x, y + 0.09, 0], 0.008, 0.008, core); k.rod([x, y + 0.02, 0], [x, y + 0.22, 0], 0.011, 0.011, o, [1, 0, 0], 1, 0.1); }
     else if (p === 'arrow') { const wood: Finish = { mat: l.mat === 'crystal' ? GEM : LEATHER, color: l.hold?.[1] ?? '#8a5a34', bind: rigid(FXB) }; k.rod([0, 0.3, 0], [0, -0.08, 0], 0.007, 0.007, wood); k.loft([[[0, -0.07, 0], 0.022, 0.006], [[0, -0.16, 0], 0, 0]], { ...wood, mat: STEEL, color: '#dfe6ea' }, [1, 0, 0], 8, 0.6); for (let i = 0; i < 3; i++) { const t = (i * Math.PI * 2) / 3; k.loft([[[0, 0.2, 0], 0.002, 0.002], [[Math.cos(t) * 0.02, 0.26, Math.sin(t) * 0.02], 0.02, 0.003], [[Math.cos(t) * 0.02, 0.33, Math.sin(t) * 0.02], 0.004, 0.002]], { ...wood, mat: CLOTH, color: '#f0e8d8' }, [Math.cos(t), 0, Math.sin(t)], 6); } }
     else if (p === 'bomb') { const shell: Finish = { mat: LEATHER, color: c, glow: 0.22, bind: rigid(FXB) }; k.sheet(32, 12, (u, v) => { const t = u * Math.PI * 2, q = v * Math.PI, m = Math.sin(q) * 0.062 * (1 - 0.13 * Math.abs(Math.sin(t * 4))); return [Math.cos(t) * m, Math.sin(t) * m, -Math.cos(q) * 0.055]; }, shell); k.rod([0, 0, 0.05], [0.012, 0, 0.085], 0.01, 0.008, { ...shell, color: '#4a6a2a', glow: 0 }); for (const s of [-1, 1]) k.orb([s * 0.022, -0.054, 0.012], [0.012, 0.01, 0.009], core, 6); k.rod([-0.03, -0.053, -0.016], [0.03, -0.053, -0.016], 0.007, 0.006, core); k.loft([[[0, 0.05, 0], 0.03, 0.03], [[0, 0.24, 0.02], 0, 0]], { ...o, color: '#ffb040', glow: 0.8 }); }
     else if (p === 'spark') { const tint = [c, '#ffe060', '#70e0ff', '#ff70b0', '#a0ff80']; k.orb([0, 0, 0], [0.03, 0.03, 0.03], core); for (let i = 0; i < 26; i++) { const z = 1 - (2 * (i + 0.5)) / 26, r = Math.sqrt(1 - z * z), t = i * 2.4, m = 0.09 + 0.06 * ((i * 7) % 5) / 5, d: V3 = [Math.cos(t) * r, Math.sin(t) * r, z]; k.rod([d[0] * 0.05, d[1] * 0.05, d[2] * 0.05], [d[0] * m, d[1] * m, d[2] * m], 0.006, 0.006, { ...o, color: tint[i % 5] }, [0.3, 0.5, 0.8], 1, 0.3); k.orb([d[0] * m, d[1] * m, d[2] * m], [0.011, 0.011, 0.011], { ...o, color: tint[i % 5] }, 6); } }
@@ -71,6 +92,7 @@ function head(k: Sculpt, l: Look, at: Place, fine: boolean, skinMat: number): Sd
   const { hs } = at, b = l.build ?? 'man', kid = b === 'kid', fem = b === 'woman', big = b === 'bulk' || b === 'head', skin = rgb(l.skin ?? '#e2ad88');
   const L = (f: Sdf): Sdf => (x, y, z) => f(x / hs, (y - at.y) / hs, (z - at.z) / hs) * hs, P = (x: number, y: number, z: number): V3 => [x * hs, y * hs + at.y, z * hs + at.z];
   const make = (f: Sdf, lo: V3, hi: V3, o: Omit<Finish, 'bind'> & { bind?: Bind }, h = fine ? 0.026 : 0.042) => k.solid(L(f), P(...lo), P(...hi), h * hs, { bind: at.bind, ...o }), on = (o: Omit<Finish, 'bind'>): Finish => ({ bind: at.bind, ...o });
+  if (l.face === 'bird') return L(birdSkull(k, l, make, (p, r, o) => k.orb(P(...p), [r[0] * hs, r[1] * hs, r[2] * hs], on(o), 14)));
   const jw = fem ? 0.235 : kid ? 0.28 : big ? 0.31 : 0.265, er = kid ? 0.105 : fem ? 0.092 : big ? 0.075 : 0.084, ex = kid ? 0.16 : 0.148, ez = kid ? 0.44 : 0.5, E: V3 = [ex, -0.262 - (0.084 - er) * 0.6, ez];
   const skull = [ball([0, 0.06, 0.63], [0.345, 0.42, 0.37], 0.01), ball([0, -0.1, 0.36], [jw, 0.29, 0.34], 0.12), ball([0, -0.28, 0.09], big ? 0.12 : fem ? 0.07 : 0.09, 0.1), ball([jw - 0.055, -0.03, 0.22], big ? 0.12 : 0.08, 0.12), bar([0, 0.09, 0.2], [0, 0.13, -0.3], fem ? 0.17 : big ? 0.27 : 0.2, fem ? 0.175 : big ? 0.32 : 0.215, 0.08)];
   const nose = kid ? [ball([0, -0.4, 0.33], 0.045, 0.06)] : [bar([0, -0.33, 0.53], [0, -0.44, 0.36], 0.026, fem ? 0.034 : 0.044, 0.05), ball([0.038, -0.395, 0.345], fem ? 0.026 : 0.034, 0.03)];
@@ -173,6 +195,16 @@ function head(k: Sculpt, l: Look, at: Place, fine: boolean, skinMat: number): Sd
   }
   const all = lumpM(skull); return L(all);
 }
+/** Bare skull of a long-billed bird: round braincase, deep sockets, open bill and a thin neck. */
+function birdSkull(k: Sculpt, l: Look, make: (f: Sdf, lo: V3, hi: V3, o: Omit<Finish, 'bind'>) => void, orb: (p: V3, r: V3, o: Omit<Finish, 'bind'>) => void): Sdf {
+  const bone = rgb(l.skin ?? '#e6dcc2'), deep = rgb('#2a241c'), horn = rgb('#8a7a5c'), upper = lumpM([ball([0, 0.08, 0.66], [0.31, 0.38, 0.29], 0.01), bar([0, -0.16, 0.6], [0, -0.62, 0.5], 0.2, 0.1, 0.12), bar([0, -0.62, 0.5], [0, -1.02, 0.36], 0.1, 0.05, 0.05), bar([0, -1.02, 0.36], [0, -1.24, 0.2], 0.05, 0.012, 0.04), bar([0.12, -0.32, 0.72], [0.27, -0.04, 0.78], 0.045, 0.05, 0.05), bar([0.2, -0.2, 0.44], [0.25, 0.14, 0.42], 0.045, 0.06, 0.05)]);
+  const lower = lumpM([bar([0.2, 0.08, 0.34], [0.07, -0.5, 0.25], 0.055, 0.045, 0.03), bar([0.07, -0.5, 0.25], [0, -0.98, 0.17], 0.045, 0.02, 0.05)]), neck = lumpM([bar([0, 0.16, 0.42], [0, 0.1, -0.32], 0.11, 0.15, 0.06)]), socket = ball([0.255, -0.17, 0.62], [0.15, 0.135, 0.125], 0), slit = ball([0.09, -0.56, 0.54], [0.045, 0.13, 0.028], 0);
+  const f: Sdf = (x, y, z) => { const a = Math.abs(x); let d = smax(upper(x, y, z), -clay(socket, a, y, z), 0.03); d = smax(d, -clay(slit, a, y, z), 0.015); return Math.min(smin(d, neck(x, y, z) - 0.02 * Math.sin(z * 42), 0.05), lower(x, y, z)); };
+  make(f, [-0.46, -1.32, -0.3], [0.46, 0.54, 1.04], { mat: BONE, color: same(bone) });
+  for (const s of [-1, 1]) { orb([s * 0.185, -0.12, 0.62], [0.105, 0.11, 0.105], { mat: BONE, color: same(deep) }); orb([s * 0.248, -0.192, 0.62], [0.03, 0.034, 0.032], { mat: GLOW, color: l.eyes ?? '#ffffff', glow: 0.75 }); }
+  k.occluder = null; orb([0, -1.2, 0.235], [0.03, 0.09, 0.03], { mat: BONE, color: same(horn) });
+  return f;
+}
 const LOWER = ball([0, -0.46, 0.17], [0.23, 0.36, 0.235], 0);
 const lumpM = (c: Clay[]): Sdf => (x, y, z) => lump(c, Math.abs(x), y, z);
 const iris = (l: Look) => ['#5a3a22', '#3a6a8a', '#4a6a3a', '#6a4a2a'][(l.suit.charCodeAt(2) + l.suit.charCodeAt(4)) % 4];
@@ -181,7 +213,7 @@ const iris = (l: Look) => ['#5a3a22', '#3a6a8a', '#4a6a3a', '#6a4a2a'][(l.suit.c
 function human(k: Sculpt, l: Look, fine: boolean) {
   const s = shape(l), b = l.build ?? 'man', bulk = b === 'bulk', fem = b === 'woman', kid = b === 'kid', { S, T, w, dep, hip, top, knee, upper, fore } = s, t = s.l, g = s.leg, hx = 0.05 * g, Z = (q: number) => hip + (q - 0.5) * T, A = (q: number, y = 0, off = 0): V3 => [S[0] + DIR[0] * q + DIR[2] * off, S[1] + y, S[2] + DIR[2] * q - DIR[0] * off];
   const wrist = upper + fore, V = knee / 0.275, metal = l.mat === 'metal', armoured = metal && !!l.mask && l.mask !== l.skin, steel = metal && !armoured && !!l.skin && grey(l.skin), plated = metal && !steel, furry = !!l.tail && (!!l.snout || l.hat?.[0] === 'ears');
-  const skinMat = steel ? STEEL : l.mat === 'crystal' ? GEM : l.mat === 'rock' ? STONE : furry ? FUR : SKIN, cloth = l.coat || l.shamble ? CLOTH : SUIT;
+  const skinMat = steel ? STEEL : l.mat === 'crystal' ? GEM : l.mat === 'rock' ? STONE : furry ? FUR : l.face === 'bird' ? BONE : SKIN, cloth = l.coat || l.shamble ? CLOTH : SUIT;
   const torso: Clay[] = [ball([0, 0.004, Z(0.505)], [0.088 * (fem ? 1 : (w + 1) / 2) * (fem ? 1 : 0.96), 0.062 * dep, 0.062 * T], 0.02), ball([0, 0, Z(0.605)], [0.072 * s.waist, 0.052 * dep, 0.085 * T], 0.06), ball([0, 0.004, Z(0.715)], [0.1 * w, 0.068 * dep, 0.105 * T], 0.055), ball([0.072 * w, 0.02 * dep, Z(0.7)], [0.036 * w, 0.044 * dep, 0.075 * T], 0.04),
     bar([0, 0.022, Z(0.845)], [0.088 * w, 0.014, Z(0.803)], 0.03 * dep, 0.026 * t ** 0.6, 0.035), ball([0.041 * g, 0.022 * dep, Z(0.488)], [0.043 * g, 0.041 * dep ** 0.7, 0.052], 0.04), bar([0, 0.014, Z(0.79)], [0, 0.004, top + 0.03], (fem ? 0.027 : bulk ? 0.05 : 0.033) * (kid ? 1.05 : 1), (fem ? 0.026 : bulk ? 0.045 : 0.032) * (kid ? 1.05 : 1), 0.03),
     fem ? ball([0.036, -0.052, Z(0.728)], [0.031, 0.034, 0.033], 0.022) : ball([0.046 * w, -0.04 * dep, Z(0.748)], [0.047 * w, 0.03 * dep, 0.036 * T], 0.016)];
@@ -205,7 +237,7 @@ function human(k: Sculpt, l: Look, fine: boolean) {
   const inArm = (e = 0) => Math.max(0.014 - e - q, (dA - dT) * 0.5), reg = {
     torso: (z: number, y: number, e: number) => Math.max(-inArm(), waist - e - z, neckline(z, y)), arm: (_z: number, _y: number, e: number) => Math.max(inArm(e), q - (l.gloves && !bareC(gloves) ? gloveAt + 0.012 : wrist - 0.006)), leg: (z: number, _y: number, e: number) => Math.max(z - waist - e, bareC(boots) ? 0.05 - z : bootTop - 0.012 - z, -inArm()),
   }, covers: ((x: number, y: number, z: number) => number)[] = [];
-  const gowned = !!l.coat && (fem || kid), under = (x: number, y: number, z: number) => gowned && z < waist - 0.03 && z > 0.13 && (body(x, y, z), inArm() > 0); // legs a closed skirt hides for good
+  const gowned = !!l.coat && (fem || kid || b === 'gaunt'), under = (x: number, y: number, z: number) => gowned && z < waist - 0.03 && z > 0.13 && (body(x, y, z), inArm() > 0); // legs a closed skirt hides for good
   const wear = (off: number, region: (z: number, y: number, x: number) => number, o: Omit<Finish, 'bind'>, box: [V3, V3] = [lo, hi], h = H, e = 0.004) => { k.solid((x, y, z) => { const d = body(x, y, z); return smax(d - off, region(z, y, x), e); }, box[0], box[1], h, { bind, hide: (x, y, z) => body(x, y, z) < off - 0.011 || under(x, y, z), ...o }); if (o.mat !== GLOW) covers.push((x, y, z) => { body(x, y, z); return region(z, y, x); }); };
   const zone = (z0: number, z1: number): [V3, V3] => [[lo[0], lo[1], z0], [hi[0], hi[1], z1]], groups = new Map<string, ('torso' | 'arm' | 'leg')[]>(); for (const [n, c] of [['torso', suit], ['arm', arms], ['leg', legs]] as const) if (!bareC(c)) groups.set(c, [...(groups.get(c) ?? []), n]);
   if (plated) {
@@ -235,7 +267,7 @@ function human(k: Sculpt, l: Look, fine: boolean) {
     wear(0.017, (z, y) => Math.max(-inArm(0.03), Z(0.8) + X * 0.05 - Math.max(y * 0.35, y * 1.5) - z, z - top + 0.004), { mat: CLOTH, color: c }, zone(Z(0.62), hi[2])); for (const m of [-1, 1]) k.orb([m * 0.05 * w, front(0.05 * w, Z(0.8)) - 0.017, Z(0.8)], [0.012, 0.007, 0.012], { mat: STEEL, color: '#d0a648', bind: rigid(TORSO) }, 10);
   }
   if (l.coat) {
-    const c = l.coat, gown = fem || kid, z0 = waist + 0.018, hem = gown ? 0.045 : knee * 0.62, R0 = 0.079 * s.waist + 0.012, R1 = gown ? 0.165 : 0.118 * g + 0.035, gap = gown ? 0 : 0.2;
+    const c = l.coat, gown = fem || kid || b === 'gaunt', z0 = waist + 0.018, hem = gown ? 0.045 : knee * 0.62, R0 = 0.079 * s.waist + 0.012, R1 = gown ? 0.165 : 0.118 * g + 0.035, gap = gown ? 0 : 0.2;
     k.sheet(fine ? 60 : 36, fine ? 20 : 11, (u, v) => { const a = gap * (0.3 + v) + u * (Math.PI * 2 - 2 * gap * (0.3 + v)), m = smooth(0.08, 0.7, v), r = R0 + (0.106 * g + 0.012 - R0) * smooth(0, 0.24, v) + (R1 - 0.106 * g - 0.012) * v ** 1.3, f = Math.cos(a * 9) * 0.6 + Math.cos(a * 15 + 2) * 0.3; const z = z0 - v * (z0 - hem); let x = -Math.sin(a) * (r + f * 0.011 * m), y = -Math.cos(a) * (r * (0.92 + 0.04 * v) * (dep * 0.4 + 0.62) + f * 0.011 * m) + 0.004; if (v < 0.6) for (let i = 0; i < 6; i++) { const d = 0.017 - (body(x, y, z), Math.min(dT, dL)); if (d <= 0) break; x -= Math.sin(a) * d; y -= Math.cos(a) * d; } return [x, y, z]; },
       { mat: CLOTH, color: c, bind: rigid(TORSO), swayUv: (_u, v) => v * 0.45, bindUv: (_u, v) => (x, _y, _z, o) => { const m = smooth(0.08, 0.55, v) * 0.9, r = smooth(-0.07, 0.07, x); o[0] = LEG_L; o[1] = LEG_R; o[2] = TORSO; o[3] = m * r; o[4] = m * (1 - r); o[5] = 1 - m; } });
   }
@@ -294,6 +326,10 @@ function props(k: Sculpt, s: Shape, l: Look) {
     if (kind === 'axe') { k.rod(p(0.1), p(-0.34), 0.011, 0.011, wood); wrap(0.07, -0.05, 0.013); for (const q of [1, -0.45]) k.loft([[p(-0.29, 0), 0.026, 0.012], [p(-0.29, 0.05 * q), 0.034, 0.008], [p(-0.285, 0.1 * q), 0.07, 0.004], [p(-0.28, 0.13 * q), 0.082, 0.0008]], me, [0, 1, 0], 14, 1, 2); }
     if (kind === 'sword') { k.rod(p(0.055), p(-0.05), 0.0105, 0.0105, o(LEATHER, '#3a261a')); k.orb(p(0.062), [0.014, 0.014, 0.014], gold, 10); k.rod(p(-0.052, -0.062), p(-0.052, 0.062), 0.008, 0.011, gold); k.loft([[p(-0.055), 0.021, 0.0062], [p(-0.4), 0.018, 0.0055], [p(-0.5), 0.014, 0.004], [p(-0.57), 0, 0]], o(STEEL, c, 0.1), [0, 0, 1], 8, 0.55, 2); }
     if (kind === 'staff' || kind === 'spear') { k.rod(p(0.38), p(-0.47), 0.0105, 0.0105, kind === 'staff' ? me : wood); wrap(0.05, -0.05, 0.0125); if (kind === 'spear') { k.loft([[p(-0.46), 0.008, 0.008], [p(-0.5), 0.028, 0.007], [p(-0.62), 0, 0]], me, [0, 0, 1], 8, 0.55, 3); k.rod(p(-0.45), p(-0.47), 0.015, 0.015, gold); } else { k.orb(p(-0.5), [0.03, 0.03, 0.03], o(GEM, c, 0.35)); for (let i = 0; i < 3; i++) { const t = (i * Math.PI * 2) / 3, x = Math.cos(t), z = Math.sin(t); k.loft([[p(-0.45, z * 0.008, x * 0.008), 0.006, 0.006], [p(-0.49, z * 0.037, x * 0.037), 0.005, 0.005], [p(-0.545, z * 0.018, x * 0.018), 0, 0]], me, [x, 0, z], 6, 1, 3); } } }
+    if (kind === 'crescent') { // moon-headed staff
+      k.rod(p(0.38), p(-0.47), 0.0105, 0.0105, me); wrap(0.05, -0.05, 0.0125); k.rod(p(-0.44), p(-0.475), 0.017, 0.017, gold); const R = 0.105;
+      k.loft(Array.from({ length: 19 }, (_, i): [V3, number, number] => { const u = i / 18, t = (-0.2 + 1.4 * u) * Math.PI, m = Math.sin(u * Math.PI) ** 0.75; return [p(-0.59 + Math.sin(t) * R, 0, Math.cos(t) * R), 0.011 * m, 0.034 * m]; }), o(STEEL, c, 0.3), [0, 0, 1], 12, 1, 2);
+    }
     if (kind === 'trident') { k.rod(p(0.38), p(-0.47), 0.0105, 0.0105, me); wrap(0.05, -0.05, 0.0125); k.rod(p(-0.45, -0.058), p(-0.45, 0.058), 0.009, 0.011, me); for (const z of [-0.055, 0, 0.055]) { k.loft([[p(-0.45, z), 0.0085, 0.0085], [p(-0.56, z * 1.1), 0.008, 0.008], [p(-0.575, z * 1.1), 0.02, 0.008], [p(-0.65 + Math.abs(z) * 0.5, z * 1.1), 0, 0]], me, [0, 0, 1], 8, 0.8, 1); } }
     if (kind === 'bolt') { const pts = [p(0.2, 0.01), p(0.06, -0.018), p(0.05, 0.022), p(-0.16, -0.022), p(-0.17, 0.028), p(-0.42, 0)]; for (let i = 1; i < pts.length; i++) k.rod(pts[i - 1], pts[i], 0.017 - i * 0.0012, 0.012, o(STEEL, c, 0.5), [0, 0, 1], 3, i === pts.length - 1 ? 0.05 : 1); }
     if (kind === 'prism') { k.loft([[p(-0.02, -0.09), 0, 0], [p(-0.02, 0), 0.05, 0.05], [p(-0.02, 0.09), 0, 0]], o(GEM, c, 0.6), [1, 0, 0], 6); }

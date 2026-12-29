@@ -21,7 +21,7 @@ export const figureVertex = (bones: number) => /* glsl */ `
     float open = clamp((s.y - .6) / .4, 0., 1.) * e.y, grow = open * (1. + sin(open * PI) * .3);
     if (e.x > 41.5) { vP = (uMoonM * vec4(q.xyz + p * q.w * grow, 1.)).xyz; vN = normalize(mat3(uMoonM) * n + 1e-6); }
     else { mat3 F; vP = place(q.xy, 1. + (mix(.25 + (q.z - .25) * .22, q.z, s.y) - .25) * ${REL} + s.x, F) + F * (p * q.w * grow); vN = F * normalize(n + 1e-6); }
-    vC = vec4(pow(aColor.rgb, vec3(2.2)), aColor.a); vDim = s.w; vL = position + vec3(0., 0., aBones.w * .37); vB = normal; vK = vec3(aPar.xy, position.z); vMat = floor(aPar.w * 255. + .5);
+    vC = vec4(pow(aColor.rgb, vec3(2.2)), aColor.a * (e.z < -.5 ? e.w : 1.)); vDim = s.w; vL = position + vec3(0., 0., aBones.w * .37); vB = normal; vK = vec3(aPar.xy, position.z); vMat = floor(aPar.w * 255. + .5);
     gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
   }`;
 

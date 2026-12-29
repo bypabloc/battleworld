@@ -27,7 +27,7 @@
     },
     {
       "name": "La taberna de los esclavos",
-      "text": "Local donde los mutantes planean matar a su diosa."
+      "text": "Local donde los mutantes planean matar a Khonshu."
     },
     {
       "name": "Zenn-La",
@@ -37,7 +37,7 @@
   "people": [
     {
       "name": "Khonshu",
-      "role": "Diosa lunar, no dios: gobierna, esclaviza a los mutantes y marca a sus siervos."
+      "role": "Deidad de la luna con cráneo de ave: gobierna, esclaviza a los mutantes y marca a sus siervos."
     },
     {
       "name": "Bast",
@@ -74,7 +74,7 @@
   ],
   "timeline": [
     {
-      "title": "Un plan contra la diosa",
+      "title": "Un plan contra Khonshu",
       "text": "Shadowcat, Wolverine, Nightcrawler y Colossus salen de noche, algo prohibido, para matar a Khonshu."
     },
     {
@@ -158,9 +158,9 @@
   ],
   "claims": [
     {
-      "text": "Khonshu es una diosa en este dominio.",
+      "text": "Las fuentes no coinciden en el género de Khonshu en este dominio: Marvel Database registra a la versión de Tierra-51910 como femenina; en los demás cómics es un dios masculino.",
       "status": "tercero",
-      "url": "https://www.cbr.com/secret-wars-journal-1/"
+      "url": "https://marvel.fandom.com/wiki/Khonshu_(Earth-51910)"
     },
     {
       "text": "Gobierna Khonshu junto con Bast, según Wikipedia y Multiverse Atlas; un foro de 2015 la presenta como única soberana.",
