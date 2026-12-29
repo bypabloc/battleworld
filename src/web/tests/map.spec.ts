@@ -106,7 +106,7 @@ test('the tools bar stays inside a 360px screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await enter(page);
   const boxes = await page.locator('.tools button:visible').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, height: r.height })));
-  expect(boxes).toHaveLength(4);
+  expect(boxes).toHaveLength(5);
   for (const b of boxes) { expect(b.left).toBeGreaterThanOrEqual(0); expect(b.right).toBeLessThanOrEqual(360); expect(b.height).toBeGreaterThanOrEqual(44); }
   await page.setViewportSize({ width: 360, height: 480 });
   await page.click('#btn-about');

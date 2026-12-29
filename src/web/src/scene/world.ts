@@ -8,6 +8,7 @@ import { GROUND } from './ground';
 import { paintMaterials } from './materials';
 import { createMonuments, createMoon } from './monuments';
 import { Pipeline, type Quality } from './pipeline';
+import type { SceneCue } from '../sound/synth';
 import { createPlanet, REL, fieldTexture, loadField, type Field, type Shared } from './planet';
 
 export const MOON = 42;
@@ -149,6 +150,10 @@ export class World {
   }
   /** Where to look to see the scene of a domain up close. */
   sceneView(n: number) { if (n === MOON) return { lon: MOON_AT.lon, lat: MOON_AT.lat - 2.3, alt: MOON_AT.r - 1.13, zoom: 1.05 }; const s = this.actors.stage(n); return { lon: s.lon, lat: s.lat + s.c * 28, alt: s.up + s.c * 0.5, zoom: Math.min(1.5, Math.log(0.36 / s.c) / 1.966) }; }
+  /** Reports what the cast does, louder the bigger it looks and from the side where it stands. Null keeps the scenes mute. */
+  listen(hear: ((cue: SceneCue, gain: number, pan: number) => void) | null) {
+    if (this.actors) this.actors.onCue = hear && ((n, name, cue) => { const at = this.castTags(n).find((t) => t.name === name); if (!at) return; const x = (at.x / this.host.clientWidth) * 2 - 1, away = Math.max(0, Math.abs(x) - 1); hear(cue, Math.min(1, Math.max(0, (at.size / cue.h - 12) / 130)) * Math.max(0, 1 - away * 2), Math.max(-0.8, Math.min(0.8, x * 0.8))); });
+  }
   /** Screen positions above the heads of a domain's cast; size is a figure's height in pixels. */
   castTags(n: number) {
     if (!this.actors) return []; const cam = this.camera.cam, W = this.host.clientWidth, H = this.host.clientHeight, px = (p: THREE.Vector3) => { const v = p.clone().project(cam); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H }; };

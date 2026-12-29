@@ -8,6 +8,8 @@ import { batchOf, BATCHES, daysLeft, isDue, monthName, opensOn, yearOf, type Bat
 import { byN, DOMAINS } from './data/domains';
 import { renderSheet } from './sheet';
 import { anchorOf, MOON, World } from './scene/world';
+import { Sound } from './sound';
+import { Synth } from './sound/synth';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $('stage'), labels = $('labels'), sheet = $('sheet'), index = $('index'), calendar = $('calendar');
@@ -30,6 +32,7 @@ const openSet = () => new Set(DOMAINS.filter((d) => isOpen(d.n)).map((d) => d.n)
 const batchTitle = (b: Batch) => (safe && b.safeTitle) || b.title;
 const say = (t: string) => { $('live').textContent = t; };
 
+const sound = new Sound();
 let world: World | null = null;
 try { world = new World(stage, () => mq.matches, () => {}); } catch { document.body.classList.add('no-webgl'); }
 
@@ -44,10 +47,11 @@ function insets() {
 }
 function select(n: number, o: { fly?: boolean; focus?: boolean; hash?: boolean } = {}) {
   const d = byN.get(n); if (!d) return;
+  sound.ui(isOpen(n) ? 'select' : 'sealed');
   if (!selected) lastFocus = document.activeElement as HTMLElement;
   selected = n;
   if (narrow.matches) toggleIndex(false);
-  renderSheet(sheet, d, { open: isOpen(n), safe, now, onGo: (m) => select(m, { focus: true }), onClose: close, onScene: () => { if (!world) return; const v = world.sceneView(n); world.camera.flyTo(v, 1.4); if (narrow.matches) sheet.scrollTop = 0; }, onBreak: () => { broken.add(n); store.broken = [...broken]; refresh(); select(n, { fly: false, focus: true }); say(`Sello roto: ${d.name}`); } });
+  renderSheet(sheet, d, { open: isOpen(n), safe, now, onGo: (m) => select(m, { focus: true }), onClose: close, onScene: () => { if (!world) return; sound.ui('approach'); const v = world.sceneView(n); world.camera.flyTo(v, 1.4); if (narrow.matches) sheet.scrollTop = 0; }, onBreak: () => { sound.ui('break'); broken.add(n); store.broken = [...broken]; refresh(); select(n, { fly: false, focus: true }); say(`Sello roto: ${d.name}`); } });
   sheet.hidden = false; sheet.scrollTop = 0;
   if (o.hash !== false) history.replaceState(null, '', `#/${d.slug}`);
   document.title = `${d.name} · Battleworld`;
@@ -60,7 +64,7 @@ function select(n: number, o: { fly?: boolean; focus?: boolean; hash?: boolean }
 }
 function close() {
   if (!selected) return;
-  selected = 0; sheet.hidden = true; if (world) world.selected = 0; insets();
+  sound.ui('close'); selected = 0; sheet.hidden = true; if (world) world.selected = 0; insets();
   history.replaceState(null, '', location.pathname + location.search);
   document.title = 'Battleworld: mapa interactivo de Secret Wars';
   world?.camera.flyTo({ zoom: Math.min(world.camera.view.zoom, 0.22) }, 1.2);
@@ -78,6 +82,7 @@ function buildIndex() {
   index.querySelector('.close')!.addEventListener('click', () => { toggleIndex(false); $('btn-index').focus(); });
   index.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-n]'); if (b) select(+b.dataset.n!); });
   index.querySelector('input')!.addEventListener('input', (e) => {
+    sound.ui('type');
     const q = fold((e.target as HTMLInputElement).value.trim()); let hits = 0;
     for (const s of index.querySelectorAll<HTMLElement>('section')) {
       let any = false;
@@ -87,7 +92,7 @@ function buildIndex() {
     index.querySelector<HTMLElement>('.none')!.hidden = hits > 0;
   });
 }
-function toggleIndex(on: boolean) { index.hidden = !on; $('btn-index').setAttribute('aria-expanded', String(on)); if (on && narrow.matches && selected) close(); insets(); if (on) index.querySelector<HTMLElement>('input')!.focus(); }
+function toggleIndex(on: boolean) { if (index.hidden === on) sound.ui(on ? 'open' : 'close'); index.hidden = !on; $('btn-index').setAttribute('aria-expanded', String(on)); if (on && narrow.matches && selected) close(); insets(); if (on) index.querySelector<HTMLElement>('input')!.focus(); }
 
 // ---- calendar ----
 function buildCalendar() {
@@ -156,22 +161,38 @@ function layoutLabels() {
 }
 
 // ---- wiring ----
-stage.addEventListener('pointermove', (e) => { if (!world || e.pointerType !== 'mouse' || e.buttons) return; world.hovered = entered ? world.domainAt(e.clientX, e.clientY) : 0; stage.style.cursor = world.hovered ? 'pointer' : ''; });
+stage.addEventListener('pointermove', (e) => { if (!world || e.pointerType !== 'mouse' || e.buttons) return; const was = world.hovered; world.hovered = entered ? world.domainAt(e.clientX, e.clientY) : 0; if (world.hovered && world.hovered !== was) sound.ui('hover'); stage.style.cursor = world.hovered ? 'pointer' : ''; });
 stage.addEventListener('pointerleave', () => { if (world) world.hovered = 0; });
 stage.addEventListener('click', (e) => { if (!world || world.camera.moved > 7) return; const n = world.domainAt(e.clientX, e.clientY); if (n) select(n, { focus: false }); else close(); });
 $('btn-index').addEventListener('click', () => toggleIndex(!!index.hidden));
-$('btn-flat').addEventListener('click', (e) => { if (!world) return; const on = !world.camera.flatTarget; world.camera.flatTarget = on ? 1 : 0; const b = e.currentTarget as HTMLElement; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Ver globo' : 'Ver plano'; if (!selected) world.camera.flyTo({ zoom: 0 }); });
-$('btn-all').addEventListener('click', () => { all = !all; if (!all) { broken.clear(); store.broken = []; } refresh(); if (selected) select(selected, { fly: false, focus: false }); else world?.camera.flyTo({ zoom: 0 }); say(all ? 'Todos los dominios están abiertos.' : 'Los sellos vuelven a su fecha.'); });
+$('btn-flat').addEventListener('click', (e) => { if (!world) return; const on = !world.camera.flatTarget; sound.ui(on ? 'unroll' : 'roll'); world.camera.flatTarget = on ? 1 : 0; const b = e.currentTarget as HTMLElement; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Ver globo' : 'Ver plano'; if (!selected) world.camera.flyTo({ zoom: 0 }); });
+$('btn-all').addEventListener('click', () => { all = !all; sound.ui(all ? 'breakAll' : 'mend'); if (!all) { broken.clear(); store.broken = []; } refresh(); if (selected) select(selected, { fly: false, focus: false }); else world?.camera.flyTo({ zoom: 0 }); say(all ? 'Todos los dominios están abiertos.' : 'Los sellos vuelven a su fecha.'); });
+$('zoom-in').addEventListener('click', () => sound.ui('zoomIn'));
+$('zoom-out').addEventListener('click', () => sound.ui('zoomOut'));
 $('zoom-in').addEventListener('click', () => world?.camera.flyTo({ zoom: Math.min(1.5, world.camera.view.zoom + 0.2) }, 0.6));
 $('zoom-out').addEventListener('click', () => world?.camera.flyTo({ zoom: Math.max(0, world.camera.view.zoom - 0.2) }, 0.6));
-$('btn-about').addEventListener('click', () => about.showModal());
+$('btn-about').addEventListener('click', () => { sound.ui('open'); about.showModal(); });
+about.addEventListener('close', () => sound.ui('close'));
+about.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) sound.ui('tick'); });
 about.querySelector('.close')!.addEventListener('click', () => about.close());
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !intro.open && !about.open) { if (selected) close(); else if (!index.hidden) { toggleIndex(false); $('btn-index').focus(); } } });
 addEventListener('resize', () => { size.clear(); insets(); });
 const fromHash = () => { const d = DOMAINS.find((x) => `#/${x.slug}` === location.hash); if (d) select(d.n, { hash: false }); };
 addEventListener('hashchange', () => { if (entered) fromHash(); });
 
+// ---- sound ----
+function showSound() { const b = $('btn-sound'); b.setAttribute('aria-pressed', String(sound.on)); b.title = sound.on ? 'Apagar el sonido' : 'Activar el sonido'; world?.listen(sound.on ? (c, gain, pan) => sound.scene(c, gain, pan) : null); }
+$('btn-sound').addEventListener('click', () => { sound.toggle(); showSound(); say(sound.on ? 'Sonido activado.' : 'Sonido apagado.'); });
+showSound();
+const seen = { lon: 0, lat: 0, zoom: 0, at: 0 };
+/** Wind for any camera move, whether dragged, scrolled or flown; the idle spin stays silent. */
+function blow() {
+  if (!world || !sound.on) return; const v = world.camera.view, now = performance.now(), dt = Math.max(0.008, (now - seen.at) / 1000), turn = Math.abs(((v.lon - seen.lon + 540) % 360) - 180) * Math.cos((v.lat * Math.PI) / 180) + Math.abs(v.lat - seen.lat);
+  sound.wind(!entered || world.camera.spin || dt > 0.3 ? 0 : (turn / dt / 70) * (1 + v.zoom * 2) + Math.abs(v.zoom - seen.zoom) / dt / 1.6); Object.assign(seen, { lon: v.lon, lat: v.lat, zoom: v.zoom, at: now });
+}
+
 function enter(spoilerFree: boolean) {
+  sound.ui('enter');
   safe = spoilerFree; entered = true; intro.close(); document.body.classList.add('entered');
   buildIndex(); buildCalendar(); refresh(); insets();
   if (world) { world.assembled = true; world.camera.view = { lon: -62, lat: 20, zoom: 0 }; world.camera.flyTo({ lon: -14, lat: 14, zoom: 0 }, 2.8); setTimeout(() => { if (world && !selected) world.camera.spin = !world.camera.moved; }, 4200); }
@@ -184,7 +205,7 @@ intro.addEventListener('cancel', (e) => { e.preventDefault(); enter(true); });
 intro.showModal();
 
 if (world) {
-  world.onFrame = layoutLabels;
-  world.load().then(() => document.body.classList.add('ready')).catch((err) => { console.error(err); document.body.classList.add('no-webgl'); world = null; if (entered) toggleIndex(true); });
+  world.onFrame = () => { layoutLabels(); blow(); };
+  world.load().then(() => { showSound(); document.body.classList.add('ready'); }).catch((err) => { console.error(err); document.body.classList.add('no-webgl'); world = null; if (entered) toggleIndex(true); });
 }
-if (import.meta.env.DEV || asked || new URLSearchParams(location.search).has('debug')) Object.assign(window, { bw: { get world() { return world; }, select, MOON } });
+if (import.meta.env.DEV || asked || new URLSearchParams(location.search).has('debug')) Object.assign(window, { bw: { get world() { return world; }, select, MOON, sound, Synth } });

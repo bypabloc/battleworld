@@ -44,6 +44,7 @@ body:has(#sheet:not([hidden])) .masthead p, body:has(#index:not([hidden])) .mast
 #btn-about::after { z-index: -1; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M12 8 L18 30 L9 52 M46 0 L41 22 L52 40 L44 62 L49 100 M78 4 L84 26 L76 48 L88 70 M30 70 L36 90 M62 74 L70 100' fill='none' stroke='%234d5a48' stroke-opacity='.12' stroke-width='.5'/%3E%3C/svg%3E"), linear-gradient(150deg, var(--plate-hi) 0%, var(--plate) 55%, var(--plate-lo) 100%); clip-path: polygon(calc(2% + 2px) calc(14% + 1px), 22% calc(0% + 1px), calc(38% + 1px) calc(0% + 4px), 60% calc(0% + 1px), calc(91% - 1px) calc(0% + 2px), calc(100% - 3px) 16%, calc(100% - 4px) 58%, calc(100% - 1px) 82%, 88% calc(100% - 3px), calc(62% - 2px) 100%, calc(33% + 2px) calc(100% - 4px), 14% calc(100% - 1px), calc(2% + 1px) 80%, calc(0% + 3px) calc(52% + 1px)); }
 #btn-about:hover { --plate-hi: #ffffff; --plate: #fdfcf6; --plate-lo: #eeede0; --seam-hi: #fff4c8; --seam: #f8cb5c; --seam-lo: #a8702a; }
 #btn-about:focus-visible { outline-color: var(--porcelain); }
+#btn-sound { width: 2.75rem; padding: 0; display: grid; place-items: center; } #btn-sound[aria-pressed=false] .waves, #btn-sound[aria-pressed=true] .mute { display: none; }
 .zoom { display: flex; } .zoom button { width: 2.75rem; padding: 0; font-size: 1.3rem; } .zoom button + button { margin-left: -1px; }
 body:has(#sheet:not([hidden])) .tools { right: calc(min(26rem, 36vw) + 1.5rem); }
 
@@ -113,11 +114,13 @@ body:has(#index:not([hidden])) #calendar { left: min(26rem, 36vw); }
 #intro .fine { font-size: 1rem; color: var(--muted); }
 .no-webgl #stage::after { content: 'Tu navegador no pudo abrir el mapa 3D. Todos los dominios están en el índice.'; position: absolute; inset: 40% 2rem auto; text-align: center; } .no-webgl #stage { opacity: 1; }
 
+@media (max-width: 1310px) and (min-width: 1181px) { body:has(#sheet:not([hidden])) .masthead { opacity: 0; } }
 @media (max-width: 1180px) and (min-width: 821px) { .tools { flex-wrap: wrap; justify-content: end; max-width: 34rem; } #calendar .t { display: none; } #calendar button { min-height: 3.4rem; } body:has(#sheet:not([hidden])) .masthead { opacity: 0; } }
 @media (max-width: 820px) {
   .masthead { left: 1rem; top: max(.8rem, env(safe-area-inset-top)); } h1 { font-size: 2.6rem; } .masthead p { display: none; }
   .tools, body:has(#sheet:not([hidden])) .tools { top: auto; right: .75rem; left: .75rem; bottom: calc(6.6rem + env(safe-area-inset-bottom)); justify-content: center; }
   .tools { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; } .tools button { padding: 0 .75rem; white-space: nowrap; } .zoom { display: none; }
+  #btn-sound { position: fixed; top: max(.75rem, env(safe-area-inset-top)); right: .75rem; padding: 0; }
   .panel { width: auto; left: 0; right: 0; top: auto; height: 54dvh; padding: 1.2rem 1.2rem 2rem; border-inline: 0 !important; border-top: 3px solid var(--gold); z-index: 6; } #index { height: 82dvh; } .cinema { margin-inline: -1.2rem; padding-inline: 1.2rem; }
   .panel h2 { font-size: 2.2rem; }
   #about h2 { font-size: 1.7rem; }

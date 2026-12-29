@@ -8,6 +8,7 @@ import type { Field, Shared } from './planet';
 import type { V3 } from './sculpt';
 import { figureGeometry, Studio } from './studio';
 import { wallLatitude } from './wall';
+import type { SceneCue } from '../sound/synth';
 
 /**
  * The inhabitants: original sculpted figures that fight, chase, talk and patrol. Every figure is one height tall, looks
@@ -19,7 +20,7 @@ const BONES = 12, TEXELS = BONES * 3 + 2, D = 180 / Math.PI, MOON = 42, HALF = M
 // ---- pose channels ----
 const LEAN = 0, TWIST = 1, NOD = 2, LOOK = 3, AL = 4, SL = 5, EL = 6, AR = 7, SR = 8, ER = 9, LL = 10, LR = 11, KL = 12, KR = 13, UP = 14, FALL = 15, FLAP = 16, CH = 17;
 type Act = 'idle' | 'go' | 'strike' | 'back' | 'cast' | 'hurt' | 'block' | 'down';
-interface Actor { look: Look; name: string; row: number; i: number; bones: Skeleton; mesh: THREE.Mesh | null; level: number; asked: number; born: number; h: number; x: number; y: number; hx: number; hy: number; yaw: number; act: Act; t: number; cd: number; done: boolean; foe: number; pose: Float32Array; goal: Float32Array; phase: number; pace: number; px: number; py: number; fx: { len: number; size: number; at: number; pitch: number } | null; sx: number; sy: number }
+interface Actor { look: Look; name: string; row: number; i: number; bones: Skeleton; mesh: THREE.Mesh | null; level: number; asked: number; born: number; h: number; x: number; y: number; hx: number; hy: number; yaw: number; act: Act; t: number; cd: number; done: boolean; foe: number; pose: Float32Array; goal: Float32Array; phase: number; pace: number; beat: number; px: number; py: number; fx: { len: number; size: number; at: number; pitch: number } | null; sx: number; sy: number }
 /** Centre, figure height and, on the wall, how far above the ground they stand. */
 export interface Stage { n: number; lon: number; lat: number; c: number; up: number }
 interface Troupe extends Stage { scene: Scene; actors: Actor[]; on: boolean; far: number; clock: number; seed: number; ready: boolean }
@@ -57,11 +58,16 @@ export class Actors {
     const none = this.mesh(figureGeometry({ pos: new Float32Array(9), nor: new Int8Array(12), col: new Uint8Array(12), par: new Uint8Array(12), bone: new Uint8Array(12), wei: new Uint8Array(12), idx: new Uint32Array(3) })); none.visible = false; // lets the programs compile before anyone arrives
     let row = 0;
     for (const [key, scene] of Object.entries(SCENES)) {
-      const n = +key, actors = scene.cast.map((look, i): Actor => ({ look, name: look.name, row: row++, i, bones: skeleton(look), mesh: null, level: -1, asked: -1, born: 0, h: look.h ?? (look.build === 'kid' ? 0.72 : look.build === 'bulk' ? 1.25 : look.build === 'woman' ? 0.97 : 1), x: 0, y: 0, hx: 0, hy: 0, yaw: 0, act: 'idle', t: 0, cd: 0.4 + i * 0.9, done: false, foe: 0, pose: new Float32Array(CH), goal: new Float32Array(CH), phase: i * 1.7, pace: 0, px: 0, py: 0, fx: null, sx: 0, sy: 0 }));
+      const n = +key, actors = scene.cast.map((look, i): Actor => ({ look, name: look.name, row: row++, i, bones: skeleton(look), mesh: null, level: -1, asked: -1, born: 0, h: look.h ?? (look.build === 'kid' ? 0.72 : look.build === 'bulk' ? 1.25 : look.build === 'woman' ? 0.97 : 1), x: 0, y: 0, hx: 0, hy: 0, yaw: 0, act: 'idle', t: 0, cd: 0.4 + i * 0.9, done: false, foe: 0, pose: new Float32Array(CH), goal: new Float32Array(CH), phase: i * 1.7, pace: 0, beat: 0, px: 0, py: 0, fx: null, sx: 0, sy: 0 }));
       const t: Troupe = { ...stages.get(n)!, scene, actors, on: false, far: 9, clock: 0, seed: n * 7919 + 13, ready: false }; this.block(t); this.troupes.set(n, t);
     }
   }
   private cap: number;
+  /** Hears what the cast of one domain does: the selected one, or else the nearest. Left empty while the sound is off. */
+  onCue: ((n: number, name: string, cue: SceneCue) => void) | null = null; private heard = 0;
+  private cue(t: Troupe, a: Actor, k: SceneCue['k'], to?: Actor) { if (this.onCue && t.n === this.heard && a.born > 0.5) this.onCue(t.n, a.name, { k, by: a.look, to: to?.look, h: a.h }); }
+  /** True once each time `beat` changes, for things that happen every so often. */
+  private beat(a: Actor, beat: number) { const b = Math.floor(beat), fresh = b !== a.beat; a.beat = b; return fresh; }
   private mesh(g: THREE.BufferGeometry) { const m = new THREE.Mesh(g, this.skin); m.frustumCulled = false; m.userData.depth = this.depth; this.group.add(m); return m; }
   private dress(a: Actor, g: THREE.BufferGeometry, level: number) { if (a.mesh) { a.mesh.geometry.dispose(); a.mesh.geometry = g; } else a.mesh = this.mesh(g); a.level = level; }
   private undress(t: Troupe) { for (const a of t.actors) { if (a.mesh) { this.group.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh = null; } a.level = -1; a.born = 0; } }
@@ -97,7 +103,7 @@ export class Actors {
   private guard(a: Actor, time: number) { const g = a.goal, w = Math.sin(time * 2.4 + a.phase); g[LEAN] = 0.1; g[AL] = 0.75 + w * 0.06; g[EL] = 1.25; g[AR] = a.look.hold ? 0.45 : 0.6; g[ER] = a.look.hold ? 0.7 : 1.35; g[LL] = 0.28; g[LR] = -0.24; g[KL] = 0.24; g[KR] = 0.24; g[UP] = -0.012 + w * 0.006; if (a.look.shamble) { g[AL] = 1.25 + w * 0.12; g[AR] = 1.4 - w * 0.1; g[EL] = g[ER] = 0.2; g[NOD] = 0.2 + w * 0.15; } }
   private struck(t: Troupe, a: Actor, by: Actor, heavy: boolean) {
     if (a.act === 'down') return; const d = Math.hypot(a.x - by.x, a.y - by.y) || 1, block = a.act === 'idle' && (a.look.shield ? this.rnd(t) < 0.8 : this.rnd(t) < 0.35);
-    a.sx = (a.x - by.x) / d; a.sy = (a.y - by.y) / d; a.act = block ? 'block' : heavy && a.h < 1.3 && this.rnd(t) < (t.scene.kind === 'horde' && a.i >= (t.scene.heroes ?? 1) ? 0.75 : 0.3) ? 'down' : 'hurt'; a.t = 0; a.fx = null;
+    a.sx = (a.x - by.x) / d; a.sy = (a.y - by.y) / d; a.act = block ? 'block' : heavy && a.h < 1.3 && this.rnd(t) < (t.scene.kind === 'horde' && a.i >= (t.scene.heroes ?? 1) ? 0.75 : 0.3) ? 'down' : 'hurt'; a.t = 0; a.fx = null; this.cue(t, by, a.act === 'block' ? 'block' : 'hit', a);
   }
   private rival(t: Troupe, a: Actor) {
     const N = t.actors.length, { kind, heroes = 1 } = t.scene, any = (lo: number, hi: number) => lo + Math.floor(this.rnd(t) * (hi - lo));
@@ -107,10 +113,10 @@ export class Actors {
   private fight(t: Troupe, a: Actor, dt: number) {
     const g = a.goal, f = t.actors[a.foe], atk = a.look.atk ?? 'punch', far = atk === 'beam' || atk === 'orb', slow = a.look.shamble; a.t += dt; this.guard(a, t.clock); this.face(a, f.x, f.y, dt);
     const reach = 0.36 + (a.h + f.h) * 0.13 + (a.look.hold ? 0.12 : 0) + (a.look.build === 'dino' ? 0.3 : 0);
-    if (a.act === 'idle') { this.walk(a, a.hx + Math.sin(t.clock * 0.5 + a.phase) * 0.12, a.hy + Math.cos(t.clock * 0.6 + a.phase) * 0.08, 0.35, dt); a.cd -= dt; if (a.cd <= 0) { a.foe = this.rival(t, a); if (t.actors[a.foe].act !== 'down') { a.act = far ? 'cast' : 'go'; a.t = 0; a.done = false; } else a.cd = 0.5; } }
+    if (a.act === 'idle') { this.walk(a, a.hx + Math.sin(t.clock * 0.5 + a.phase) * 0.12, a.hy + Math.cos(t.clock * 0.6 + a.phase) * 0.08, 0.35, dt); a.cd -= dt; if (a.cd <= 0) { a.foe = this.rival(t, a); if (t.actors[a.foe].act !== 'down') { a.act = far ? 'cast' : 'go'; a.t = 0; a.done = false; if (!far) this.cue(t, a, slow ? 'cry' : 'dash'); } else a.cd = 0.5; } }
     else if (a.act === 'go') { const d = Math.hypot(a.x - f.x, a.y - f.y) || 1; if (this.walk(a, f.x + ((a.x - f.x) / d) * reach, f.y + ((a.y - f.y) / d) * reach, slow ? 0.42 : 2.1, dt) || a.t > 7) { a.act = 'strike'; a.t = 0; } }
     else if (a.act === 'strike') {
-      const T = atk === 'smash' ? 0.95 : 0.7, k = a.t / T, hit = 0.46;
+      const T = atk === 'smash' ? 0.95 : 0.7, k = a.t / T, hit = 0.46, was = (a.t - dt) / T; if (was < 0.4 && k >= 0.4) this.cue(t, a, a.look.build === 'dog' ? 'cry' : 'swing');
       if (k < hit) { if (atk === 'smash') { g[AL] = g[AR] = 2.75; g[EL] = g[ER] = 0.5; g[LEAN] = -0.2; } else if (atk === 'slash') { g[AR] = 1.9; g[SR] = 1.1; g[ER] = 1; g[TWIST] = -0.75; } else { g[AR] = -0.5; g[ER] = 1.9; g[TWIST] = -0.55; g[AL] = 1.1; } }
       else if (k < 0.8) { if (atk === 'smash') { g[AL] = g[AR] = 0.75; g[EL] = g[ER] = 0.1; g[LEAN] = 0.6; g[UP] = -0.05; } else if (atk === 'slash') { g[AR] = 0.9; g[SR] = -0.7; g[ER] = 0.1; g[TWIST] = 0.8; g[LEAN] = 0.25; } else { g[AR] = 1.55; g[ER] = 0; g[TWIST] = 0.6; g[LEAN] = 0.25; } g[LL] = 0.6; g[LR] = -0.45; }
       if (k > 0.55 && !a.done) { a.done = true; this.struck(t, f, a, atk === 'smash' || this.rnd(t) < 0.4); }
@@ -118,41 +124,43 @@ export class Actors {
     }
     else if (a.act === 'back') { if (this.walk(a, a.hx, a.hy, slow ? 0.4 : 1.25, dt) || a.t > 6) { a.act = 'idle'; a.cd = 0.7 + this.rnd(t) * 2.4; } }
     else if (a.act === 'cast') {
-      const T = 1.5, k = a.t / T, d = Math.max(0.3, Math.hypot(a.x - f.x, a.y - f.y) / a.h - 0.3), pitch = Math.atan2((this.lift(f, t) + 0.55 * f.h - this.lift(a, t) - 0.6 * a.h) / a.h, d); g[AR] = 1.52 + pitch; g[ER] = k < 0.3 ? 0.9 : 0; g[TWIST] = 0.25; g[AL] = atk === 'orb' ? 1.1 : 0.3; if (k > 0.3 && k < 0.4) g[LEAN] = -0.12;
+      const T = 1.5, k = a.t / T, was = (a.t - dt) / T; if (was < 0.1 && k >= 0.1) this.cue(t, a, 'charge'); if (was < 0.3 && k >= 0.3) this.cue(t, a, atk === 'beam' ? 'beam' : 'launch');
+      const d = Math.max(0.3, Math.hypot(a.x - f.x, a.y - f.y) / a.h - 0.3), pitch = Math.atan2((this.lift(f, t) + 0.55 * f.h - this.lift(a, t) - 0.6 * a.h) / a.h, d); g[AR] = 1.52 + pitch; g[ER] = k < 0.3 ? 0.9 : 0; g[TWIST] = 0.25; g[AL] = atk === 'orb' ? 1.1 : 0.3; if (k > 0.3 && k < 0.4) g[LEAN] = -0.12;
       const u = (k - 0.3) / 0.35; if (atk === 'beam') { a.fx = k > 0.3 && k < 0.72 ? { len: d, size: Math.min(1, u * 9) * (0.85 + 0.25 * Math.sin(a.t * 60)), at: 0.3, pitch } : null; if (k > 0.42 && !a.done) { a.done = true; this.struck(t, f, a, false); } }
       else { a.fx = u > 0 && u < 1 ? { len: 1, size: 1.1, at: 0.3 + d * u, pitch } : k < 0.3 && k > 0.1 ? { len: 1, size: (k - 0.1) * 4, at: 0.3, pitch } : null; if (u >= 1 && !a.done) { a.done = true; this.struck(t, f, a, this.rnd(t) < 0.35); } }
       if (k >= 1) { a.act = 'idle'; a.fx = null; a.cd = 1 + this.rnd(t) * 2.6; }
     }
     else if (a.act === 'hurt') { const k = a.t / 0.6; g[LEAN] = -0.5; g[NOD] = -0.35; g[AL] = 0.3; g[AR] = 0.2; g[SL] = g[SR] = 0.7; g[LL] = 0.5; if (k < 0.5) { a.x += a.sx * dt * 0.9; a.y += a.sy * dt * 0.9; } if (k > 1) { a.act = 'back'; a.t = 0; } }
     else if (a.act === 'block') { g[AL] = 1.45; g[EL] = 1.3; g[SL] = -0.35; g[AR] = 1.2; g[ER] = 1.7; g[LEAN] = 0.2; g[UP] = -0.04; g[KL] = g[KR] = 0.5; if (a.t > 0.6) { a.act = 'idle'; a.cd = Math.min(a.cd, 0.25); } }
-    else if (a.act === 'down') { g[FALL] = a.t < 1.7 ? 1.45 : 0.3; g[SL] = g[SR] = 1; g[AL] = g[AR] = 0.4; g[LL] = 0.35; g[LR] = 0.1; if (a.t < 0.35) { a.x += a.sx * dt * 1.7; a.y += a.sy * dt * 1.7; } if (a.t > 2.3) { a.act = 'back'; a.t = 0; } }
+    else if (a.act === 'down') { if (a.t - dt < 0.3 && a.t >= 0.3) this.cue(t, a, 'fall'); g[FALL] = a.t < 1.7 ? 1.45 : 0.3; g[SL] = g[SR] = 1; g[AL] = g[AR] = 0.4; g[LL] = 0.35; g[LR] = 0.1; if (a.t < 0.35) { a.x += a.sx * dt * 1.7; a.y += a.sy * dt * 1.7; } if (a.t > 2.3) { a.act = 'back'; a.t = 0; } }
   }
   private lift(a: Actor, t: Troupe) { return a.look.fly && a.act !== 'down' ? 0.42 + Math.sin(t.clock * 1.6 + a.phase) * 0.06 : 0; }
-  private speak(a: Actor, k: number, time: number) { const g = a.goal; g[AR] = 0.7 + Math.sin(time * 3.1) * 0.35 * k; g[ER] = 1.1 + Math.sin(time * 4.3) * 0.4; g[SR] = 0.35; g[AL] = 0.35 + Math.sin(time * 2.3 + 1) * 0.3; g[EL] = 0.9; g[NOD] = Math.sin(time * 5) * 0.08; }
+  private speak(t: Troupe, a: Actor, k: number, time: number) { const g = a.goal; if (this.beat(a, time * 6.2) && a.beat % 11 < 8 && Math.random() < 0.85) this.cue(t, a, 'word'); g[AR] = 0.7 + Math.sin(time * 3.1) * 0.35 * k; g[ER] = 1.1 + Math.sin(time * 4.3) * 0.4; g[SR] = 0.35; g[AL] = 0.35 + Math.sin(time * 2.3 + 1) * 0.3; g[EL] = 0.9; g[NOD] = Math.sin(time * 5) * 0.08; }
   private act(t: Troupe, a: Actor, dt: number) {
     const { kind } = t.scene, N = t.actors.length, T = t.clock, g = a.goal; this.reset(a); g[UP] = Math.sin(T * 1.9 + a.phase) * 0.004; g[AL] = Math.sin(T * 1.1 + a.phase) * 0.05;
     if (kind === 'duel' || kind === 'boss' || kind === 'horde') return this.fight(t, a, dt);
     if (kind === 'chase') {
       const w = T * 0.95 - a.i * (a.i ? 0.62 : 0) - (a.i ? 0.55 : 0), wob = 1 + Math.sin(T * 0.7) * 0.08, big = a.look.build === 'dino' ? 1.06 : 1, x = Math.cos(w) * 1.6 * wob * big, y = Math.sin(w) * 0.85 * wob * big; a.x = x; a.y = y; a.yaw = Math.atan2(-Math.sin(w) * 1.6, -Math.cos(w) * 0.85);
       g[LEAN] = 0.26; if (a.i) { g[AR] = 1.3 + Math.sin(T * 3 + a.i) * 0.3; g[ER] = 0.3; } else { g[LOOK] = Math.sin(T * 1.3) > 0.3 ? 1 : 0; g[AL] = 0.9; }
+      if ((a.look.fly || a.look.build === 'dino') && this.beat(a, T / (a.look.fly ? 2.3 : 5.2) + a.i * 0.37)) this.cue(t, a, a.look.fly ? 'dash' : 'cry');
       return;
     }
-    if (kind === 'talk') { const who = Math.floor(T / 3.4) % N, s = t.actors[who]; if (a.i === who) { this.face(a, 0, 0, dt, 4); this.speak(a, 1, T); } else { this.face(a, s.x * 0.7, s.y * 0.7, dt, 4); g[NOD] = Math.max(0, Math.sin(T * 3 + a.phase * 3)) * 0.16; if (a.i % 2) { g[AL] = 0.75; g[AR] = 0.75; g[EL] = g[ER] = 1.75; g[SL] = g[SR] = -0.25; } } return; }
+    if (kind === 'talk') { const who = Math.floor(T / 3.4) % N, s = t.actors[who]; if (a.i === who) { this.face(a, 0, 0, dt, 4); this.speak(t, a, 1, T); } else { this.face(a, s.x * 0.7, s.y * 0.7, dt, 4); g[NOD] = Math.max(0, Math.sin(T * 3 + a.phase * 3)) * 0.16; if (a.i % 2) { g[AL] = 0.75; g[AR] = 0.75; g[EL] = g[ER] = 1.75; g[SL] = g[SR] = -0.25; } } return; }
     if (kind === 'court') {
       const turn = 1 + (Math.floor(T / 4.5) % (N - 1)), k = (T % 4.5) / 4.5, s = t.actors[turn];
       if (!a.i) { this.face(a, s.x, s.y, dt, 3); if (k > 0.55) { g[AR] = 1.35; g[SR] = 0.4; g[ER] = 0.2; } return; }
-      this.face(a, 0, 0.8, dt, 5); if (a.i === turn) { this.walk(a, a.hx * 0.55, 0.1 + a.hy * 0.4, 0.7, dt); if (k > 0.3 && k < 0.65) { g[LEAN] = 0.75; g[NOD] = 0.35; g[AR] = 0.9; g[ER] = 1.6; g[LR] = -0.5; g[KR] = 0.9; g[UP] = -0.05; } else if (k >= 0.65) this.speak(a, 1, T); } else this.walk(a, a.hx, a.hy, 0.7, dt); return;
+      this.face(a, 0, 0.8, dt, 5); if (a.i === turn) { this.walk(a, a.hx * 0.55, 0.1 + a.hy * 0.4, 0.7, dt); if (k > 0.3 && k < 0.65) { g[LEAN] = 0.75; g[NOD] = 0.35; g[AR] = 0.9; g[ER] = 1.6; g[LR] = -0.5; g[KR] = 0.9; g[UP] = -0.05; } else if (k >= 0.65) this.speak(t, a, 1, T); if (k >= 0.3 && k - dt / 4.5 < 0.3) this.cue(t, a, 'cloth'); } else this.walk(a, a.hx, a.hy, 0.7, dt); return;
     }
     if (t.n === 41) { const L = 1.75, p = (T * 0.42 - a.i * 0.62 + 40) % (L * 4), x = p < L * 2 ? p - L : L * 3 - p, dir = p < L * 2 ? 1 : -1; a.x = x; a.y = dir * 0.2; this.face(a, x + dir, a.y, dt, 7); if (a.look.hold) { g[AR] = 0.8; g[ER] = 1.1; } g[LOOK] = Math.sin(T * 0.8 + a.i) * 0.5; return; }
     if (!a.i) { const p = Math.sin(T * 0.42), dir = Math.cos(T * 0.42) > 0 ? 1 : -1; a.x = p * 1.35; this.face(a, a.x + dir, a.y + (Math.abs(p) < 0.9 ? 0.55 : 0), dt, 5); g[AL] = -0.35; g[EL] = 0.8; g[AR] = -0.35; g[ER] = 0.8; return; }
-    const near = Math.abs(t.actors[0].x - a.x) < 0.42; this.face(a, near ? t.actors[0].x : a.x, -0.6, dt, 6); if (near) { g[AR] = 1.15; g[SR] = 0.75; g[ER] = 2.1; g[NOD] = -0.08; }
+    const near = Math.abs(t.actors[0].x - a.x) < 0.42; this.face(a, near ? t.actors[0].x : a.x, -0.6, dt, 6); if (this.beat(a, +near) && near) this.cue(t, a, 'salute'); if (near) { g[AR] = 1.15; g[SR] = 0.75; g[ER] = 2.1; g[NOD] = -0.08; }
   }
 
   // ---- animation ----
   private bone(i: number, parent: THREE.Matrix4, p: V3, rx: number, ry = 0, rz = 0) { this.a.makeRotationFromEuler(E.set(rx, ry, rz)).setPosition(p[0], p[1], p[2]); this.b.makeTranslation(-p[0], -p[1], -p[2]); this.m[i].copy(parent).multiply(this.a).multiply(this.b); }
   private animate(t: Troupe, a: Actor, dt: number, still: boolean) {
     const g = a.goal, q = a.pose, v = dt > 0 ? Math.min(3, Math.hypot(a.x - a.px, a.y - a.py) / dt) / a.h : 0; a.px = a.x; a.py = a.y; a.pace += (v - a.pace) * Math.min(1, dt * 8);
-    const fly = this.lift(a, t), w = Math.min(1, a.pace / 0.9); a.phase += dt * (a.pace < 0.05 ? 0 : 3.2 + a.pace * 3.6);
+    const fly = this.lift(a, t), w = Math.min(1, a.pace / 0.9), foot = Math.floor(a.phase / Math.PI + 0.5); a.phase += dt * (a.pace < 0.05 ? 0 : 3.2 + a.pace * 3.6); if (w > 0.2 && !fly && a.act !== 'down' && Math.floor(a.phase / Math.PI + 0.5) !== foot) this.cue(t, a, 'step');
     if (fly) { g[LL] = 0.15; g[LR] = -0.2; g[KL] = 0.7; g[KR] = 0.35; g[LEAN] += 0.12 + a.pace * 0.16; }
     else if (w > 0.05 && a.act !== 'down') { const s = Math.sin(a.phase), c = Math.cos(a.phase), A = 0.35 + Math.min(0.5, a.pace * 0.28); g[LL] = s * A * w + g[LL] * (1 - w); g[LR] = -s * A * w + g[LR] * (1 - w); g[KL] = Math.max(0, c) * 1.25 * A * w + 0.1; g[KR] = Math.max(0, -c) * 1.25 * A * w + 0.1; g[UP] += Math.abs(c) * 0.018 * w; if (a.act === 'idle' && t.scene.kind !== 'chase') { g[AL] -= s * 0.4 * w; g[AR] += s * 0.4 * w; } else if (t.scene.kind === 'chase' || a.act === 'go') { g[AL] = -s * 0.8; g[EL] = 1.3; if (!a.i || a.act === 'go') { g[AR] = s * 0.8; g[ER] = 1.3; } } g[LEAN] += Math.min(0.2, a.pace * 0.07); }
     if (a.look.build === 'dino') { g[AL] = g[AR] = 0.3; g[LEAN] *= 0.3; g[NOD] = Math.sin(t.clock * 5) * 0.12; g[TWIST] = 0; }
@@ -184,6 +192,7 @@ export class Actors {
       for (const a of t.actors) this.animate(t, a, step, still);
       t.ready = true; this.tex.needsUpdate = true;
     }
+    const near = [...this.troupes.values()].filter((t) => t.on); this.heard = near.find((t) => t.n === selected)?.n ?? near.sort((a, b) => a.far - b.far)[0]?.n ?? 0;
     this.commission(view.zoom, selected);
   }
   stage(n: number) { return this.stages.get(n)!; }
