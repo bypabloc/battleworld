@@ -583,12 +583,12 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
 /** Knowhere, 1 unit = half a head. Its geometry arrives from the carving workers; x right, y back, z up. */
 export const MOON_SCALE = 2;
 export function createMoon(shared: Shared): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...shared, uFired: { value: 0 }, uGrain: { value: FREQ }, uPart: { value: Array.from({ length: PARTS }, () => new THREE.Matrix4()) } }, vertexShader: /* glsl */ `
-    attribute vec4 aColor, aPar, aRig; uniform float uFired, uTime, uGrain[16]; uniform mat4 uPart[${PARTS}]; ${VARY} varying vec3 vB; varying mat3 vM; varying float vAo; ${LINEAR}
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...shared, uGrain: { value: FREQ }, uPart: { value: Array.from({ length: PARTS }, () => new THREE.Matrix4()) } }, vertexShader: /* glsl */ `
+    attribute vec4 aColor, aPar, aRig; uniform float uTime, uGrain[16]; uniform mat4 uPart[${PARTS}]; ${VARY} varying vec3 vB; varying mat3 vM; varying float vAo; ${LINEAR}
     void main() {
       mat4 M = modelMatrix * uPart[int(aRig.x + .5)]; vec3 q = position * ${MOON_SCALE.toFixed(1)}; vP = (M * vec4(position, 1.)).xyz;
       vM = mat3(normalize(M[0].xyz), normalize(M[1].xyz), normalize(M[2].xyz)); vN = vM * normal; vec4 c = lin(aColor); c.a *= 1. - aPar.z / 255. * .22 * (.5 + .5 * sin(uTime * 2.4 + position.x * 9.));
-      vC = vec4(mix(vec3(.46, .43, .37), c.rgb, uFired), c.a * uFired); vMat = mix(5., floor(aPar.y + .5), step(.5, uFired)); vAo = aPar.x / 255.; vDim = 0.; vL = position * .12 + .3; vB = q * uGrain[int(vMat)]; vUv2 = vB.xy;
+      vC = c; vMat = floor(aPar.y + .5); vAo = aPar.x / 255.; vDim = 0.; vL = position * .12 + .3; vB = q * uGrain[int(vMat)]; vUv2 = vB.xy;
       gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
     }`, fragmentShader: solidFrag(true) }));
   mesh.frustumCulled = false; mesh.visible = false; return mesh;

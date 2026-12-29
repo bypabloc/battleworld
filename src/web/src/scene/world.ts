@@ -9,6 +9,7 @@ import { GROUND } from './ground';
 import { paintMaterials } from './materials';
 import { LandmarkStage } from './landmark-stage';
 import { createMonuments, createMoon, MOON_SCALE } from './monuments';
+import { createShell, SHELL } from './moon-shell';
 import { Pipeline, type Quality } from './pipeline';
 import type { SceneCue } from '../sound/synth';
 import { createPlanet, REL, fieldTexture, loadField, type Field, type Shared } from './planet';
@@ -35,7 +36,7 @@ export class World {
   private stateTex: THREE.DataTexture;
   private shared: Shared;
   private field!: Field;
-  private moonYaw = -0.45; private moon!: THREE.Mesh; private moonDeck = new THREE.Matrix4(); private actors!: Actors; private landmarks!: LandmarkStage; private tiles: Tiles[] = [];
+  private moonYaw = -0.45; private moonTurn = 0; /** 0 while Knowhere is sealed in its shell, 1 once it is out. */ private hatch = 0; private shell!: THREE.Mesh; private moon!: THREE.Mesh; private moonDeck = new THREE.Matrix4(); private actors!: Actors; private landmarks!: LandmarkStage; private tiles: Tiles[] = [];
   private delay = new Float32Array(STATE_W);
   opened = new Set<number>();
   selected = 0; hovered = 0;
@@ -74,9 +75,9 @@ export class World {
     log('materials and map'); this.shared.uMatA.value = paint.a; this.shared.uMatB.value = paint.b;
     const planet = createPlanet(field, relief, this.shared); this.sea = planet.sea; this.chips = this.stars();
     const stages = planStages(field); this.actors = new Actors(field, this.shared, stages, this.quality === 2);
-    const built = createMonuments(field, this.shared, this.quality === 2 ? 1 : 0.55, clearings(stages)); this.moon = createMoon(this.shared); this.landmarks = new LandmarkStage(built.models, this.shared, this.quality === 2, this.moon);
+    const built = createMonuments(field, this.shared, this.quality === 2 ? 1 : 0.55, clearings(stages)); this.moon = createMoon(this.shared); this.shell = createShell(this.shared); this.landmarks = new LandmarkStage(built.models, this.shared, this.quality === 2, this.moon);
     this.tiles = [planet.land, built.tiles];
-    this.scene.add(this.pipe.sky, planet.group, built.tiles.group, this.landmarks.group, this.actors.group, this.moon, this.chips);
+    this.scene.add(this.pipe.sky, planet.group, built.tiles.group, this.landmarks.group, this.actors.group, this.moon, this.shell, this.chips);
     log('scene');
     const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host); this.resize(); await this.pipe.warm(this.scene, this.camera.cam); log('programs');
     document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.start()));
@@ -142,12 +143,17 @@ export class World {
     (S.uFill.value as THREE.Vector3).set(0, 0, 0).addScaledVector(x, 0.8).addScaledVector(y, -0.3).addScaledVector(z, 0.4).normalize();
     (S.uSky.value as THREE.Vector3).set(0, 0, 0).addScaledVector(y, 0.8).addScaledVector(z, 0.6).normalize().lerp(c.up, near).normalize();
     (S.uEye.value as THREE.Vector3).copy(cam.position); (S.uFog.value as THREE.Vector2).set(near * 1.15, c.dist * 1.05);
-    const m = this.moonPoint(); this.moon.position.copy(m.p); this.moon.scale.setScalar(0.085 + (this.selected === MOON ? 0.006 : 0));
-    this.moon.quaternion.copy(cam.quaternion); this.moonYaw += ((this.selected === MOON ? 0.12 + (still ? 0 : Math.sin(this.time * 0.25) * 0.06) : still ? -0.45 : -0.45 + Math.sin(this.time * 0.25) * 0.35) - this.moonYaw) * k; this.moon.rotateY(this.moonYaw); this.moon.rotateX(0.12 - Math.PI / 2);
-    (this.moon.material as THREE.ShaderMaterial).uniforms.uFired.value = this.opened.has(MOON) ? 1 : 0;
-    this.moon.updateMatrixWorld(); this.moonDeck.copy(this.moon.matrixWorld); this.moon.scale.multiplyScalar(MOON_SCALE); this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moonDeck, c.flat, this.state); this.flash(); this.landmarks.update(dt, still, c.view, this.selected, this.opened, cam.position, c.flat, this.state); for (const t of this.tiles) t.update(cam.position, c.flat, this.state);
+    const m = this.moonPoint(), size = 0.085 + (this.selected === MOON ? 0.006 : 0), fired = this.state[MOON * 4 + 1], out = this.moon.geometry.index ? (still ? fired : Math.min(fired, this.hatch + real / REVEAL)) : 0; this.hatch = out;
+    // The head hatches small and grows as the shards fly off, so the sealed moon needs no more room than the head.
+    this.moon.position.copy(m.p); this.moon.scale.setScalar(size * (0.6 + 0.4 * THREE.MathUtils.smoothstep(out, 0.2, 0.85)));
+    // It faces the camera at first; turning the map walks around it.
+    const turn = ((c.view.roll ?? 0) * Math.PI) / 180 - this.moonTurn; this.moonTurn += Math.atan2(Math.sin(turn), Math.cos(turn)) * k;
+    this.moon.quaternion.copy(cam.quaternion); this.moonYaw += ((this.selected === MOON ? 0.12 + (still ? 0 : Math.sin(this.time * 0.25) * 0.06) : still ? -0.45 : -0.45 + Math.sin(this.time * 0.25) * 0.35) - this.moonYaw) * k; this.moon.rotateY(this.moonYaw + this.moonTurn); this.moon.rotateX(0.12 - Math.PI / 2);
+    this.shell.visible = out < 1; this.shell.position.copy(m.p); this.shell.quaternion.copy(this.moon.quaternion); this.shell.scale.setScalar(size * MOON_SCALE * SHELL);
+    const crust = (this.shell.material as THREE.ShaderMaterial).uniforms; crust.uBreak.value = out; crust.uHover.value = this.state[MOON * 4 + 2];
+    this.moon.updateMatrixWorld(); this.moonDeck.copy(this.moon.matrixWorld); this.moon.scale.multiplyScalar(MOON_SCALE); this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moonDeck, c.flat, this.state); this.flash(); this.landmarks.update(dt, still, c.view, this.selected, this.opened, cam.position, c.flat, this.state); if (!out) this.moon.visible = false; for (const t of this.tiles) t.update(cam.position, c.flat, this.state);
     if (this.frames++ % 12 === 0) { this.seaInView = false; for (let i = 0; i < 35 && !this.seaInView; i++) { const g = c.pick((((i % 7) + 0.5) / 7) * this.w, ((Math.floor(i / 7) + 0.5) / 5) * this.h); if (g && this.field.at(...g) === 0) this.seaInView = true; } }
-    this.pipe.render(this.scene, cam, { eye: cam.position, key, focus: c.focus, up: c.up, dist: c.dist, zoom: c.view.zoom, flat: c.flat, seaInView: this.seaInView }, this.sea, [this.moon, this.chips], this.resting);
+    this.pipe.render(this.scene, cam, { eye: cam.position, key, focus: c.focus, up: c.up, dist: c.dist, zoom: c.view.zoom, flat: c.flat, seaInView: this.seaInView }, this.sea, [this.moon, this.shell, this.chips], this.resting);
     this.adapt(now);
     this.onFrame();
   };
