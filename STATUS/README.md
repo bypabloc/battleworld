@@ -7,7 +7,6 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [archive/](archive/): una línea por sesión rotada, un archivo por mes `YYYY-MM.md`.
 
 ## Sesiones vivas
-- [sessions/2026-12-27-01-setup.md](sessions/2026-12-27-01-setup.md): creación del proyecto desde el template.
 - [sessions/2026-12-27-02-textures-cast-publish.md](sessions/2026-12-27-02-textures-cast-publish.md): texturas, personajes animados y publicación.
 - [sessions/2026-12-28-03-repo-support-links.md](sessions/2026-12-28-03-repo-support-links.md): repositorio público y enlaces de apoyo, redes y código.
 - [sessions/2026-12-28-04-plate-button-publish.md](sessions/2026-12-28-04-plate-button-publish.md): botón con aspecto de dominio y publicación del sitio.
@@ -17,6 +16,7 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [sessions/2026-12-29-08-publish-comics.md](sessions/2026-12-29-08-publish-comics.md): publicación de la sesión 07.
 - [sessions/2026-12-29-09-guide-rings-model-fixes.md](sessions/2026-12-29-09-guide-rings-model-fixes.md): guía de lectura, anillos, banderas y ocho correcciones de modelos.
 - [sessions/2026-12-29-10-moving-scenery.md](sessions/2026-12-29-10-moving-scenery.md): movimiento en diez zonas y árboles de Marville.
+- [sessions/2026-12-29-11-thors-above-clouds.md](sessions/2026-12-29-11-thors-above-clouds.md): los Thors de Doomgard vuelan sobre las nubes.
 
 ## Archivo
-(vacío)
+- [archive/2026-12.md](archive/2026-12.md): sesión 01.
