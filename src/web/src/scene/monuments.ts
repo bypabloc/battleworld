@@ -74,11 +74,23 @@ const WALLS: Record<number, number> = { 2: MAT.rock, 3: MAT.metal, 4: MAT.masonr
 /** Scales a hex colour in display space. */
 const shade = (c: string, k: number) => { const q = new THREE.Color(c); return `#${q.setRGB(Math.min(1, q.r * k * k), Math.min(1, q.g * k * k), Math.min(1, q.b * k * k)).getHexString()}`; };
 
+/** How a piece of scenery moves; the vertex shader has one branch for each. */
+const MOVE = { web: 1, float: 2, blink: 3, flicker: 4, frond: 5, water: 6, drop: 7, cloud: -1, spin: -2 };
+/** Longest displacement, in globe radii: the bytes of `aMove` are a share of this. */
+const REACH = 0.02;
+/** Given a point in monument units from the anchor: its displacement in the same units. */
+type Mover = (x: number, y: number, z: number) => [number, number, number];
+/** Steady pseudo-random phase from a place, so moving things never disturb the layout. */
+const phaseOf = (e: number, n: number) => Math.floor(Math.abs(Math.sin(e * 91.7 + n * 37.3)) * 16) % 16;
+
 /** A carved landmark standing on the map: anchor in radians, offset and size in globe radii, k in monument units. */
 export interface Placement { name: string; n: number; lon: number; lat: number; h: number; x: number; y: number; z: number; s: number; k: number; rx: number; ry: number; rz: number; phase: number; faulty: boolean; seen?: boolean }
 export class Kit {
   models: Placement[] = [];
-  index: number[] = []; pos: number[] = []; nor: number[] = []; col: number[] = []; geo: number[] = []; h: number[] = []; id: number[] = []; uv: number[] = []; mat: number[] = [];
+  index: number[] = []; pos: number[] = []; nor: number[] = []; col: number[] = []; geo: number[] = []; h: number[] = []; id: number[] = []; uv: number[] = []; mat: number[] = []; move: number[] = [];
+  private mover: Mover | null = null; private gait = 0;
+  /** Everything draw adds moves in the given way; phase is 0-15. */
+  moving(kind: keyof typeof MOVE, phase: number, by: Mover, draw: () => void) { this.mover = by; this.gait = MOVE[kind] < 0 ? (MOVE[kind] + 1) * 16 - 1 - phase : MOVE[kind] * 16 + phase; draw(); this.mover = null; this.gait = 0; }
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler();
   private seed = 1; private parts = 0; n = 0; lon = 0; lat = 0; s = 0.05;
   /** Parts of one structure share an origin so they stay rigid on the curved ground. */
@@ -86,11 +98,11 @@ export class Kit {
   /** Ground kept free for the cast; loose scenery that would stand on it is dropped. */
   clear: Clearing | null = null;
   constructor(private field: Field | null, private fine = true) {}
-  private kept(e: number, n: number, squash = 1) {
+  kept(e: number, n: number, squash = 1) {
     const c = this.clear; if (!c) return false; const k = 180 / Math.PI, lat = this.lat + n * this.s * k, lon = this.lon + (e * this.s * k) / Math.max(0.2, Math.cos(lat / k));
     return Math.hypot((lon - c.lon) * Math.cos(lat / k), (lat - c.lat) * (squash > 1 && lat < c.lat ? 1.15 : squash)) / k < c.r / 2.9 * (squash > 1 ? 2.25 : 2.9);
   }
-  begin(n: number, lon: number, lat: number, s: number, salt = 0) { this.n = n; this.lon = lon; this.lat = lat; this.s = s; let q = Math.imul(n * 7919 + salt * 104729 + 1, 0x9e3779b1); q = Math.imul(q ^ (q >>> 15), 0x85ebca6b); q ^= q >>> 13; this.seed = ((q >>> 0) % 2147483646) + 1; this.ge = this.gn = 0; }
+  begin(n: number, lon: number, lat: number, s: number, salt = 0) { this.n = n; this.lon = lon; this.lat = lat; this.s = s; let q = Math.imul(n * 7919 + salt * 104729 + 1, 0x9e3779b1); q = Math.imul(q ^ (q >>> 15), 0x85ebca6b); q ^= q >>> 13; this.seed = ((q >>> 0) % 2147483646) + 1; this.lots = []; this.ge = this.gn = 0; }
   rigid(e: number, n: number, fn: () => void) { const p = [this.ge, this.gn] as const; this.ge = e; this.gn = n; fn(); [this.ge, this.gn] = p; }
   rnd() { this.seed = (this.seed * 48271) % 2147483647; return this.seed / 2147483647; }
   range(a: number, b: number) { return a + this.rnd() * (b - a); }
@@ -148,7 +160,8 @@ export class Kit {
       const id = same[i / 3], was = last[id]; if (was >= 0 && this.mat[was] === m && Math.abs(this.uv[was * 2] - U) + Math.abs(this.uv[was * 2 + 1] - V) < 1e-4) { this.index.push(was); continue; }
       this.index.push((last[id] = this.mat.length)); this.uv.push(U, V);
       N.set(src.n[i] / sx, src.n[i + 1] / sy, src.n[i + 2] / sz).normalize();
-      v.set(x, y, z).applyMatrix4(this.m).multiplyScalar(this.s); N.transformDirection(this.m);
+      v.set(x, y, z).applyMatrix4(this.m); if (this.mover) this.move.push(...this.mover(v.x + e, v.y + n, v.z).map((q) => Math.max(-127, Math.min(127, Math.round(((q * this.s) / REACH) * 127)))), this.gait); else this.move.push(0, 0, 0, 0);
+      v.multiplyScalar(this.s); N.transformDirection(this.m);
       this.pos.push(v.x, v.y, v.z - (this.field ? 0.0015 : 0)); this.nor.push(N.x, N.y, N.z);
       const t = (src.tint?.[i / 3] ?? 1) * roof, q = c2 ? src.alt?.[i / 3] ?? 0 : 0, hot = q * (o.altGlow ?? 0), tone = (a: number, b: number) => Math.min(1, (a + (b - a) * q) * (t + (1 - t) * hot) ** 0.4545); this.col.push(tone(c.r, c2?.r ?? 0), tone(c.g, c2?.g ?? 0), tone(c.b, c2?.b ?? 0), kind === 'flag' ? (w * this.s) / FLAG : Math.max(o.glow ?? 0, hot)); this.geo.push(lon / k, lat / k); this.h.push(hh); this.id.push(this.n); this.mat.push(m);
     }
@@ -176,14 +189,16 @@ export class Kit {
     if (tiers > 1) { W *= 0.64; D *= 0.64; const q = h * 0.22; this.add('box', e, n, h, W, D, q, c, o); this.add('box', e, n, h + q - 0.006, W * 1.1, D * 1.1, 0.018, light, trim); top = h + q + 0.012; if (h > 0.6) for (const s of [-1, 1]) this.add('box', e + s * w * 0.5, n, h * 0.05, 0.014, d * 0.16, h * 0.93, light, trim); }
     if (kind === 0) { const q = W * 0.36, x = e + a * W * 0.3; for (const i of [-1, 1]) for (const j of [-1, 1]) this.add('box', x + i * q * 0.34, n + j * q * 0.34, top, 0.009, 0.009, q * 0.5, '#3a3430', { mat: MAT.metal }); this.add('cyl', x, n, top + q * 0.45, q, q, q * 0.8, '#7a5236', { mat: MAT.planks }); this.add('cone', x, n, top + q * 1.25, q * 1.12, q * 1.12, q * 0.42, '#5a4a40', { mat: MAT.metal }); }
     else if (kind === 1) { this.add('box', e + a * W * 0.4, n + D * 0.12, top, W * 0.34, D * 0.3, W * 0.2, '#8a8c88', { mat: MAT.metal }); this.add('cyl', e - a * W * 0.4, n - D * 0.2, top, W * 0.2, W * 0.2, W * 0.12, '#6a6e6c', { mat: MAT.metal }); }
-    else if (kind === 2) { this.add('box', e, n, top, W * 0.3, D * 0.3, W * 0.22, dark, trim); this.add('box', e, n, top + W * 0.2, 0.01, 0.01, W * 0.9, '#5a5e60', { mat: MAT.metal }); this.add('blob', e, n, top + W * 1.08, 0.022, 0.022, 0.022, '#ff4a2a', { glow: 0.9 }); }
+    else if (kind === 2) { this.add('box', e, n, top, W * 0.3, D * 0.3, W * 0.22, dark, trim); this.add('box', e, n, top + W * 0.2, 0.01, 0.01, W * 0.9, '#5a5e60', { mat: MAT.metal }); this.moving('blink', phaseOf(e, n), () => [0, 0, 0], () => this.add('blob', e, n, top + W * 1.08, 0.026, 0.026, 0.026, '#ff4a2a', { glow: 1 })); }
     else for (const s of [-1, 1]) { this.add('box', e + s * W * 0.46, n, top - 0.01, 0.014, D, 0.035, light, trim); this.add('box', e, n + s * D * 0.46, top - 0.01, W, 0.014, 0.035, light, trim); }
     return true;
   }
+  /** Where the cottages of the current anchor stand. */
+  lots: number[][] = [];
   /** Gabled cottage with door, lit windows, timber and a chimney; the front faces -n before turning. */
   cottage(e: number, n: number, w: number, k: number, a: number, wall: string, roof: string, o: Opt = {}) {
     const x = Math.cos(a), y = Math.sin(a), at = (p: number, q: number) => [e + p * x - q * y, n + p * y + q * x] as const, z = { rz: a, ...o };
-    if (!this.add('box', e, n, 0, w, k * 0.8, k * 0.7, wall, { mat: MAT.plaster, ...z })) return false; this.add('roof', e, n, k * 0.66, w * 1.16, k * 1.02, k * 0.6, roof, { rz: a }); if (!this.fine) return true;
+    if (!this.add('box', e, n, 0, w, k * 0.8, k * 0.7, wall, { mat: MAT.plaster, ...z })) return false; this.lots.push([e, n]); this.add('roof', e, n, k * 0.66, w * 1.16, k * 1.02, k * 0.6, roof, { rz: a }); if (!this.fine) return true;
     const put = (p: number, q: number, u: number, W: number, D: number, H: number, c: string, m: Opt) => { const [i, j] = at(p, q); this.add('box', i, j, u, W, D, H, c, { ...m, rz: a }); }, wood = { mat: MAT.planks }, f = k * 0.41;
     put(0, 0, 0, w * 1.05, k * 0.86, k * 0.09, shade(wall, 0.55), { mat: MAT.masonry }); put(w * 0.3, k * 0.18, k * 0.75, k * 0.15, k * 0.15, k * 0.62, shade(wall, 0.6), { mat: MAT.masonry });
     put(0, -f, 0, k * 0.18, k * 0.04, k * 0.4, '#5a3a24', wood); for (const s of [-1, 1]) { put(s * w * 0.3, -f, k * 0.26, k * 0.17, k * 0.03, k * 0.19, '#ffc872', { glow: 0.5 }); put(s * w * 0.3, -f, k * 0.23, k * 0.23, k * 0.06, k * 0.035, '#5a3a24', wood); put(s * w * 0.49, -f, 0, k * 0.055, k * 0.055, k * 0.68, '#5a3a24', wood); put(s * w * 0.5, 0, k * 0.28, k * 0.03, k * 0.17, k * 0.18, '#ffc872', { glow: 0.45 }); }
@@ -202,7 +217,9 @@ export class Kit {
   palmTree(e: number, n: number, k: number, c: string) {
     if (this.kept(e, n)) return; const a = this.rnd() * 6.28, b = k * 0.26, x = Math.cos(a) * b, y = Math.sin(a) * b;
     if (!this.sweep(e, n, -0.02, [[0, 0, 0, k * 0.075], [x * 0.2, y * 0.2, k * 0.3, k * 0.045], [x * 0.55, y * 0.55, k * 0.7, k * 0.04], [x, y, k * 1.05, k * 0.034]], '#8a6a44', { mat: MAT.tiles, sides: 6 })) return;
-    this.add('palm', e + x, n + y, k * 0.62, k * 1.15, k * 1.15, k * 0.7, c, { rz: a }); for (let i = 0; i < 3; i++) this.add('blob', e + x + Math.cos(i * 2.1) * k * 0.06, n + y + Math.sin(i * 2.1) * k * 0.06, k * 0.94, k * 0.09, k * 0.09, k * 0.1, '#6a4a2a');
+    const crown = () => { this.add('palm', e + x, n + y, k * 0.62, k * 1.15, k * 1.15, k * 0.7, c, { rz: a }); };
+    if (a > 1.9) this.moving('frond', phaseOf(e, n), (X, Y) => { const p = X - e - x, q = Y - n - y - this.back, r = Math.hypot(p, q) || 1, w = Math.min(1.2, r / (k * 0.55)) ** 2 * k; return [(-q / r) * 0.11 * w, (p / r) * 0.11 * w, 0.13 * w]; }, crown); else crown();
+    for (let i = 0; i < 3; i++) this.add('blob', e + x + Math.cos(i * 2.1) * k * 0.06, n + y + Math.sin(i * 2.1) * k * 0.06, k * 0.94, k * 0.09, k * 0.09, k * 0.1, '#6a4a2a');
   }
   houses(count: number, r0: number, r1: number, walls: string[], roofs: string[], k = 0.2, ok: (e: number, n: number) => boolean = () => true) {
     this.scatter(count, r0, r1, (e, n) => {
@@ -237,7 +254,25 @@ export class Kit {
     for (const s of [-1, 1]) { this.add('box', s * 0.03, -0.207, 0.055, 0.055, 0.02, 0.17, '#5a2f1c', wood); this.add('blob', s * 0.012, -0.222, 0.13, 0.012, 0.012, 0.012, '#f0c040', { mat: MAT.metal }); } this.add('box', 0, -0.206, 0.23, 0.12, 0.016, 0.03, '#ffcf80', { glow: 0.6 });
     this.tower(0.72, 0.18, 0.24, 0.72, red, slate, 0.55, brick);
     // Forecourt.
-    this.add('box', 0, -0.86, 0, 0.15, 0.8, 0.012, '#d8c8a4', { mat: MAT.paving }); this.add('cyl', 0, -0.88, 0, 0.52, 0.52, 0.014, '#d8c8a4', { mat: MAT.paving }); this.add('cyl', 0, -0.88, 0, 0.3, 0.3, 0.05, '#cfc3a8', brick); this.add('cyl', 0, -0.88, 0.045, 0.26, 0.26, 0.01, '#4fb0c0', { mat: MAT.crystal }); this.add('keep', 0, -0.88, 0.04, 0.045, 0.045, 0.12, pale, stone); this.add('cap', 0, -0.88, 0.15, 0.13, 0.13, 0.03, pale, { ...stone, rx: Math.PI }); this.add('blob', 0, -0.88, 0.15, 0.05, 0.05, 0.08, '#d8f4fa', { mat: MAT.crystal });
+    this.add('box', 0, -0.86, 0, 0.15, 0.8, 0.012, '#d8c8a4', { mat: MAT.paving }); this.add('cyl', 0, -0.88, 0, 0.52, 0.52, 0.014, '#d8c8a4', { mat: MAT.paving }); this.fountain(0, -0.88, pale);
+  }
+  /** Two-tiered fountain: a pool with travelling ripples, curtains falling from each bowl, a jet and loose drops. */
+  fountain(e: number, n: number, c: string) {
+    const st = { mat: MAT.plaster }, f = this.fine, S = f ? 40 : 20;
+    for (let i = 0; i < 12; i++) { const a = i * 0.5236; this.add('box', e + Math.cos(a) * 0.2, n + Math.sin(a) * 0.2, 0, 0.045, 0.112, 0.075, i % 2 ? c : '#d6c9ae', { ...st, rz: a }); this.add('box', e + Math.cos(a) * 0.202, n + Math.sin(a) * 0.202, 0.07, 0.062, 0.118, 0.016, c, { ...st, rz: a }); }
+    const turned = (q: number[][]) => this.put(lathe(q, S), 'keep', e, n, 0, 1, 1, 1, c, st, true);
+    turned([[0.055, 0.02], [0.05, 0.05], [0.026, 0.075], [0.022, 0.13], [0.034, 0.15], [0.03, 0.17], [0.075, 0.195], [0.108, 0.222], [0.112, 0.232], [0.1, 0.232], [0.07, 0.215], [0.02, 0.21]]); turned([[0.018, 0.2], [0.015, 0.29], [0.024, 0.305], [0.045, 0.325], [0.058, 0.342], [0.05, 0.342], [0.03, 0.332], [0, 0.33]]);
+    // Water carries its angle and the distance it has run, and nothing else about its shape.
+    const water = (fall: boolean, q: number[][]) => {
+      const p: number[] = [], nor: number[] = [], uv: number[] = [], len = q.map(() => 0); for (let i = 1; i < q.length; i++) len[i] = len[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]);
+      const at = (i: number, j: number) => { const t = (j / S) * Math.PI * 2, x = Math.cos(t), y = Math.sin(t), g = q[Math.min(q.length - 1, i + 1)], h = q[Math.max(0, i - 1)], dr = g[0] - h[0], dz = g[1] - h[1], L = Math.hypot(dr, dz) || 1; p.push(x * q[i][0], y * q[i][0], q[i][1]); nor.push((-dz / L) * x, (-dz / L) * y, dr / L); uv.push(j / S, fall ? len[i] : q[i][0]); };
+      for (let i = 0; i < q.length - 1; i++) for (let j = 0; j < S; j++) for (const [u, v] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) at(u, v);
+      this.moving('water', fall ? 1 : 0, () => [0, 0, 0], () => this.put({ p: new Float32Array(p), n: new Float32Array(nor), round: false, uv: new Float32Array(uv), girth: 0.01 }, 'limb', e, n, 0, 1, 1, 1, '#6fc4d6', { mat: MAT.porcelain }, true));
+    };
+    const curtain = (r0: number, r1: number, z0: number, z1: number) => Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [r0 + (r1 - r0) * t, z0 + 0.012 * Math.sin(Math.min(1, t * 3) * Math.PI) - (z0 - z1) * t * t]; });
+    water(false, [[0.001, 0.056], [0.06, 0.056], [0.12, 0.056], [0.185, 0.056]]); water(false, [[0.001, 0.228], [0.05, 0.228], [0.102, 0.228]]); water(true, curtain(0.108, 0.142, 0.234, 0.054)); water(true, curtain(0.054, 0.082, 0.344, 0.226));
+    water(true, [[0.012, 0.33], [0.01, 0.38], [0.013, 0.42], [0.022, 0.432], [0.034, 0.42], [0.045, 0.385], [0.052, 0.34]]);
+    for (let i = 0; i < (f ? 26 : 12); i++) { const a = i * 2.4, r = 0.075 + 0.05 * ((i * 7) % 5) / 4, z = f ? 0.013 : 0.018; this.moving('drop', (i * 5) % 16, () => [Math.cos(a) * r, Math.sin(a) * r, 0.36], () => this.add('blob', e, n, 0.415, z, z, z * 1.25, '#d8f4fa', { mat: MAT.porcelain })); }
   }
   /** Moves a landmark (half width w, front at -d) north until it leaves the ground of the cast, so it is never cut. */
   behind(w: number, d: number, fn: () => void) {
@@ -285,9 +320,12 @@ export class Kit {
   web(e: number, n: number, u: number, r: number, c = '#f4efe2', tilt = 0, turn = 0) {
     const N = this.fine ? 15 : 10, T = this.fine ? 9 : 5, o = { mat: MAT.porcelain, force: true }, ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(turn), sr = Math.sin(turn);
     const at = (a: number, q: number, sag = 0) => { const x = Math.cos(a) * q * r, y = Math.sin(a) * q * r, Y = y * ct, z = y * st - sag * r; return [e + x * cr - Y * sr, n + x * sr + Y * cr, u + z]; }, spoke = Array.from({ length: N }, (_, i) => ((i + (this.rnd() - 0.5) * 0.5) / N) * Math.PI * 2), hubs = [0.05, 0.1];
+    // The rim is tied down; the middle breathes along the normal of the web.
+    this.moving('web', phaseOf(e, n), (X, Y, Z) => { const w = Math.max(0, 1 - (Math.hypot(X - e, Y - n, Z - u) / r) ** 2) * 0.1 * r; return [sr * st * w, -cr * st * w, ct * w]; }, () => {
     spoke.forEach((a, i) => { this.strand(at(a, 0, 0.05), at(a, i % 3 ? 1 : 1.12), 0.012, c, o); if (i % 3 === 0) this.add('blob', ...(at(a, 1.12) as [number, number, number]), 0.03, 0.03, 0.03, c, o); });
     for (let j = 0; j < T; j++) for (let i = 0; i < N; i++) { const b = spoke[(i + 1) % N] + (i === N - 1 ? Math.PI * 2 : 0), a = spoke[i], q = 0.2 + (0.76 * (j + i / N)) / T, w = q + 0.76 / T / N, m = at((a + b) / 2, (q + w) / 2 * Math.cos((b - a) / 2) * 0.93, 0.05 * (1 - q) + 0.012), p = at(a, q, 0.05 * (1 - q)); this.strand(p, m, 0.0075, c, o); this.strand(m, at(b, w, 0.05 * (1 - w)), 0.0075, c, o); if (this.fine && (i * 7 + j * 3) % 11 === 0) this.add('blob', p[0], p[1], p[2] - 0.012, 0.024, 0.024, 0.028, '#dff4ff', { mat: MAT.crystal, force: true }); }
     for (const h of hubs) for (let i = 0; i < N; i++) this.strand(at(spoke[i], h, 0.05), at(spoke[(i + 1) % N], h, 0.05), 0.009, c, o);
+    });
   }
   dotsOnRing(count: number, r: number, fn: (e: number, n: number, a: number) => void) { for (let i = 0; i < count; i++) { const a = (i / count) * Math.PI * 2, e = Math.cos(a) * r, n = Math.sin(a) * r; if (r > 1.1) this.rigid(e, n, () => fn(e, n, a)); else fn(e, n, a); } }
 }
@@ -316,11 +354,13 @@ const RECIPES: Record<number, (k: Kit) => void> = {
     k.dotsOnRing(7, 1.25, (e, n) => { k.add('box', e, n, 0, 0.22, 0.22, 0.2, '#b8372a', { mat: MAT.planks }); k.add('box', e, n - 0.112, 0, 0.07, 0.01, 0.14, '#ffc060', { glow: 0.5 }); k.add('pagoda', e, n, 0.18, 0.44, 0.44, 0.2, '#3f6b58'); }); for (const [e, n, w, h] of [[-0.95, 1.35, 1.1, 1.25], [0.1, 1.75, 1.3, 1.6], [1.1, 1.3, 1, 1.05], [-1.75, 0.7, 0.9, 0.85], [1.8, 0.6, 0.85, 0.8]]) k.add('peak', e, n, -0.04, w, w, h, '#7d9088', { alt: '#f4f8fa', rz: e * 3 }); },
   12(k) { k.add('cyl', 0, 0, 0, 1.5, 1.5, 0.08, '#e9e2d6', { mat: MAT.paving }); k.add('dome', 0, 0, 0.05, 0.95, 0.95, 0.5, '#d8b45a'); k.add('cyl', 0, 0, 0.5, 0.1, 0.1, 0.6, '#f5ecd8'); k.add('cap', 0, 0, 1.08, 0.2, 0.2, 0.06, '#d8b45a', { mat: MAT.metal }); k.model('beacon', 0, 0, 1.56, 1); k.dotsOnRing(9, 0.95, (e, n, a) => { const h = 0.7 + 0.35 * Math.sin(a * 2); k.add('cyl', e, n, 0, 0.17, 0.17, h, '#f1e6d6', { mat: MAT.facade }); k.add('cone', e, n, h, 0.2, 0.2, 0.3, '#8a7ad0', { mat: MAT.crystal, glow: 0.2 }); }); k.city(22, 1.9, 0.15, 0.6, ['#e9dfd2', '#c9b3c0'], { r0: 1.2 }); },
   13(k) { for (const [e, n, s, a] of [[0, 0.1, 0.62, 0.2], [1.05, 0.55, 0.44, -0.5], [-0.95, -0.3, 0.5, 0.7]]) k.rigid(e, n, () => k.model('tripod', e, n, 0, s, { rz: a })); k.scatter(9, 0.7, 1.7, (e, n) => { const w = k.range(0.2, 0.32); k.add('cyl', e, n, 0, w, w, 0.05, '#c98a5a', { mat: MAT.masonry }); k.add('dome', e, n, 0.04, w * 0.94, w * 0.94, w * 0.5, '#e08a4e'); k.add('ring', e, n, 0.05, w, w, 0.3, '#8f4a30'); k.add('cyl', e, n, w * 0.5, w * 0.2, w * 0.2, 0.06, '#ffd070', { glow: 0.6 }); }); },
-  14(k) { for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.25 + (i % 5) * 0.17; k.add('puff', Math.cos(a) * r, Math.sin(a) * r, 0.28 + (i % 3) * 0.07, 0.62, 0.55, 0.34, '#f4f1ec', { force: true }); } k.rigid(0, 0, () => { k.add('box', 0, 0, 0.55, 1.05, 0.7, 0.42, '#a9a4b4', { force: true }); for (const [e, n, w, h] of [[-0.5, -0.32, 0.22, 0.75], [0.5, -0.32, 0.22, 0.75], [-0.5, 0.32, 0.22, 0.95], [0.5, 0.32, 0.22, 0.95], [0, 0.05, 0.34, 1.45], [0.24, 0.2, 0.16, 1.2], [-0.24, 0.2, 0.16, 1.1]]) k.lifted(0.55, () => k.tower(e, n, w, h, '#c4bfcc', '#d88a9a', 0.55, { force: true })); k.lifted(0.95, () => { for (const y of [-0.35, 0.35]) k.rampart(-0.5, y, 0.5, y, 0.02, 0.06, '#c4bfcc', { force: true }); }); for (const s of [-0.24, 0.24]) k.add('box', s, -0.37, 0.6, 0.12, 0.02, 0.32, '#2f9a5a', { mat: MAT.cloth, force: true }); k.add('blob', 0, 0.05, 2.62, 0.13, 0.13, 0.22, '#c8ffd0', { glow: 1, force: true }); }); },
+  14(k) { for (let i = 0; i < 24; i++) { const a = i * 2.4, r = i < 11 ? 0.8 : 0.2 + (i % 4) * 0.16; const x = Math.cos(a) * r, y = Math.sin(a) * r, z = 0.28 + (i % 3) * 0.07; k.moving('cloud', i % 16, (X, Y, Z) => [(X - x) * 0.24, (Y - y) * 0.24, (Z - z - 0.17) * 0.3], () => k.add('puff', x, y, z, 0.62, 0.55, 0.34, '#f4f1ec', { force: true })); } k.rigid(0, 0, () => { k.add('box', 0, 0, 0.55, 1.05, 0.7, 0.42, '#a9a4b4', { force: true }); for (const [e, n, w, h] of [[-0.5, -0.32, 0.22, 0.75], [0.5, -0.32, 0.22, 0.75], [-0.5, 0.32, 0.22, 0.95], [0.5, 0.32, 0.22, 0.95], [0, 0.05, 0.34, 1.45], [0.24, 0.2, 0.16, 1.2], [-0.24, 0.2, 0.16, 1.1]]) k.lifted(0.55, () => k.tower(e, n, w, h, '#c4bfcc', '#d88a9a', 0.55, { force: true })); k.lifted(0.95, () => { for (const y of [-0.35, 0.35]) k.rampart(-0.5, y, 0.5, y, 0.02, 0.06, '#c4bfcc', { force: true }); }); for (const s of [-0.24, 0.24]) k.add('box', s, -0.37, 0.6, 0.12, 0.02, 0.32, '#2f9a5a', { mat: MAT.cloth, force: true }); k.add('blob', 0, 0.05, 2.62, 0.13, 0.13, 0.22, '#c8ffd0', { glow: 1, force: true }); }); },
   15(k) { k.behind(0.6, 0.52, () => k.castle(0.95, '#e4dcc6', '#3d5f92', 1.15)); k.trees(20, 1, 1.9, ['#4d7d4a', '#6d9a52'], 0.3); k.dotsOnRing(7, 0.32, (e, n) => k.add('box', e - 1.15, n - 0.8, 0, 0.09, 0.09, 0.34, '#a9a797')); },
   16(k) { k.city(30, 1.4, 0.25, 1.15, ['#4a9a98', '#2f6a72', '#d98a5a', '#86c0b4']); k.web(0, 0.25, 0.86, 0.85, '#f8f4ea', 0.75); k.web(0.78, 0.35, 0.6, 0.45, '#f8f4ea', 1.1, -0.6); k.web(-0.8, 0.2, 0.55, 0.42, '#f8f4ea', 1, 0.7); for (const e of [-0.62, 0.62]) for (const s of [-0.1, 0.1]) k.add('box', e, -1.15 + s, 0, 0.1, 0.06, 0.9, '#3f7fa8', { mat: MAT.metal }); k.add('box', 0, -1.15, 0.3, 2, 0.2, 0.05, '#4a8ab0', { mat: MAT.metal }); for (let i = -9; i <= 9; i++) { const x = i * 0.1, y = Math.abs(x) < 0.62 ? 0.36 + 0.5 * (x / 0.62) ** 2 : 0.86 - (Math.abs(x) - 0.62) * 1.5; for (const s of [-0.1, 0.1]) k.add('box', x, -1.15 + s, 0.32, 0.012, 0.012, Math.max(0.02, y - 0.32), '#a8d8e0', { mat: MAT.metal }); } },
-  17(k) { k.houses(16, 0.2, 1.4, ['#fbe7a1', '#f6b8b0', '#a9d8e6', '#c9e6a8'], ['#e0604f', '#3f8fc0', '#f0a93a'], 0.32); k.trees(8, 0.5, 1.6, ['#58b06a', '#8fd06a'], 0.3); },
-  18(k) { k.add('ring', 0, 0, 0.72, 1.1, 0.72, 0.8, '#f0c14a', { rx: 1.57, glow: 0.35, force: true }); k.add('rock', 0, 0, 0.5, 0.42, 0.3, 0.42, '#59d0a0', { glow: 0.8, force: true }); k.add('cyl', 0, 0, 0, 0.14, 0.14, 0.45, '#caa24a', { force: true }); k.trees(6, 0.3, 0.9, GREENS, 0.2); },
+  17(k) { k.houses(22, 0.2, 1.45, ['#fbe7a1', '#f6b8b0', '#a9d8e6', '#c9e6a8'], ['#e0604f', '#3f8fc0', '#f0a93a'], 0.32, (e, n) => k.lots.every(([x, y]) => Math.hypot(x - e, y - n) > 0.46));
+    // Trees take the free ground between houses, never a roof, and keep their distance from each other.
+    const taken: number[][] = k.lots.map(([e, n]) => [e, n, 0.26]); for (let i = 0, left = 18; i < 220 && left; i++) { const a = i * 2.39996, r = 0.12 + 1.5 * Math.sqrt((i + 0.5) / 220), e = Math.cos(a) * r, n = Math.sin(a) * r, h = 0.3 + 0.08 * (i % 3), R = h * 0.5; if (k.kept(e, n) || taken.some(([x, y, q]) => Math.hypot(x - e, y - n) < q + R + 0.03)) continue; taken.push([e, n, R + 0.04]); left--; k.rigid(e, n, () => k.tree(e, n, h, i % 2 ? '#58b06a' : '#8fd06a', i % 3 !== 0)); } },
+  18(k) { k.add('ring', 0, 0, 0.72, 1.1, 0.72, 0.8, '#f0c14a', { rx: 1.57, glow: 0.35, force: true }); k.moving('spin', 0, (x, y, z) => [x, y, z - 0.71], () => k.add('rock', 0, 0, 0.5, 0.42, 0.42, 0.42, '#59d0a0', { glow: 0.8, force: true })); k.add('cyl', 0, 0, 0, 0.14, 0.14, 0.45, '#caa24a', { force: true }); k.trees(6, 0.3, 0.9, GREENS, 0.2); },
   19(k) {
     k.behind(0.66, 0.58, () => { k.castle(1.05, '#cfd3c2', '#1f5a3f', 1.45); for (const [e, n, h] of [[-0.28, 0.42, 1.25], [0.3, 0.42, 1.1], [0, 0.5, 1.6]]) k.tower(e, n, 0.2, h, '#bcc4b0', '#2f7a55', 0.55);
     for (let j = 0; j < 9; j++) { const a = j * 0.7; k.sweep(0, 0.1, 1.7, [0, 1, 2, 3].map((i) => [Math.cos(a + i * 0.28) * (0.08 + i * 0.2), Math.sin(a + i * 0.28) * (0.08 + i * 0.2), i * 0.22 + (i === 1 ? 0.06 : 0), 0.075 - i * 0.019]), '#8a7a5a', { mat: MAT.planks, sides: 7 }); k.add('leaf', Math.cos(a + 0.9) * 0.68, 0.1 + Math.sin(a + 0.9) * 0.68, 2.3 + (j % 3) * 0.14, 0.58, 0.55, 0.4, j % 2 ? '#3f9a5a' : '#6fc06a'); } k.add('trunk', 0, 0.14, 0.62, 0.42, 0.42, 1.5, '#7a6a4c', { mat: MAT.planks }); for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.4, x = Math.cos(a), y = Math.sin(a); k.sweep(0, 0.14, 0.9, [[x * 0.08, y * 0.08, 0.35, 0.05], [x * 0.2, y * 0.18, 0.02, 0.05], [x * 0.33, y * 0.26, -0.2, 0.034], [x * 0.42, y * 0.34, -0.42, 0.01]], '#7a6a4c', { mat: MAT.planks, sides: 6 }); } k.add('leaf', 0, 0.1, 2.5, 0.9, 0.85, 0.5, '#58b064'); k.add('blob', 0, 0.08, 2.2, 0.16, 0.16, 0.2, '#7dffb0', { glow: 1 }); });
@@ -330,11 +370,11 @@ const RECIPES: Record<number, (k: Kit) => void> = {
     const e = 1.4, n = -0.35; k.dotsOnRing(18, 0.46, (x, y, a) => { k.add('box', e + x, n + y, 0, 0.13, 0.1, 0.34, '#d6b47c', { rz: a + 1.57 }); k.add('box', e + x * 0.8, n + y * 0.8, 0, 0.12, 0.1, 0.18, '#c49a62', { rz: a + 1.57 }); }); k.add('cyl', e, n, 0, 0.62, 0.62, 0.03, '#a83a24');
     k.houses(20, 1, 1.75, ['#d9d2b8', '#c2bf9f'], ['#2f5a44', '#4a4436'], 0.18, (x, y) => Math.hypot(x - e, y - n) > 0.72);
   },
-  20(k) { k.city(46, 0.95, 0.2, 1.25, ['#d9d2c0', '#8f9aa0', '#5d6a78', '#b9a98a'], { w: 0.12, spire: '#e8e2d0' }); k.add('hex', 0, 0, 1.75, 0.75, 0.75, 0.08, '#c8c2b0'); k.add('peak', 0, 0, 1.79, 0.86, 0.86, 0.5, '#8a8270', { rx: Math.PI }); for (const [e, n, h] of [[0, 0, 0.5], [0.2, 0.1, 0.3], [-0.2, 0.08, 0.34], [0.02, -0.2, 0.28]]) k.add('gem', e, n, 1.8, 0.15, 0.15, h * 1.15, '#7fb8c8', { glow: 0.3 }); },
+  20(k) { k.city(46, 0.95, 0.2, 1.25, ['#d9d2c0', '#8f9aa0', '#5d6a78', '#b9a98a'], { w: 0.12, spire: '#e8e2d0' }); k.moving('float', 0, () => [0, 0, 0.09], () => { k.add('hex', 0, 0, 1.75, 0.75, 0.75, 0.08, '#c8c2b0'); k.add('peak', 0, 0, 1.79, 0.86, 0.86, 0.5, '#8a8270', { rx: Math.PI }); for (const [e, n, h] of [[0, 0, 0.5], [0.2, 0.1, 0.3], [-0.2, 0.08, 0.34], [0.02, -0.2, 0.28]]) k.add('gem', e, n, 1.8, 0.15, 0.15, h * 1.15, '#7fb8c8', { glow: 0.3 }); }); for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.4, r = 0.4 + (i % 3) * 0.07, q = 0.06 + (i % 4) * 0.022; k.moving('float', 3 + i * 2, () => [0, 0, 0.07], () => k.add('rock', Math.cos(a) * r, Math.sin(a) * r, 1.5 + (i % 3) * 0.09, q, q, q * 0.9, '#8a8270')); } },
   21(k) { const q: [number, number, string[]][] = [[0.6, 0.55, ['#e9c9a0', '#d98a5a']], [-0.6, 0.55, ['#8fae7a', '#c9d3a2']], [0.6, -0.55, ['#f3efe0', '#bcd6d6']], [-0.6, -0.55, ['#6b6f78', '#8f8a86']]]; for (const [e0, n0, c] of q) k.scatter(9, 0, 0.42, (e, n) => { const h = k.range(0.2, 0.85); k.building(e0 + e, n0 + n, 0.16, 0.15, h, k.pick(c), h > 0.5 ? 2 : 1); }); for (const r of [0, 1.5708]) k.add('box', 0, 0, 0, 2.1, 0.05, 0.24, '#7a6a4c', { rz: r }); },
   22(k) { k.scatter(13, 0.1, 0.7, (e, n) => { k.building(-1.1 + e, 0.1 + n, 0.18, 0.17, k.range(0.25, 0.8), k.pick(['#3f6190', '#6d8db5']), 2); k.building(1.1 + e, 0.1 + n, 0.18, 0.17, k.range(0.25, 0.9), k.pick(['#a8392c', '#d9a441']), 2); }); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) k.add('rock', s * 0.16 + k.range(-0.05, 0.05), -1 + i * 0.27, -0.12, 0.26, 0.34, k.range(0.36, 0.56), '#a8553a'); for (let i = 0; i < 8; i++) k.add('box', 0, -0.95 + i * 0.27, 0.01, 0.12, 0.28, 0.02, '#ff7a3a', { glow: 0.55 }); k.add('ring', -1.1, 0.1, 1.15, 0.5, 0.5, 0.6, '#dfe6ee', { rx: 1.57 }); k.add('cone', 1.1, 0.1, 0.95, 0.2, 0.2, 0.5, '#ffd36b', { glow: 0.5 }); },
-  23(k) { k.city(26, 1.45, 0.3, 1.25, ['#6d5a9a', '#4a4486', '#8a5aa0', '#38406e'], { r0: 0.85 }); k.behind(0.55, 0.42, () => { k.model('pub', 0, 0, 0, 1.05); k.model('drake', -0.03, 0.02, 1.02, 0.62); for (const s of [-1, 1]) { k.add('keep', s * 0.62, -0.42, 0, 0.035, 0.035, 0.52, '#2f2a3a', { mat: MAT.metal }); k.add('blob', s * 0.62, -0.42, 0.5, 0.09, 0.09, 0.11, '#ffe08a', { glow: 1 }); k.add('cyl', s * 0.62, -0.2, 0, 0.12, 0.12, 0.17, '#6a3f24', { mat: MAT.planks }); } }); },
-  24(k) { const o = { mat: MAT.cloth }; for (const [e, n, r] of [[-0.7, 0.35, 0.3], [-0.8, -0.3, -0.2], [-0.2, 0.75, 0.1]]) { k.add('roof', e, n, 0, 0.56, 0.42, 0.36, '#d8cca8', { mat: MAT.plaster, rz: r }); k.add('box', e, n, 0.345, 0.6, 0.03, 0.025, '#8a6a44', { mat: MAT.planks, rz: r }); for (const q of [-1, 1]) { const x = Math.cos(r) * q, y = Math.sin(r) * q; k.add('roof', e + x * 0.276, n + y * 0.276, 0, 0.014, 0.17, 0.25, '#2a2018', { mat: MAT.plaster, rz: r }); for (const t of [-1, 1]) k.strand([e + x * 0.27 - y * t * 0.1, n + y * 0.27 + x * t * 0.1 * q, 0.19], [e + x * 0.4 - Math.sin(r) * t * 0.3, n + y * 0.4 + Math.cos(r) * t * 0.3, 0], 0.008, '#e6dcc0'); } k.add('cyl', e, n, 0.3, 0.02, 0.02, 0.2, '#6d5236', { mat: MAT.planks }); k.add('box', e + 0.05, n, 0.43, 0.11, 0.01, 0.07, '#c4452f', o); } for (let i = 0; i < 9; i++) k.add('cyl', -0.35 + (i % 5) * 0.12, -0.75 - Math.floor(i / 5) * 0.12, 0, 0.1, 0.1, 0.15, i % 2 ? '#a8432f' : '#5a6a4a', { mat: MAT.metal }); k.rigid(0.45, 0.1, () => k.model('biplane', 0.4, 0.1, 0.95, 1.05, { rx: -0.1, ry: 0.16, rz: 0.35 })); k.scatter(16, 1.05, 1.75, (e, n) => k.palmTree(e, n, k.range(0.5, 0.75), k.pick(['#6d9a3a', '#7da84a', '#4f7f34']))); },
+  23(k) { k.city(26, 1.45, 0.3, 1.25, ['#6d5a9a', '#4a4486', '#8a5aa0', '#38406e'], { r0: 0.85 }); k.behind(0.55, 0.42, () => { k.model('pub', 0, 0, 0, 1.05); k.model('drake', -0.03, 0.02, 1.02, 0.62); for (const s of [-1, 1]) { k.add('keep', s * 0.62, -0.42, 0, 0.035, 0.035, 0.52, '#2f2a3a', { mat: MAT.metal }); k.moving('flicker', s > 0 ? 11 : 2, () => [0, 0, 0], () => k.add('blob', s * 0.62, -0.42, 0.5, 0.09, 0.09, 0.11, '#ffe08a', { glow: 1 })); k.add('cyl', s * 0.62, -0.2, 0, 0.12, 0.12, 0.17, '#6a3f24', { mat: MAT.planks }); } }); },
+  24(k) { for (const [e, n, r] of [[-0.7, 0.35, 0.3], [-0.8, -0.3, -0.2], [-0.2, 0.75, 0.1]]) { k.add('roof', e, n, 0, 0.56, 0.42, 0.36, '#d8cca8', { mat: MAT.plaster, rz: r }); k.add('box', e, n, 0.345, 0.6, 0.03, 0.025, '#8a6a44', { mat: MAT.planks, rz: r }); for (const q of [-1, 1]) { const x = Math.cos(r) * q, y = Math.sin(r) * q; k.add('roof', e + x * 0.276, n + y * 0.276, 0, 0.014, 0.17, 0.25, '#2a2018', { mat: MAT.plaster, rz: r }); for (const t of [-1, 1]) k.strand([e + x * 0.27 - y * t * 0.1, n + y * 0.27 + x * t * 0.1 * q, 0.19], [e + x * 0.4 - Math.sin(r) * t * 0.3, n + y * 0.4 + Math.cos(r) * t * 0.3, 0], 0.008, '#e6dcc0'); } k.banner(e, n, 0.33, 0.36, '#c4452f', {}, 1.15); } for (let i = 0; i < 9; i++) k.add('cyl', -0.35 + (i % 5) * 0.12, -0.75 - Math.floor(i / 5) * 0.12, 0, 0.1, 0.1, 0.15, i % 2 ? '#a8432f' : '#5a6a4a', { mat: MAT.metal }); k.rigid(0.45, 0.1, () => k.model('biplane', 0.4, 0.1, 0.95, 1.05, { rx: -0.1, ry: 0.16, rz: 0.35 })); k.scatter(16, 1.05, 1.75, (e, n) => k.palmTree(e, n, k.range(0.5, 0.75), k.pick(['#6d9a3a', '#7da84a', '#4f7f34']))); },
   25(k) { k.volcano(0, 0.4, 1.25, 1.35, '#3a3230'); k.volcano(-1.2, -0.1, 0.75, 0.75, '#453a34'); k.behind(0.6, 0.3, () => k.model('rex', 0.95, -0.2, 0, 1.15, { rz: -2.15 })); k.trees(16, 0.8, 1.9, ['#4d6a2f', '#6f7f34'], 0.3); },
   26(k) { k.add('hex', 0, 0, 0, 0.9, 0.9, 0.55, '#3d4a34'); k.add('hex', 0, 0, 0.5, 0.55, 0.55, 0.55, '#50603c'); k.add('dome', 0, 0, 1.03, 0.46, 0.46, 0.34, '#d8c86a'); k.add('ring', 0, 0, 1.03, 0.52, 0.52, 0.5, '#8a9a4a'); k.add('gem', 0, 0, 1.3, 0.12, 0.12, 0.42, '#e8ff8a', { glow: 0.5 }); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; const P = (r: number, t: number, z: number, w: number) => [Math.cos(a + t) * r, Math.sin(a + t) * r, z, w], q = [P(0.2, 0, 0.62, 0.11), P(0.5, 0.1, 0.72, 0.1), P(0.72, 0.3, 0.34, 0.08), P(0.95, 0.5, 0.1, 0.06), P(1.12, 0.75, 0.2, 0.042), P(1.08, 0.98, 0.4, 0.026), P(0.94, 0.96, 0.44, 0.008)]; k.sweep(0, 0, 0, q, '#6f8a3a', { sides: 9 }); for (const [r, t, z] of [[0.6, 0.18, 0.62], [0.8, 0.36, 0.3], [1.0, 0.56, 0.16]]) k.add('blob', Math.cos(a + t) * r, Math.sin(a + t) * r, z, 0.07, 0.07, 0.05, '#c8d078', { mat: MAT.porcelain }); } k.city(14, 1.4, 0.15, 0.5, ['#4a523f', '#6b6f52'], { r0: 0.85 }); },
   27(k) { k.city(30, 1.4, 0.3, 1.9, ['#3a5a8c', '#5f8fb0', '#a8d0d6', '#2c3f66'], { w: 0.17, spire: '#ff5f8a', glow: 0.8 }); for (const [e, n, u, r] of [[0, 0, 1.25, 0.6], [0.4, 0.3, 0.85, 1.7]]) k.add('box', e, n, u, 1.5, 0.05, 0.035, '#8ff0ea', { rz: r, glow: 0.8, force: true }); },
@@ -406,6 +446,16 @@ const UNWRAPPED = /* glsl */ `vec4 a = texture(uMatA, vec3(vUv2, vMat)), b = tex
 const CARVED = /* glsl */ `vec3 O = normalize(N * vM), w3 = pow(abs(O), vec3(5.)); w3 /= w3.x + w3.y + w3.z; vec4 a = vec4(0.), b = vec4(0.); vec3 bump = vec3(0.);
     for (int i = 0; i < 3; i++) { vec2 uv = i == 0 ? vB.yz : i == 1 ? vB.xz : vB.xy; vec4 s = texture(uMatA, vec3(uv, vMat)); a += s * w3[i]; b += texture(uMatB, vec3(uv, vMat)) * w3[i]; vec2 g = (s.xy * 2. - 1.) * w3[i]; bump += i == 0 ? vec3(0., g) : i == 1 ? vec3(g.x, 0., g.y) : vec3(g, 0.); }
     vec3 M = normalize(N + vM * bump * .7);`;
+/** Fountain water (negative alpha): -.5 is a pool, -1 a falling sheet torn into strands. vUv2 holds angle and radius, or angle and run. */
+const WATER = /* glsl */ `    float wet = -vC.a, foam = 0.;
+    if (wet > .1) {
+      float an = vUv2.x * 6.28318, r = vUv2.y, hgt; vec2 d = vec2(cos(an), sin(an));
+      if (wet > .75) { float strand = fbm3(vec3(d * 7., r * 5. - uTime * 1.9), 3), fine = vnoise(vec3(d * 26., r * 22. - uTime * 6.)); if (strand + fine * .22 < .5) discard; foam = smoothstep(.55, .85, strand + fine * .22); hgt = strand * .7 + fine * .3; }
+      else { float rip = sin(r * 150. - uTime * 8. + vnoise(vec3(d * r * 30., uTime)) * 2.); hgt = .3 * rip + 1.3 * vnoise(vec3(d * r * 42., uTime * 1.6)); foam = smoothstep(.62, .85, vnoise(vec3(d * r * 90., uTime * 2.4)) + .3 * smoothstep(.05, .0, abs(r - .15))); }
+      float hx = dFdx(hgt), hy = dFdy(hgt), det = dot(dx, px); hgt = wet > .75 ? .0009 : .0006; M = normalize(abs(det) * N - sign(det) * (hx * px + hy * py) * hgt);
+      alb = mix(vec3(.05, .27, .34), vec3(.86, .95, .97), foam); a.z = mix(.07, .5, foam); a.w = 1.; metal = 0.; ao = 1.;
+    }
+`;
 /** Shared by the monuments and the moon: textured PBR with tangent frames rebuilt from screen derivatives. */
 export const solidFrag = (carved = false) => /* glsl */ `
   precision highp float; uniform float uTime; ${NOISE}${LIGHT}${MATERIAL}${VARY} ${carved ? 'varying vec3 vB; varying mat3 vM; varying float vAo;' : ''}
@@ -418,12 +468,12 @@ export const solidFrag = (carved = false) => /* glsl */ `
     vec3 alb = vC.rgb * b.r * 2. * (.86 + .28 * fbm3(vL * 90., 3)); float metal = b.b, ao = a.w * mix(.5, 1., smoothstep(-.001, .02, vL.z))${carved ? ' * vAo' : ''};
     if (L == 10) alb = mix(alb, vec3(.03, .045, .06), (1. - smoothstep(.14, .4, a.z)) * .85); // window glass
     if (L == 9) alb = mix(alb, vec3(.24, .11, .05), smoothstep(.55, .78, fbm3(vL * 60. + 3., 4)) * .6); // rust and grime
-    float sss = L == 12 ? .3 : L == 13 ? .8 : L == 14 ? .7 : L == 5 ? .3 : 0.;
+${carved ? '' : WATER}    float sss = L == 12 ? .3 : L == 13 ? .8 : L == 14 ? .7 : L == 5 ? .3 : 0.;
     float sh = sunlight(vP, N);
     vec3 col = pbr(alb, metal, a.z, M, V, ao, sh, sss, vP);
     if (L == 10) col += vec3(1.5, .92, .42) * b.a * .75;
     if (L == 3) col += vec3(4., 1.0, .12) * b.a * 1.3 * smoothstep(.42, .66, fbm3(vL * 34. + 5., 4));
-    col += (vC.rgb + .03) * glow * glow * 2.3 * (.8 + .3 * fbm3(vL * 130. - vec3(0., 0., uTime * .9), 2));
+${carved ? '' : '    if (wet > 0.) col += (vec3(.10, .24, .28) + foam * .35) * (.35 + .65 * sh);\n'}    col += (vC.rgb + .03) * glow * glow * 2.3 * (.8 + .3 * fbm3(vL * 130. - vec3(0., 0., uTime * .9), 2));
     gl_FragColor = vec4(aerial(col * mix(1., .42, vDim), vP), 1.);
   }`;
 export const LINEAR = 'vec4 lin(vec4 c) { return vec4(pow(c.rgb, vec3(2.2)), c.a); }';
@@ -432,7 +482,7 @@ export function toGeometry(k: Kit): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry(), bytes = (a: number[], n: number, scale: number) => new THREE.BufferAttribute(new Uint8Array(a.map((v) => Math.round(v * scale))), n, scale > 1);
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(k.index), 1)); g.setAttribute('position', new THREE.Float32BufferAttribute(k.pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(k.nor.map((v) => Math.round(v * 127))), 3, true));
-  g.setAttribute('aColor', bytes(k.col, 4, 255)); g.setAttribute('aUv', new THREE.Float32BufferAttribute(k.uv, 2)); g.setAttribute('aMat', bytes(k.mat, 1, 1));
+  g.setAttribute('aColor', bytes(k.col, 4, 255)); g.setAttribute('aUv', new THREE.Float32BufferAttribute(k.uv, 2)); g.setAttribute('aMat', bytes(k.mat, 1, 1)); g.setAttribute('aMove', new THREE.BufferAttribute(new Int8Array(k.move), 4));
   g.setAttribute('aGeo', new THREE.Float32BufferAttribute(k.geo, 2)); g.setAttribute('aH', bytes(k.h, 1, 255)); g.setAttribute('aId', bytes(k.id, 1, 1));
   return g;
 }
@@ -447,12 +497,13 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
     const n = +key, s = Math.min(0.12, Math.max(0.038, g.inner * 0.47));
     if (n === 41) continue;
     k.begin(n, g.lon, g.lat, s); k.clear = clear.find((c) => c.n === n) ?? null; RECIPES[n]?.(k); k.clear = null;
-    const cover = COVER[n], count = Math.round(Math.min(170, Math.max(16, (g.area / 80678) * 420)) * density); let placed = 0;
+    const cover = COVER[n], count = Math.round(Math.min(170, Math.max(16, (g.area / 80678) * 420)) * density); let placed = 0; const spots: number[][] = [];
     for (let i = 0; cover && i < count * 8 && placed < count; i++) {
       k.begin(n, g.lon, g.lat, 0.03, i + 1); k.rnd(); k.rnd();
       const a = k.rnd() * Math.PI * 2, r = g.radius * 1.15 * Math.sqrt(k.rnd()), lat = g.lat + Math.sin(a) * r * D, lon = g.lon + (Math.cos(a) * r * D) / Math.max(0.2, Math.cos(lat / D));
       if (Math.abs(lat) > 86 || r < s * 1.75 || field.at(lon, lat) !== n || field.edge(lon, lat) < 0.021) continue;
       if (clear.some((c) => Math.hypot((lon - c.lon) * Math.cos(lat / D), lat - c.lat) / D < c.r)) continue;
+      if (n === 17) { if (spots.some(([x, y]) => Math.hypot((lon - x) * Math.cos(lat / D), lat - y) / D < 0.034)) continue; spots.push([lon, lat]); }
       k.lon = lon; k.lat = lat; k.s = k.range(0.022, 0.034); cover[Math.floor(k.rnd() * cover.length)](k, i); placed++;
     }
   }
@@ -466,7 +517,8 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
     for (const x of [-0.1, 0.1]) { k.add('keep', x, -0.1, 1.08, 0.09, 0.09, 0.55, '#8a8678', { ...g, rx: 0.95 }); k.add('cyl', x, -0.5, 1.36, 0.11, 0.11, 0.07, '#e0b04a', { ...g, rx: 0.95 }); }
   }
   const vertexShader = /* glsl */ `
-    ${PLACE} attribute vec4 aColor; attribute vec2 aGeo, aUv; attribute float aH, aId, aMat; uniform float uTime; ${VARY} ${LINEAR}
+    ${PLACE} attribute vec4 aColor; attribute vec2 aGeo, aUv; attribute float aH, aId, aMat; attribute vec4 aMove; uniform float uTime; ${VARY} ${LINEAR}
+    float rand(float x) { return fract(sin(x * 12.9898) * 43758.5453); }
     void main() {
       vec4 s = stateOf(aId, 0.);
       float t = clamp((s.y - .5) / .5, 0., 1.), grow = t * (1. + sin(t * PI) * .22);
@@ -476,6 +528,28 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
         float x = far / 9., L = c.a * ${FLAG.toFixed(3)}, w = uTime * 5.5 + aGeo.x * 40. + position.x * 90., a = x * 7.5, gust = .75 + .25 * sin(uTime * .9 + aGeo.y * 30.), k = .17 * sqrt(x) * gust * min(1., uTime);
         vec3 along = vec3(.9553, -.2955, 0.), side = vec3(.2955, .9553, 0.); q += L * (side * k * (sin(a - w) - sin(a) * .6) + vec3(0., 0., .07 * x * sin(uTime * 2.3 + aGeo.x * 40. - x * 3.) * min(1., uTime)));
         m = normalize(m - along * k * 7.5 * (cos(a - w) - cos(a) * .6) * dot(m, side)); c.a = 0.;
+      }
+      if (aMove.w < -16.5) { // orb: turns on a leaning axis and hovers; aMove is the offset from its centre
+        float T = uTime, live = min(1., T), r = T * .7; vec3 D = aMove.xyz / 127. * ${REACH.toFixed(3)}, ax = normalize(vec3(.28 * sin(T * .3), -.3, 1.));
+        vec3 t = D * cos(r) + cross(ax, D) * sin(r) + ax * dot(ax, D) * (1. - cos(r)); m = m * cos(r) + cross(ax, m) * sin(r) + ax * dot(ax, m) * (1. - cos(r));
+        q += t * (1. + .035 * sin(T * 1.9) * live) - D; q.z += .0016 * sin(T * 1.1) * live; c.rgb *= 1. + .12 * sin(T * 1.9) * live;
+      }
+      else if (aMove.w < -.5) { // cloud: every puff swells and drifts while the whole bank turns under the fortress
+        float ph = -aMove.w - 1., T = uTime, live = min(1., T), r = T * .07 + .12 * sin(T * .23 + ph) * live; vec3 D = aMove.xyz / 127. * ${REACH.toFixed(3)};
+        q += D * (.6 * sin(T * .8 + ph * 1.7) + .4 * sin(T * 1.3 + ph + dot(D, vec3(900., 700., 1100.)))) * live; q.z += .0022 * sin(T * .6 + ph * 2.3) * live;
+        mat2 R = mat2(cos(r), sin(r), -sin(r), cos(r)); q.xy = R * q.xy; m.xy = R * m.xy;
+      }
+      if (aMove.w > .5) {
+        int K = int(aMove.w / 16. + .001); float ph = aMove.w - float(K) * 16., T = uTime; vec3 D = aMove.xyz / 127. * ${REACH.toFixed(3)};
+        if (K == 1) q += D * (.62 * sin(T * 1.5 + ph) + .3 * sin(T * 4.1 + ph * 2. - length(aMove.xyz) * .045) + .12 * sin(T * 7.3 - length(aMove.xyz) * .09)) * min(1., T);
+        else if (K == 2) { // drifts up and down, swings about the anchor and tips a little
+          float r = .22 * sin(T * .31), tip = .035 * sin(T * .7 + 1.) * min(1., T); mat2 R = mat2(cos(r), sin(r), -sin(r), cos(r)); q.xy = R * q.xy; m.xy = R * m.xy; q.z += D.z * sin(T * .95 + ph * .8) * min(1., T) + q.x * tip;
+        } else if (K == 3 && T > 0.) { float f = fract(T * .6 + ph / 16.), on = smoothstep(0., .07, f) * (1. - smoothstep(.38, .55, f)); c.a *= mix(.12, 1., on); c.rgb *= mix(.42, 1., on); }
+        else if (K == 4 && T > 0.) { // worn bulb: five samples a second at most, so it never flashes more than three times
+          float bad = step(.45, rand(floor(T / 1.3) + ph)), off = bad * step(.55, rand(floor(T * 5.) + ph * 3.)); float on = mix(.86 + .14 * sin(T * 7. + ph), .1, off); c.a *= on; c.rgb *= mix(.45, 1., on);
+        } else if (K == 5) { float a = length(D.xy) > 1e-6 ? atan(D.y, D.x) : 0., gust = (.65 + .35 * sin(T * .7 + ph)) * min(1., T); q += vec3(D.xy * sin(T * 1.7 + a * 2. + ph), D.z * (sin(T * 2.3 + a * 3. + ph) - .25)) * gust; }
+        else if (K == 6) c.a = ph > .5 ? -1. : -.5;
+        else if (K == 7) { float u = fract(T * 1.05 + ph / 16. + D.x * 90.); q += vec3(D.xy * u, D.z * (.95 * u - 1.95 * u * u)); }
       }
       vP = p + F * (q * grow); vN = F * m; vC = lin(c); vDim = s.w; vL = position; vUv2 = aUv; vMat = aMat - far * 16.;
       gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);

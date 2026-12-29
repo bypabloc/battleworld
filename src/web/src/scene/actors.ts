@@ -39,6 +39,7 @@ export function planStages(field: Field): Map<number, Stage> {
       for (let i = 0; i < 12; i++) { const w = (i / 12) * Math.PI * 2, la = lat + Math.sin(w) * 1.5 * c * D, lo = lon + (Math.cos(w) * 2.5 * c * D) / Math.max(0.2, Math.cos(lat / D)), h = field.ground(lo, la); edge = Math.min(edge, field.at(lo, la) === n ? field.edge(lo, la) : -0.05); h0 = Math.min(h0, h); h1 = Math.max(h1, h); }
       const score = Math.min(edge, 0.02) * 60 - (a / 180) * 1.3 - Math.abs(d - 1.45) * 0.25 - (h1 - h0) * 0.6 - (1 - f) * 1.2; if (score > best) { best = score; at = { n, lon, lat, c, up: 0 }; }
     }
+    if (n === 33) at.lat -= at.c * 0.75 * D; // leaves the mansion's fountain in view, not under the villain
     out.set(n, at);
   }
   out.set(MOON, { n: MOON, lon: 0, lat: 0, c: 0.36, up: 0 }); return out;
