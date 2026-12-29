@@ -6,7 +6,7 @@
 Probar el sitio publicado en un teléfono real (T-003).
 
 ## Última sesión
-2026/12/29: guía de lectura, anillos de Shang-Chi y ocho correcciones de modelos, publicadas. [Sesión 09](sessions/2026-12-29-09-guide-rings-model-fixes.md).
+2026/12/29: movimiento en diez zonas y árboles de Marville, publicados. [Sesión 10](sessions/2026-12-29-10-moving-scenery.md).
 
 ## En progreso
 Nada a medias.
@@ -21,7 +21,7 @@ Ninguno por código. T-003 necesita un teléfono real.
 
 ## Publicación
 - Repositorio: https://github.com/bypabloc/battleworld (público, rama main; D-0011).
-- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), versión eadaf674, commit 44c60d0.
+- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), versión 4581be4e, commit 1370c8a.
 - Para actualizar, primero commit y push (las fichas muestran el commit) y luego, en src/web/: `& "C:\Program Files\Git\bin\bash.exe" scripts/deploy.sh`; después, `node tests/live.mjs <url> <captura>`.
 - No tocar otro recurso de Cloudflare (D-0008). El planeta no cambia (D-0019).
 
