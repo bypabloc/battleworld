@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { DEMON, REX } from './landmarks';
+import { ROAMING } from './roaming';
 
 /**
  * Moves the numbered parts of the carved landmarks. Pure functions of time: at t = 0 they give the still pose.
@@ -62,4 +63,4 @@ const demon: Motion = (t, m) => {
   const c = t % 11, roar = step(6, 6.7, c) * (1 - step(8.6, 9.6, c)), tremble = roar * sin(t * 36) * 0.012;
   hinge(m[1], null, DEMON.neck, 0.14 + 0.04 * sin(t * 0.9) + roar * 0.12, 0.05 * sin(t * 0.6), (1 - roar) * 0.4 * sin(t * 0.42) + tremble); hinge(m[2], m[1], DEMON.jaw, 0.05 * sin(t * 1.4) + roar * 0.3 + tremble, 0, 0);
 };
-export const MOTION: Record<string, Motion> = { spire: demon, tumbleweed: tumble, heart, beacon,  knowhere: shuttles, rex, tripod, plume, jet: glide, thinker: hover(0.035, 0.03, 0.9), biplane: (t, m) => { glide(t, m); m[1].copy(m[0]).multiply(A.makeRotationY(t * 23)); } };
+export const MOTION: Record<string, Motion> = { ...ROAMING, spire: demon, tumbleweed: tumble, heart, beacon,  knowhere: shuttles, rex, tripod, plume, jet: glide, thinker: hover(0.035, 0.03, 0.9), biplane: (t, m) => { glide(t, m); m[1].copy(m[0]).multiply(A.makeRotationY(t * 23)); } };

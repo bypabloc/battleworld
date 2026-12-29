@@ -10,6 +10,7 @@ import { FREQ, LINEAR, solidFrag, VARY, type Placement } from './monuments';
 import { MOTION } from './motion';
 import { PARTS } from './parts';
 import { REL, type Shared } from './planet';
+import { STRAY } from './roaming';
 
 /**
  * Puts the carved landmarks on the map: rough copies of all of them first, then fine ones where the camera goes.
@@ -63,7 +64,7 @@ export class LandmarkStage {
     for (const p of this.props) {
       const m = this.models.get(p.at.name)!, dl = Math.atan2(Math.sin(p.at.lon - view.lon * D), Math.cos(p.at.lon - view.lon * D)) * Math.cos(p.at.lat), far = Math.hypot(dl, p.at.lat - view.lat * D), rank = p.at.n === selected ? far * 0.2 : far; if (opened.has(p.at.n)) m.far = Math.min(m.far, rank);
       const level = close && far < 0.5 && m.levels[1] ? 1 : m.levels[0] ? 0 : m.levels[1] ? 1 : -1; if (level < 0) continue;
-      p.mesh.geometry = m.levels[level]!; if (opened.has(p.at.n)) { const q = place(p.at.lon / D, p.at.lat / D, 1 + (p.at.h - 0.25) * REL + state[p.at.n * 4], flat), s = p.mesh.boundingSphere; s.center.copy(q.p).addScaledVector(q.e, p.at.x).addScaledVector(q.n, p.at.y).addScaledVector(q.u, p.at.z); s.radius = p.at.s * (p.mesh.geometry.userData.size as number); } p.born.value = still ? 1 : Math.min(1, p.born.value + dt * 1.6);
+      p.mesh.geometry = m.levels[level]!; if (opened.has(p.at.n)) { const q = place(p.at.lon / D, p.at.lat / D, 1 + (p.at.h - 0.25) * REL + state[p.at.n * 4], flat), s = p.mesh.boundingSphere; s.center.copy(q.p).addScaledVector(q.e, p.at.x).addScaledVector(q.n, p.at.y).addScaledVector(q.u, p.at.z); s.radius = p.at.s * Math.max(p.mesh.geometry.userData.size as number, STRAY[p.at.name] ?? 0); } p.born.value = still ? 1 : Math.min(1, p.born.value + dt * 1.6);
       p.mesh.visible = opened.has(p.at.n) && (close ? far < 0.9 : flat > 0.5 || p.up.dot(eye) > 0.6); if (p.mesh.visible && (close || !p.at.seen)) { MOTION[p.at.name]?.(time ? time + p.at.phase : 0, p.parts); p.at.seen = true; }
     }
     { const m = this.models.get('knowhere')!, g = (selected === 42 && m.levels[1]) || m.levels[0] || m.levels[1]; if (selected === 42) m.far = 0; if (g) { this.moon.geometry = g; const size = this.moon.scale.x; WORLD.center.copy(this.moon.position); WORLD.radius = size * (g.userData.size as number); this.moon.onBeforeRender = () => draw(this.moon.geometry, allowed(WORLD) / size); this.moon.visible = true; MOTION.knowhere(time, (this.moon.material as THREE.ShaderMaterial).uniforms.uPart.value as THREE.Matrix4[]); } }

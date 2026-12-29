@@ -1,4 +1,5 @@
 import { at, Block, box, carve, dark, drum, ell, fuse, hoop, join, limb, meet, mirror, mixed, relief, seam, tube, warp, type Carved, type Form, type Look } from './carving';
+import { ashray, climber, courier, grazer, moths, watcher, weaver } from './creatures';
 import { knowhere } from './knowhere';
 import { MAT } from './materials';
 import { clamp, rgb, smooth, type V3 } from './sculpt';
@@ -371,9 +372,9 @@ function pylon(b: Block) {
   b.add(hose([[0, 0.06, 0.72, 0.03], [0, -0.16, 0.7, 0.032], [0, -0.4, 0.46, 0.034], [0, -0.62, 0.18, 0.036], [0, -0.82, -0.05, 0.04]], 0.05, 0.05), 0.0105, steel(dark(DUCT, 0.85)));
 }
 
-const MODELS: Record<string, (b: Block) => void> = { ultron, skull, sentinel, devourer, armour, thinker, egg, spire, gauntlet, beetle, jet, hammer, biplane, rex, drake, pub, plume, knowhere, heart, beacon, tumbleweed, citadel, pylon };
+const MODELS: Record<string, (b: Block) => void> = { ultron, skull, sentinel, devourer, armour, thinker, egg, spire, gauntlet, beetle, jet, hammer, biplane, rex, drake, pub, plume, knowhere, heart, beacon, tumbleweed, citadel, pylon, weaver, watcher, grazer, climber, ashray, moths, courier };
 /** Dearest first, so the workers finish together. */
-export const NAMES = ['knowhere', 'citadel', 'pub', 'spire', 'thinker', 'rex', 'devourer', 'armour', 'sentinel', 'drake', 'ultron', 'egg', 'biplane', 'skull', 'gauntlet', 'tripod', 'jet', 'plume', 'pylon', 'hammer', 'beetle', 'beacon', 'tumbleweed', 'heart'];
+export const NAMES = ['knowhere', 'citadel', 'pub', 'spire', 'thinker', 'rex', 'devourer', 'armour', 'sentinel', 'drake', 'ultron', 'egg', 'biplane', 'skull', 'gauntlet', 'tripod', 'jet', 'plume', 'pylon', 'hammer', 'beetle', 'beacon', 'tumbleweed', 'heart', 'weaver', 'watcher', 'climber', 'courier', 'grazer', 'ashray', 'moths'];
 export function carveModel(name: string, coarse: number): Carved {
   const make = (f: (b: Block) => void) => { const b = new Block(coarse); f(b); return b.bake(); };
   if (name === 'tumbleweed') { const ball = make(tumbleweed); return fuse([1, 2, 3].flatMap((i) => ball.map((p) => ({ ...p, rig: new Uint8Array(p.ao.length * 3).map((_, q) => (q % 3 ? 0 : i)) })))); }
