@@ -117,3 +117,17 @@ No encontramos una conexión confirmada con el UCM.
 - [Bam Smack Pow, Battle Report semana nineteen](https://bamsmackpow.com/2015/09/12/secret-wars-battle-report-week-nineteen)
 
 AIPT, PopMatters, TV Tropes, Marvel.com y los wikis de Fandom bloquearon la lectura automática (402 o 403). No se intentó evadirlo; lo que viene de ellos por medio de un buscador está marcado como «por confirmar».
+
+## Diseño de Spider-Man 2099 y de la ciudad en el mapa
+
+Agregado el 2026-12-29. Son datos del Miguel O'Hara de 1992, no del Miguel Stone de 2015. Fuente, de terceros: [Screen Rant, 10 datos sobre el traje (2019)](https://screenrant.com/spider-man-2099-costume-movie).
+
+- Compró el traje en un festival del Día de Muertos. Es de tela de moléculas inestables, muy resistente.
+- La capa rota es de Light Byte, una tela ligera que le permite planear distancias cortas.
+- Tiene garras retráctiles en dedos de manos y pies; las usa para trepar y para atacar, y no rompen el traje.
+
+Qué se hizo en el mapa (idea nuestra, no del cómic):
+
+- Torres de acero y óxido con neón, púas, letreros, mástiles y cables, y un barrio bajo de casetas.
+- Un acróbata original se columpia entre los mástiles. No lleva el traje ni el emblema de Spider-Man; los edificios tampoco (D-0006).
+- De la guía de 15 técnicas de 3D que aportó el usuario se tomaron ideas de materiales, repetición de piezas y brillo. La guía no trae una textura para copiar y sus fuentes no se verificaron.

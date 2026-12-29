@@ -93,3 +93,7 @@ Datos que vienen de terceros, sin ver la viñeta:
 - [Multiverse Atlas: Isle of Agamotto](https://multiverseatlas.app/territories/isle-of-agamotto)
 - [Mapa oficial (Lowbrow Comics)](https://lowbrowcomics.wordpress.com/2015/05/22/secret-wars-battleworld-maps/)
 - [HyperGeeky: Secret Wars #6](https://hypergeeky.wordpress.com/2016/01/25/thorns-secret-wars-6-review/)
+
+## El ojo en el mapa
+
+Rediseñado el 2026-12-29: marco dorado redondo con puntas, párpados que se cierran, iris verde que mira alrededor y dos lunas pequeñas en órbita, sobre una escalinata. Parte de la puerta circular con el símbolo del ojo; la forma exacta, las lunas y la escalinata son idea nuestra.

@@ -115,3 +115,16 @@ Propuesta para el monumento 3D (idea nuestra, no del cómic): El Empire State co
 - Wikipedia: Secret Wars (2015): https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)
 - Multiverse Atlas: ficha del dominio: https://multiverseatlas.app/territories/limbo/
 - Mapa oficial de Marvel (2014), reproducido por Zona Negativa: https://www.zonanegativa.com/imagenes/2014/11/Battleworld_Map_Hi-Res.jpg
+
+## Criaturas que rondan la zona en el mapa
+
+Agregado el 2026-12-29. Las criaturas son diseños originales; los cómics solo sirvieron de punto de partida.
+
+| En el mapa | Punto de partida | Certeza |
+|---|---|---|
+| Bestia con cuernos que camina entre ruinas | S'ym, demonio de Limbo ([Wikipedia](https://en.wikipedia.org/wiki/S'ym)) | tercero; su aspecto, por confirmar |
+| Trepador que sube y baja por un pilar | Hordas de demonios sin nombre | idea nuestra |
+| Alado que gira y se lanza entre torres | N'astirh, que vuela con alas de cuero ([Wikipedia](https://en.wikipedia.org/wiki/N'astirh)) | tercero |
+| Bandada de polillas | Duendes voladores de Madelyne Pryor | por confirmar |
+
+S'ym y N'astirh son de «Inferno» (1988-1989). No confirmamos que salgan en la serie de 2015. Los autos y buzones con dientes ya figuran arriba, en «Geografía y lugares».

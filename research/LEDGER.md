@@ -27,3 +27,4 @@ Máx. 30 filas; las más antiguas pasan a ledger-archive/YYYY-MM.md.
 | 2026/12/29 | Cómics por zona | done | 42 zonas con 85 entradas y un punto de partida cada una; fuentes de terceros, ninguna oficial | research/domains/ |
 | 2026/12/29 | Créditos de cómics | done | Las 17 entradas dudosas se revisaron y corrigieron con páginas de terceros | research/domains/ |
 | 2026/12/29 | Rendimiento en celulares | done | Meta cumplida en simulación; falta un teléfono real | research/performance/ |
+| 2026/12/29 | Diseño de 2099, Limbo y el Ojo | done | Notas de terceros para tres zonas; el aspecto de S'ym y las criaturas de la serie de 2015 quedan por confirmar | research/domains/ |

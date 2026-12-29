@@ -14,3 +14,5 @@ Definiciones en lenguaje simple, con un ejemplo cuando aplica. Máx. 80 término
 - **Tomo:** libro que reúne varios números de una serie. Ejemplo: *Thors* junta los números 1 a 4.
 - **Nivel de detalle:** el mismo objeto guardado en versión ligera y fina, según la distancia. Ejemplo: la cabeza de Knowhere usa 126 000 triángulos de lejos y 640 000 de cerca.
 - **Llamada de dibujo:** cada orden que el procesador envía a la tarjeta gráfica. Ejemplo: 212 órdenes por cuadro frenan más a un teléfono que 50, aunque dibujen lo mismo.
+- **Light Byte:** tela ficticia muy ligera de la capa de Spider-Man 2099. Ejemplo: le permite planear de una torre a otra cercana, no volar.
+- **Moléculas inestables:** tela ficticia que resiste los poderes de quien la usa. Ejemplo: las garras de Miguel O'Hara la atraviesan 100 veces sin romperla.
