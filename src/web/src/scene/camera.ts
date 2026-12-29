@@ -61,6 +61,8 @@ export class MapCamera {
       if (d[k]) { e.preventDefault(); this.fly = null; this.user(); d[k](); }
     });
   }
+  /** True while it travels, glides or is held; the idle spin does not count. */
+  get moving() { return !!this.fly || this.ptr.size > 0 || this.flat !== this.flatTarget || (!this.reduced() && Math.abs(this.vel.x) + Math.abs(this.vel.y) > 0.15); }
   private user() { this.spin = false; this.onUser(); }
   /** The same as turn, eased; presses in a row add up. */
   orbit(deg: number) { this.bearing((this.fly?.to.roll ?? this.view.roll ?? 0) - deg); }

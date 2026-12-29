@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import geo from '../data/geo.json';
 import { wallLatitude } from './wall';
+import { cut, Tiles } from './detail';
 import { LIGHT, NOISE, PLACE } from './glsl';
 import { MAT, MATERIAL } from './materials';
 import { PARTS } from './parts';
@@ -484,20 +485,20 @@ ${carved ? '' : '    if (wet > 0.) col += (vec3(.10, .24, .28) + foam * .35) * (
   }`;
 export const LINEAR = 'vec4 lin(vec4 c) { return vec4(pow(c.rgb, vec3(2.2)), c.a); }';
 
-export function toGeometry(k: Kit): THREE.BufferGeometry {
-  const g = new THREE.BufferGeometry(), bytes = (a: number[], n: number, scale: number) => new THREE.BufferAttribute(new Uint8Array(a.map((v) => Math.round(v * scale))), n, scale > 1);
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(k.index), 1)); g.setAttribute('position', new THREE.Float32BufferAttribute(k.pos, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(k.nor.map((v) => Math.round(v * 127))), 3, true));
-  g.setAttribute('aColor', bytes(k.col, 4, 255)); g.setAttribute('aUv', new THREE.Float32BufferAttribute(k.uv, 2)); g.setAttribute('aMat', bytes(k.mat, 1, 1)); g.setAttribute('aMove', new THREE.BufferAttribute(new Int8Array(k.move), 4));
-  g.setAttribute('aGeo', new THREE.Float32BufferAttribute(k.geo, 2)); g.setAttribute('aH', bytes(k.h, 1, 255)); g.setAttribute('aId', bytes(k.id, 1, 1));
-  return g;
+type Bytes = Record<string, { a: Float32Array | Int8Array | Uint8Array; n: number }>;
+function packed(k: Kit): Bytes {
+  const bytes = (a: number[], scale: number) => new Uint8Array(a.map((v) => Math.round(v * scale)));
+  return { position: { a: new Float32Array(k.pos), n: 3 }, normal: { a: new Int8Array(k.nor.map((v) => Math.round(v * 127))), n: 3 }, aColor: { a: bytes(k.col, 255), n: 4 }, aUv: { a: new Float32Array(k.uv), n: 2 }, aMat: { a: bytes(k.mat, 1), n: 1 }, aMove: { a: new Int8Array(k.move), n: 4 }, aGeo: { a: new Float32Array(k.geo), n: 2 }, aH: { a: bytes(k.h, 255), n: 1 }, aId: { a: bytes(k.id, 1), n: 1 } };
 }
-
+function toGeometry(d: Record<string, Bytes[string]['a']>): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry(), set = (name: string, n: number, norm = false) => g.setAttribute(name, new THREE.BufferAttribute(d[name], n, norm));
+  set('position', 3); set('normal', 3, true); set('aColor', 4, true); set('aUv', 2); set('aMat', 1); set('aMove', 4); set('aGeo', 2); set('aH', 1, true); set('aId', 1); return g;
+}
 /** Longest pennant, in globe radii: the colour alpha of a flag holds its length as a share of this. */
 const FLAG = 0.05;
 /** Clear ground the characters need: centre in degrees, radius in radians. */
 export interface Clearing { n: number; lon: number; lat: number; r: number }
-export function createMonuments(field: Field, shared: Shared, density = 1, clear: Clearing[] = []): { mesh: THREE.Mesh; models: Placement[] } {
+export function createMonuments(field: Field, shared: Shared, density = 1, clear: Clearing[] = []): { tiles: Tiles; models: Placement[] } {
   const k = new Kit(field, density === 1), D = 180 / Math.PI;
   for (const [key, g] of Object.entries(geo.domains)) {
     const n = +key, s = Math.min(0.12, Math.max(0.038, g.inner * 0.47));
@@ -571,9 +572,9 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
       vP = p + F * (q * grow); vN = F * m; vC = lin(c); vDim = s.w; vL = position; vUv2 = aUv; vMat = aMat - far * 16.;
       gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
     }`;
-  const mesh = new THREE.Mesh(toGeometry(k), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared, vertexShader, fragmentShader: solidFrag() }));
-  mesh.frustumCulled = false; mesh.name = 'monuments'; mesh.userData.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared, vertexShader, fragmentShader: 'void main() { gl_FragColor = vec4(1.); }' });
-  return { mesh, models: k.models };
+  const look = (fragmentShader: string) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared, vertexShader, fragmentShader }), tiles = new Tiles(toGeometry, look(solidFrag()), look('void main() { gl_FragColor = vec4(1.); }'), REACH, REL, true);
+  const all = packed(k), lon = all.aGeo.a; tiles.group.name = 'monuments'; for (const { data, idx } of cut(all, k.index, (v) => (k.id[v] === 41 ? 100 + Math.floor(((lon[v * 2] + Math.PI) / (2 * Math.PI)) * 11.999) : k.id[v])).values()) tiles.add(data.aId.a[0], data, idx);
+  return { tiles, models: k.models };
 }
 
 /** Knowhere, 1 unit = half a head. Its geometry arrives from the carving workers; x right, y back, z up. */

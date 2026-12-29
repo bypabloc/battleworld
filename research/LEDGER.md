@@ -13,6 +13,7 @@ Solo investigación. Las tareas accionables van en TODO/. Las celdas apuntan a l
 | 2. Geografía | done |
 | 3. Battleworld en el cine | done, se revisa con cada noticia |
 | 4. Cómics para empezar por zona | done, con créditos según terceros |
+| 5. Rendimiento en celulares | done, falta teléfono real |
 
 ## Registro
 
@@ -25,3 +26,4 @@ Máx. 30 filas; las más antiguas pasan a ledger-archive/YYYY-MM.md.
 | 2026/12/27 | Cine | done | Tres regiones nombradas, dos según la prensa | research/cinema/ |
 | 2026/12/29 | Cómics por zona | done | 42 zonas con 85 entradas y un punto de partida cada una; fuentes de terceros, ninguna oficial | research/domains/ |
 | 2026/12/29 | Créditos de cómics | done | Las 17 entradas dudosas se revisaron y corrigieron con páginas de terceros | research/domains/ |
+| 2026/12/29 | Rendimiento en celulares | done | Meta cumplida en simulación; falta un teléfono real | research/performance/ |

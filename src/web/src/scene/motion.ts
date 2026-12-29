@@ -8,7 +8,7 @@ import { DEMON, REX } from './landmarks';
  */
 type Motion = (t: number, m: THREE.Matrix4[]) => void;
 const { sin, cos, PI } = Math, step = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b), fract = (x: number) => x - Math.floor(x);
-const A = new THREE.Matrix4(), Q = new THREE.Matrix4(), E = new THREE.Euler(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), HIP = new THREE.Vector3(), KNEE = new THREE.Vector3(), FOOT = new THREE.Vector3(), OUT = new THREE.Vector3();
+const A = new THREE.Matrix4(), Q = new THREE.Matrix4(), E = new THREE.Euler(0, 0, 0, 'ZYX'), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), HIP = new THREE.Vector3(), KNEE = new THREE.Vector3(), FOOT = new THREE.Vector3(), OUT = new THREE.Vector3();
 /** out = base, then a turn about a pivot given in the model's own space. */
 const hinge = (out: THREE.Matrix4, base: THREE.Matrix4 | null, p: readonly number[], rx: number, ry: number, rz: number) => { A.makeRotationFromEuler(E.set(rx, ry, rz)).setPosition(p[0], p[1], p[2]).multiply(Q.makeTranslation(-p[0], -p[1], -p[2])); if (base) out.multiplyMatrices(base, A); else out.copy(A); };
 /** Bone hanging along -z, stretched from a to b, with its x axis kept level. */

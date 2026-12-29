@@ -13,3 +13,4 @@ Punto de entrada a toda la investigación. Cada carpeta tiene su propio README.m
 | [domains/](domains/README.md) | Un informe por dominio, con imágenes de referencia y escena del mapa | done |
 | [geography/](geography/README.md) | Disposición del mapa de 2015 y otros mapas de fans | done |
 | [cinema/](cinema/README.md) | Qué muestra *Avengers: Doomsday* y con qué certeza | done |
+| [performance/](performance/README.md) | Técnicas para aligerar el mapa y su resultado medido | done |

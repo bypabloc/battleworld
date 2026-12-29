@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import geo from '../data/geo.json';
 import { Bolts } from './bolts';
 import { POSTS, powOf, SCENES, WALL, type Look, type Scene } from './cast';
+import { place } from './camera';
+import { allowed, Bounded, draw } from './detail';
 import { FIGURE_DEPTH, FIGURE_FRAG, figureVertex } from './figure-shader';
 import { ARM_ANGLE, ARM_L, ARM_R, bandRest, CAPE, FORE_L, FORE_R, FXB, hammerHead, HEAD, LEG_L, LEG_R, SHIN_L, SHIN_R, skeleton, TORSO, type Skeleton } from './figures';
 import type { Clearing } from './monuments';
@@ -17,7 +19,7 @@ import type { SceneCue } from '../sound/synth';
  * towards -y and hangs from twelve bones whose matrices live in a float texture. Workers sculpt them when the camera
  * comes near: a light version first, then a fine one for the domain in focus.
  */
-const BONES = 12, TEXELS = BONES * 3 + 2, D = 180 / Math.PI, MOON = 42, HALF = Math.PI / 2;
+const BONES = 12, TEXELS = BONES * 3 + 2, D = 180 / Math.PI, MOON = 42, /** Scale of the deck of Knowhere on the map. */ MOON_SIZE = 0.09, HALF = Math.PI / 2;
 
 // ---- pose channels ----
 const LEAN = 0, TWIST = 1, NOD = 2, LOOK = 3, AL = 4, SL = 5, EL = 6, AR = 7, SR = 8, ER = 9, LL = 10, LR = 11, KL = 12, KR = 13, UP = 14, FALL = 15, FLAP = 16, CH = 17;
@@ -29,7 +31,7 @@ const THROW = 2.3, flight = (k: number, i: number) => (k - 0.2 - i * 0.035) / 0.
 /** Centre, figure height and, on the wall or over the clouds of Doomgard, how far above the ground they are. */
 export interface Stage { n: number; lon: number; lat: number; c: number; up: number }
 /** `home` is the domain it opens with; guard posts belong to the Shield. */
-interface Troupe extends Stage { home: number; scene: Scene; actors: Actor[]; on: boolean; far: number; clock: number; seed: number; ready: boolean }
+interface Troupe extends Stage { home: number; scene: Scene; actors: Actor[]; on: boolean; far: number; clock: number; seed: number; ready: boolean; /** Room its figures and their powers take, for culling. */ ball: THREE.Sphere }
 
 /** Open ground for each scene: in front of the monument when it fits, else wherever the border is farthest. */
 export function planStages(field: Field): Map<number, Stage> {
@@ -64,14 +66,14 @@ export class Actors {
     const uniforms = { ...shared, uBones: { value: this.tex }, uMoonM: this.moonM }, vertexShader = figureVertex(BONES);
     this.skin = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader, fragmentShader: FIGURE_FRAG }); this.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader, fragmentShader: FIGURE_DEPTH });
     this.bolts = new Bolts(shared, this.moonM, fine ? 260 : 130, fine); this.group.add(this.bolts.mesh);
-    this.cap = fine ? 14 : 6; this.studio = new Studio(Math.max(1, Math.min(fine ? 6 : 2, (navigator.hardwareConcurrency || 4) - 2)), (d) => { const a = this.troupes.get(d.n)!.actors[d.i]; a.asked = -1; this.dress(a, figureGeometry(d.baked), +d.fine); });
+    this.cap = fine ? 14 : 6; this.studio = new Studio(Math.max(1, Math.min(fine ? 6 : 2, (navigator.hardwareConcurrency || 4) - 2)), (d) => { const t = this.troupes.get(d.n)!, a = t.actors[d.i]; a.asked = -1; this.dress(t, a, figureGeometry(d.baked), +d.fine); });
     const none = this.mesh(figureGeometry({ pos: new Float32Array(9), nor: new Int8Array(12), col: new Uint8Array(12), par: new Uint8Array(12), bone: new Uint8Array(12), wei: new Uint8Array(12), idx: new Uint32Array(3) })); none.visible = false; // lets the programs compile before anyone arrives
     let row = 0;
     for (const [key, scene] of Object.entries(scenes)) {
       const n = +key, actors = scene.cast.map((look, i): Actor => ({ look, name: look.name, row: row + scene.cast.slice(0, i).filter((l) => l.bands).length + i, i, bones: skeleton(look), mesh: null, level: -1, asked: -1, born: 0, h: look.h ?? (look.build === 'kid' ? 0.72 : look.build === 'bulk' ? 1.25 : look.build === 'woman' ? 0.97 : 1), x: 0, y: 0, hx: 0, hy: 0, yaw: 0, act: 'idle', t: 0, cd: 0.4 + i * 0.9, done: false, foe: 0, pose: new Float32Array(CH), goal: new Float32Array(CH), phase: i * 1.7, pace: 0, beat: 0, px: 0, py: 0, fx: null, sx: 0, sy: 0, spark: { tip: [0, 0, 1], mid: [0, 0, 0.6], h: 1 }, head: look.thor ? hammerHead(look) : null, zap: 0 })); for (const a of actors) if (a.look.bands) { a.bands = strap(a.look); row++; }
       row += actors.length;
       const post = POSTS[n], base = stages.get(post ? WALL : n)!, east = base.lon + (post?.east ?? 0), at = post ? { ...base, n, lon: east - 360 * Math.round(east / 360), lat: wallLatitude(east - 360 * Math.round(east / 360)) } : base;
-      const t: Troupe = { ...at, home: post ? WALL : n, scene, actors, on: false, far: 9, clock: 0, seed: n * 7919 + 13, ready: false }; this.block(t); this.troupes.set(n, t);
+      const t: Troupe = { ...at, home: post ? WALL : n, scene, actors, on: false, far: 9, clock: 0, seed: n * 7919 + 13, ready: false, ball: new THREE.Sphere() }; this.block(t); this.troupes.set(n, t);
     }
   }
   private cap: number;
@@ -80,8 +82,8 @@ export class Actors {
   private cue(t: Troupe, a: Actor, k: SceneCue['k'], to?: Actor) { if (this.onCue && t.n === this.heard && a.born > 0.5) this.onCue(t.n, a.name, { k, by: a.look, to: to?.look, h: a.h }); }
   /** True once each time `beat` changes, for things that happen every so often. */
   private beat(a: Actor, beat: number) { const b = Math.floor(beat), fresh = b !== a.beat; a.beat = b; return fresh; }
-  private mesh(g: THREE.BufferGeometry) { const m = new THREE.Mesh(g, this.skin); m.frustumCulled = false; m.userData.depth = this.depth; this.group.add(m); return m; }
-  private dress(a: Actor, g: THREE.BufferGeometry, level: number) { if (a.mesh) { a.mesh.geometry.dispose(); a.mesh.geometry = g; } else a.mesh = this.mesh(g); a.level = level; }
+  private mesh(g: THREE.BufferGeometry, t?: Troupe, a?: Actor) { const m = new Bounded(g, this.skin); m.userData.depth = this.depth; if (t && a) { m.boundingSphere = t.ball; m.onBeforeRender = () => draw(m.geometry, allowed(t.ball) / (t.c * a.h * (t.n === MOON ? MOON_SIZE : 1))); } else m.frustumCulled = false; this.group.add(m); return m; }
+  private dress(t: Troupe, a: Actor, g: THREE.BufferGeometry, level: number) { if (a.mesh) { a.mesh.geometry.dispose(); a.mesh.geometry = g; } else a.mesh = this.mesh(g, t, a); a.level = level; }
   private undress(t: Troupe) { for (const a of t.actors) { if (a.mesh) { this.group.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh = null; } a.level = -1; a.born = 0; } }
   /** Hands out sculpting work, nearest domain first, and lets go of the domains left far behind. */
   private commission(zoom: number, selected: number) {
@@ -274,11 +276,12 @@ export class Actors {
   private hang({ swing, shoulder: [x, y, z] }: Skeleton) { if (swing) for (const [s, bones] of [[1, [ARM_L, FORE_L]], [-1, [ARM_R, FORE_R]]] as const) { this.a.makeRotationY(s * swing).setPosition(s * x, y, z).multiply(this.b.makeTranslation(-s * x, -y, -z)); for (const i of bones) this.m[i].multiply(this.a); } }
   private geo(t: Troupe, a: { x: number; y: number }): [number, number] { const lat = t.lat + a.y * t.c * D, lon = t.lon + (a.x * t.c * D) / Math.max(0.2, Math.cos(lat / D)); return [lon, t.home === WALL ? wallLatitude(lon) + a.y * t.c * D : lat]; }
 
-  update(dt: number, still: boolean, view: { lon: number; lat: number; zoom: number }, opened: Set<number>, selected: number, moon: THREE.Matrix4) {
+  update(dt: number, still: boolean, view: { lon: number; lat: number; zoom: number }, opened: Set<number>, selected: number, moon: THREE.Matrix4, flat: number, state: Float32Array) {
     this.moonM.value.copy(moon); this.bolts.begin(); this.flash = null; const span = 0.95 - 0.45 * Math.min(1, view.zoom);
     for (const t of this.troupes.values()) {
       t.far = t.n === MOON ? (selected === MOON ? 0 : 9) : Math.hypot(Math.sin((view.lon - t.lon) / D / 2) * 2 * Math.cos(t.lat / D), (view.lat - t.lat) / D);
       t.on = opened.has(t.home) && view.zoom > 0.16 && t.far < span; for (const a of t.actors) if (a.mesh) a.mesh.visible = t.on; if (!t.on) continue;
+      if (t.n === MOON) { t.ball.center.set(0, -1.62, -1.33 + t.c * 0.5).applyMatrix4(moon); t.ball.radius = t.c * 4 * MOON_SIZE; } else { const q = place(t.lon, t.lat, 1 + (this.field.ground(t.lon, t.lat) - 0.25) * REL + state[t.home * 4] + t.up + t.c * 0.5, flat); t.ball.center.copy(q.p); t.ball.radius = t.c * 4; }
       const step = still ? 0 : dt; if (still && t.ready && t.actors.every((a) => !a.mesh || a.born === 1)) continue; t.clock += step;
       for (const a of t.actors) this.act(t, a, step);
       for (const a of t.actors) for (const b of t.actors) { if (a.i >= b.i || a.look.fly || b.look.fly || t.scene.kind === 'chase' || t.scene.kind === 'patrol' || t.scene.kind === 'watch') continue; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, gap = (a.h + b.h) * 0.2 - L; if (gap > 0) { a.x -= (dx / L) * gap * 0.5; a.y -= (dy / L) * gap * 0.5; b.x += (dx / L) * gap * 0.5; b.y += (dy / L) * gap * 0.5; } }

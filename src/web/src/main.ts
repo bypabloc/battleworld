@@ -172,13 +172,13 @@ function layoutCast(boxes: number[][]) {
 }
 function layoutLabels() {
   if (!world) return;
-  const z = world.camera.view.zoom, boxes: number[][] = []; layoutCast(boxes); const castShown = boxes.length > 0;
-  const rank = (n: number) => (n === selected ? 9 : 0) + (n === world!.hovered ? 8 : 0) + (isOpen(n) ? 2 : 0) + anchorOf(n).radius;
-  const order = DOMAINS.map((d) => d.n).sort((a, b) => rank(b) - rank(a));
-  for (const n of order) {
+  const z = world.camera.view.zoom, open = world.opened, boxes: number[][] = []; layoutCast(boxes); const castShown = boxes.length > 0;
+  const rank = (n: number) => (n === selected ? 9 : 0) + (n === world!.hovered ? 8 : 0) + (open.has(n) ? 2 : 0) + anchorOf(n).radius;
+  const order = DOMAINS.map((d) => [rank(d.n), d.n]).sort((a, b) => b[0] - a[0]);
+  for (const [, n] of order) {
     const el = tag.get(n)!; let show = entered && world.scatter < 0.05;
     const p = world.project(n), r = anchorOf(n).radius;
-    show &&= p.visible && (n === selected || n === world.hovered || isOpen(n) || r * (1 + z * 5) > (narrow.matches ? 0.5 : 0.27));
+    show &&= p.visible && (n === selected || n === world.hovered || open.has(n) || r * (1 + z * 5) > (narrow.matches ? 0.5 : 0.27));
     if (n === selected && castShown) show = false;
     if (show) {
       let s = size.get(n); if (!s) { s = [el.offsetWidth, el.offsetHeight]; size.set(n, s); }

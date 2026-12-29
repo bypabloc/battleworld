@@ -13,3 +13,4 @@ Definiciones en lenguaje simple, con un ejemplo cuando aplica. Máx. 80 término
 - **Número (#):** cada revista de una serie de cómics. Ejemplo: *Planet Hulk* #1-5 son cinco revistas.
 - **Tomo:** libro que reúne varios números de una serie. Ejemplo: *Thors* junta los números 1 a 4.
 - **Nivel de detalle:** el mismo objeto guardado en versión ligera y fina, según la distancia. Ejemplo: la cabeza de Knowhere usa 126 000 triángulos de lejos y 640 000 de cerca.
+- **Llamada de dibujo:** cada orden que el procesador envía a la tarjeta gráfica. Ejemplo: 212 órdenes por cuadro frenan más a un teléfono que 50, aunque dibujen lo mismo.

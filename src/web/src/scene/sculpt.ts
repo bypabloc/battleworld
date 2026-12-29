@@ -81,12 +81,12 @@ export class Sculpt {
         ids[i + sx * (j + sy * k)] = id; if (o.hide?.(x, y, z)) hidden.add(id); live.push(i, j, k);
       }
     }
-    const quad = (a: number, b: number, c: number, d: number) => { if (a < 0 || b < 0 || c < 0 || d < 0 || (hidden.has(a) && hidden.has(b) && hidden.has(c) && hidden.has(d))) return; this.idx.push(a, b, c, a, c, d); };
+    const quad = (inside: boolean, a: number, b: number, c: number, d: number) => { if (a < 0 || b < 0 || c < 0 || d < 0 || (hidden.has(a) && hidden.has(b) && hidden.has(c) && hidden.has(d))) return; if (inside) this.idx.push(a, b, c, a, c, d); else this.idx.push(a, c, b, a, d, c); };
     for (let q = 0; q < live.length; q += 3) {
       const i = live[q], j = live[q + 1], k = live[q + 2], id = (a: number, b: number, c: number) => ids[a + sx * (b + sy * c)], v = at(i, j, k) < 0;
-      if (j && k && v !== at(i + 1, j, k) < 0) quad(id(i, j, k), id(i, j - 1, k), id(i, j - 1, k - 1), id(i, j, k - 1));
-      if (i && k && v !== at(i, j + 1, k) < 0) quad(id(i, j, k), id(i - 1, j, k), id(i - 1, j, k - 1), id(i, j, k - 1));
-      if (i && j && v !== at(i, j, k + 1) < 0) quad(id(i, j, k), id(i - 1, j, k), id(i - 1, j - 1, k), id(i, j - 1, k));
+      if (j && k && v !== at(i + 1, j, k) < 0) quad(v, id(i, j, k), id(i, j - 1, k), id(i, j - 1, k - 1), id(i, j, k - 1));
+      if (i && k && v !== at(i, j + 1, k) < 0) quad(!v, id(i, j, k), id(i - 1, j, k), id(i - 1, j, k - 1), id(i, j, k - 1));
+      if (i && j && v !== at(i, j, k + 1) < 0) quad(v, id(i, j, k), id(i - 1, j, k), id(i - 1, j - 1, k), id(i, j - 1, k));
     }
   }
 

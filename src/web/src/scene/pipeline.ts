@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { aim, aimSun } from './detail';
 import type { Shared } from './planet';
 
 /** 0 = phones that struggle, 1 = phones, 2 = everything on. */
@@ -13,6 +14,8 @@ uniform sampler2D tDepth; uniform mat4 uInvP; varying vec2 vUv;
 vec3 at(vec2 uv) { vec4 p = uInvP * vec4(vec3(uv, textureLod(tDepth, uv, 0.).r) * 2. - 1., 1.); return p.xyz / p.w; }
 `;
 const SEA_LEVEL = 0.972;
+/** Shadow map and reflection take turns, and neither is redone sooner than this many milliseconds. Each keeps its own matrix, so nothing slides. */
+const KEEP = 28;
 
 /** Frame graph: sun shadow map, mirrored sea pass, HDR scene, ambient occlusion, bloom, ACES. */
 export class Pipeline {
@@ -39,7 +42,7 @@ export class Pipeline {
       #include <colorspace_fragment>
       gl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255.; }`, { tColor: { value: null } }, true);
   readonly sky: THREE.Mesh;
-  private quality: Quality = 2;
+  private quality: Quality = 2; private sunAt = -1e9; private glassAt = -1e9; private turn = 0;
 
   constructor(private r: THREE.WebGLRenderer, private shared: Shared) {
     r.debug.checkShaderErrors = import.meta.env.DEV || new URLSearchParams(location.search).has('shaders');
@@ -57,7 +60,7 @@ export class Pipeline {
   }
 
   setQuality(q: Quality) {
-    this.quality = q; this.shadow?.dispose(); const n = q ? 2048 : 1024, depth = new THREE.DepthTexture(n, n, THREE.UnsignedIntType);
+    this.quality = q; this.sunAt = -1e9; this.shadow?.dispose(); const n = q ? 2048 : 1024, depth = new THREE.DepthTexture(n, n, THREE.UnsignedIntType);
     depth.compareFunction = THREE.LessEqualCompare; depth.minFilter = depth.magFilter = THREE.LinearFilter;
     this.shadow = new THREE.WebGLRenderTarget(n, n, { depthTexture: depth, generateMipmaps: false });
     this.shared.uShadow.value = depth; this.shared.uMirror.value = this.mirror.texture;
@@ -87,26 +90,28 @@ export class Pipeline {
     (this.shared.uShadowP.value as THREE.Vector3).set(1 / size, Math.max(1.6 / size, (0.0045 + 0.006 * (1 - near)) / (2 * R)), step * 1.6 + 0.0006);
     const swapped: [THREE.Mesh, THREE.Material | THREE.Material[]][] = [], hidden = [sea, this.sky, ...extras].filter((x) => x.visible);
     scene.traverse((m) => { if (m instanceof THREE.Mesh && m.userData.depth) { swapped.push([m, m.material]); m.material = m.userData.depth; } });
-    hidden.forEach((x) => (x.visible = false)); this.r.setRenderTarget(this.shadow); this.r.clear(); this.r.render(scene, s);
+    hidden.forEach((x) => (x.visible = false)); this.r.setRenderTarget(this.shadow); this.r.clear(); aimSun(step, 1.5); this.r.render(scene, s);
     hidden.forEach((x) => (x.visible = true)); swapped.forEach(([m, k]) => (m.material = k));
   }
   /** Planar reflection about the water plane tangent to the focus (exact on the flat map). */
-  private reflect(scene: THREE.Scene, cam: THREE.PerspectiveCamera, f: Frame, sea: THREE.Object3D) {
+  private reflect(scene: THREE.Scene, cam: THREE.PerspectiveCamera, f: Frame, sea: THREE.Object3D, due: boolean) {
     const on = this.quality === 2 && f.seaInView ? Math.max(f.flat > 0.98 ? 1 : 0, THREE.MathUtils.smoothstep(f.zoom, 0.2, 0.5)) * (f.flat > 0.02 && f.flat < 0.98 ? 0 : 1) : 0, u = this.shared;
-    u.uMirrorOn.value = on; if (!on) return;
+    u.uMirrorOn.value = on; if (!on || !due) return; this.glassAt = performance.now();
     const n = f.up, w = n.dot(f.focus) > 0 && f.flat < 0.5 ? SEA_LEVEL : SEA_LEVEL - 1, g = this.glass;
     const R = new THREE.Matrix4().set(1 - 2 * n.x * n.x, -2 * n.x * n.y, -2 * n.x * n.z, 2 * w * n.x, -2 * n.x * n.y, 1 - 2 * n.y * n.y, -2 * n.y * n.z, 2 * w * n.y, -2 * n.x * n.z, -2 * n.y * n.z, 1 - 2 * n.z * n.z, 2 * w * n.z, 0, 0, 0, 1);
     g.matrixWorld.multiplyMatrices(R, cam.matrixWorld); g.matrixWorldInverse.copy(g.matrixWorld).invert(); g.projectionMatrix.copy(cam.projectionMatrix); g.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
     (u.uMirrorP.value as THREE.Vector4).set(n.x, n.y, n.z, w); (u.uMirrorM.value as THREE.Matrix4).set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
     const eye = f.eye.clone(); (u.uEye.value as THREE.Vector3).copy(eye).applyMatrix4(R); (u.uClip.value as THREE.Vector4).set(n.x, n.y, n.z, -w - 0.0004);
-    sea.visible = this.sky.visible = false; this.r.setRenderTarget(this.mirror); this.r.setClearColor(0, 0); this.r.clear(); this.r.render(scene, g); sea.visible = this.sky.visible = true;
+    sea.visible = this.sky.visible = false; aim(g, this.mirror.height, 1.2); this.r.setRenderTarget(this.mirror); this.r.setClearColor(0, 0); this.r.clear(); this.r.render(scene, g); sea.visible = this.sky.visible = true;
     (u.uEye.value as THREE.Vector3).copy(eye); (u.uClip.value as THREE.Vector4).set(0, 0, 0, 1);
   }
-  render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, f: Frame, sea: THREE.Object3D, extras: THREE.Object3D[]) {
+  render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, f: Frame, sea: THREE.Object3D, extras: THREE.Object3D[], calm = false) {
     const r = this.r; r.autoClear = true;
     ((this.sky.material as THREE.ShaderMaterial).uniforms.uRay.value as THREE.Matrix4).multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse);
-    this.castShadows(scene, f, sea, extras); this.reflect(scene, cam, f, sea);
-    r.setRenderTarget(this.hdr); r.render(scene, cam);
+    const now = performance.now(), due = calm || now - this.sunAt >= KEEP, sun = due && (calm || this.turn !== 1 || this.sunAt < 0); this.turn = sun ? 1 : 0;
+    if (sun) { this.sunAt = now; this.castShadows(scene, f, sea, extras); }
+    this.reflect(scene, cam, f, sea, calm || (!sun && now - this.glassAt >= KEEP)); // when calm there is time to spare for both
+    aim(cam, this.hdr.height, 0.35); r.setRenderTarget(this.hdr); r.render(scene, cam);
     const ao = this.quality > 0; if (ao) {
       for (const m of [this.occlusion, this.denoise]) { m.uniforms.tDepth.value = this.hdr.depthTexture; m.uniforms.uInvP.value.copy(cam.projectionMatrixInverse); }
       this.occlusion.uniforms.uRadius.value = THREE.MathUtils.lerp(0.09, 0.04, f.zoom); this.occlusion.uniforms.uScale.value = cam.projectionMatrix.elements[5] / 2;

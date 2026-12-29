@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import geo from '../data/geo.json';
+import { unfilter } from '../predict';
+import { cut, Tiles } from './detail';
 import { LIGHT, NOISE, PLACE } from './glsl';
 import { MATERIAL } from './materials';
 
@@ -29,7 +31,7 @@ export async function loadField(url: string): Promise<Field> {
   if (!res.ok || !res.body) throw new Error(`No se pudo cargar el mapa (${res.status})`);
   const raw = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const N = FW * FH;
-  const ids = raw.subarray(0, N), dist = raw.subarray(N, 2 * N), coast = raw.subarray(2 * N, 3 * N), height = raw.subarray(3 * N);
+  const ids = raw.subarray(0, N), dist = raw.subarray(N, 2 * N), coast = raw.subarray(2 * N, 3 * N), height = raw.subarray(3 * N); for (const c of [dist, coast, height]) unfilter(c, FW);
   const index = (lon: number, lat: number) => {
     const x = Math.floor((((lon + 180) / 360) % 1 + 1) % 1 * FW);
     const y = Math.min(FH - 1, Math.max(0, Math.floor(((90 - lat) / 180) * FH)));
@@ -43,7 +45,7 @@ export async function loadField(url: string): Promise<Field> {
 }
 
 /** Marching squares over the border-distance field: every domain becomes a solid tile. */
-function buildShards(f: Field): THREE.BufferGeometry {
+function buildShards(f: Field) {
   const g: number[] = [], h: number[] = [], side: number[] = [], n: number[] = [], id: number[] = [], idx: number[] = [];
   const lonAt = (x: number) => ((x * STEP + 0.5) / FW) * Math.PI * 2 - Math.PI;
   const latAt = (y: number) => Math.PI / 2 - ((y * STEP + 0.5) / FH) * Math.PI;
@@ -90,23 +92,15 @@ function buildShards(f: Field): THREE.BufferGeometry {
       }
     }
   }
-  const out = new THREE.BufferGeometry();
-  const count = id.length;
-  out.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3)); // unused, sets the draw count
-  out.setAttribute('aGeo', new THREE.BufferAttribute(new Float32Array(g), 2));
-  out.setAttribute('aH', new THREE.BufferAttribute(new Uint8Array(h.map((v) => Math.round(v * 255))), 1, true));
-  out.setAttribute('aSide', new THREE.BufferAttribute(new Uint8Array(side), 1));
-  out.setAttribute('aN', new THREE.BufferAttribute(new Int8Array(n.map((v) => Math.round(v * 127))), 2, true));
-  out.setAttribute('aId', new THREE.BufferAttribute(new Uint8Array(id), 1));
-  out.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
-  return out;
+  const data = { aGeo: { a: new Float32Array(g), n: 2 }, aH: { a: new Uint8Array(h.map((v) => Math.round(v * 255))), n: 1 }, aSide: { a: new Uint8Array(side), n: 1 }, aN: { a: new Int8Array(n.map((v) => Math.round(v * 127))), n: 2 }, aId: { a: new Uint8Array(id), n: 1 } };
+  return cut(data, idx, (v) => id[v] + (id[v] === 41 ? 100 + Math.floor(((g[v * 2] + Math.PI) / (2 * Math.PI)) * 7.999) : 0));
 }
 
 export type Shared = Record<string, THREE.IUniform>;
 
-export function createPlanet(field: Field, relief: THREE.Texture, shared: Shared): THREE.Group {
+export function createPlanet(field: Field, relief: THREE.Texture, shared: Shared): { group: THREE.Group; sea: THREE.Mesh; land: Tiles } {
   const group = new THREE.Group();
-  const shards = new THREE.Mesh(buildShards(field), new THREE.ShaderMaterial({
+  const ground = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     uniforms: { ...shared, uRelief: { value: relief } },
     vertexShader: /* glsl */ `
@@ -196,8 +190,9 @@ export function createPlanet(field: Field, relief: THREE.Texture, shared: Shared
         col *= mix(1., .42, vS.w);
         gl_FragColor = vec4(aerial(col, vP), 1.);
       }`,
-  }));
-  shards.frustumCulled = false;
+  });
+  const land = new Tiles((d) => { const g = new THREE.BufferGeometry(); for (const [k, n] of [['aGeo', 2], ['aH', 1], ['aSide', 1], ['aN', 2], ['aId', 1]] as const) g.setAttribute(k, new THREE.BufferAttribute(d[k], n, k === 'aH' || k === 'aN')); return g; }, ground, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: ground.uniforms, vertexShader: ground.vertexShader, fragmentShader: 'void main() { gl_FragColor = vec4(1.); }' }), REL, REL, false);
+  for (const { data, idx } of buildShards(field).values()) land.add(data.aId.a[0], data, idx);
 
   // Inner sphere: molten gold under land, lacquered sea elsewhere.
   const grid = new THREE.BufferGeometry();
@@ -264,11 +259,9 @@ export function createPlanet(field: Field, relief: THREE.Texture, shared: Shared
       }`,
   }));
   sea.frustumCulled = false;
-  const land = shards.material as THREE.ShaderMaterial;
-  shards.userData.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: land.uniforms, vertexShader: land.vertexShader, fragmentShader: 'void main() { gl_FragColor = vec4(1.); }' });
-  sea.name = 'sea'; shards.name = 'shards';
-  group.add(sea, shards);
-  return group;
+  sea.name = 'sea'; land.group.name = 'shards';
+  group.add(sea, land.group);
+  return { group, sea, land };
 }
 
 export function fieldTexture(f: Field): THREE.DataTexture {

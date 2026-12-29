@@ -3,6 +3,7 @@ import geo from '../data/geo.json';
 import { DOMAINS } from '../data/domains';
 import { Actors, clearings, planStages } from './actors';
 import { MapCamera, place } from './camera';
+import type { Tiles } from './detail';
 import { STATE_W } from './glsl';
 import { GROUND } from './ground';
 import { paintMaterials } from './materials';
@@ -17,6 +18,8 @@ export const MOON = 42;
 const REVEAL = 1.3;
 /** Seconds the gold chips stay in the air after a zone is revealed. */
 const GLINT = 2;
+/** Milliseconds without a touch or a camera move after which the map draws 30 frames a second instead of all it can. */
+const REST = 2500;
 const MOON_AT = { lon: 47, lat: 50, r: 1.4 };
 const G = geo.domains as Record<string, { lon: number; lat: number; inner: number; radius: number; neighbors: number[] }>;
 
@@ -32,7 +35,7 @@ export class World {
   private stateTex: THREE.DataTexture;
   private shared: Shared;
   private field!: Field;
-  private moonYaw = -0.45; private moon!: THREE.Mesh; private moonDeck = new THREE.Matrix4(); private actors!: Actors; private landmarks!: LandmarkStage;
+  private moonYaw = -0.45; private moon!: THREE.Mesh; private moonDeck = new THREE.Matrix4(); private actors!: Actors; private landmarks!: LandmarkStage; private tiles: Tiles[] = [];
   private delay = new Float32Array(STATE_W);
   opened = new Set<number>();
   selected = 0; hovered = 0;
@@ -40,7 +43,9 @@ export class World {
   scatter = 1; assembled = false;
   onFrame: () => void = () => {};
   private pipe: Pipeline; quality: Quality; private sea!: THREE.Object3D; private chips!: THREE.Points; private seaInView = true; private frames = 0; private slow = 0; private glint = 0;
-  private last = 0; private time = 0; private raf = 0;
+  private last = 0; private time = 0; private raf = 0; private awake = 0; private resting = false;
+  /** Size of the stage, kept here because asking the page for it in the middle of a frame forces a new layout. */
+  private w = 1; private h = 1;
 
   constructor(private host: HTMLElement, private reduced: () => boolean, onUser: () => void) {
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -60,25 +65,27 @@ export class World {
     const t0 = performance.now(), log = (s: string) => console.debug(s, Math.round(performance.now() - t0));
     const [paint, field, relief] = await Promise.all([
       paintMaterials(this.renderer, this.quality === 2 ? 1024 : 512),
-      loadField('./geo/field.bin'),
+      loadField('./geo/terrain.bin'),
       new THREE.TextureLoader().loadAsync('./geo/relief.webp'),
     ]);
     this.field = field;
     relief.wrapS = THREE.RepeatWrapping; relief.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     this.shared.uField.value = fieldTexture(field);
     log('materials and map'); this.shared.uMatA.value = paint.a; this.shared.uMatB.value = paint.b;
-    const planet = createPlanet(field, relief, this.shared); this.sea = planet.getObjectByName('sea')!; this.chips = this.stars();
+    const planet = createPlanet(field, relief, this.shared); this.sea = planet.sea; this.chips = this.stars();
     const stages = planStages(field); this.actors = new Actors(field, this.shared, stages, this.quality === 2);
     const built = createMonuments(field, this.shared, this.quality === 2 ? 1 : 0.55, clearings(stages)); this.moon = createMoon(this.shared); this.landmarks = new LandmarkStage(built.models, this.shared, this.quality === 2, this.moon);
-    this.scene.add(this.pipe.sky, planet, built.mesh, this.landmarks.group, this.actors.group, this.moon, this.chips);
+    this.tiles = [planet.land, built.tiles];
+    this.scene.add(this.pipe.sky, planet.group, built.tiles.group, this.landmarks.group, this.actors.group, this.moon, this.chips);
     log('scene');
     const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host); this.resize(); await this.pipe.warm(this.scene, this.camera.cam); log('programs');
     document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.start()));
-    this.start();
+    for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove']) addEventListener(e, () => this.wake(), { passive: true, capture: true });
+    this.start(); for (const t of this.tiles) t.lighten();
   }
 
   /** True while workers still owe a landmark; the captures wait for it. */
-  get sculpting() { return this.landmarks.carving; }
+  get sculpting() { return this.landmarks.carving || this.tiles.some((t) => t.busy); }
 
   private stars() {
     // Battleworld has no stars; these are gold chips that fly off when a seal breaks and then burn out.
@@ -89,23 +96,26 @@ export class World {
   }
 
   private resize() {
-    const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return;
+    const w = this.host.clientWidth, h = this.host.clientHeight; if (!w || !h) return; this.w = w; this.h = h;
     const cap = [1, 1.5, 1.75][this.quality]; this.renderer.setPixelRatio(Math.min(devicePixelRatio, cap)); this.renderer.setSize(w, h); this.camera.resize(w, h);
     const s = this.renderer.getDrawingBufferSize(new THREE.Vector2()); this.pipe.setSize(s.x, s.y);
   }
-  start() { if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick); } }
+  /** Back to the full frame rate for a while. */
+  wake() { this.awake = Math.max(this.awake, performance.now() + REST); }
+  start() { this.wake(); if (!this.raf) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick); } }
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; }
 
   /** Opens domains, staggered so a batch fires one shard after another. */
   setOpened(next: Set<number>, instant = false) {
-    let i = 0; for (const n of next) if (!this.opened.has(n)) this.delay[n] = instant ? 0 : i++ * Math.min(0.15, 0.6 / next.size);
+    this.wake(); let i = 0; for (const n of next) if (!this.opened.has(n)) this.delay[n] = instant ? 0 : i++ * Math.min(0.15, 0.6 / next.size);
     if (i && !instant) this.glint = GLINT;
     this.opened = new Set(next);
     if (instant) for (const n of next) this.state[n * 4 + 1] = 1;
   }
 
   private tick = (now: number) => {
-    this.raf = requestAnimationFrame(this.tick);
+    this.raf = requestAnimationFrame(this.tick); if (this.camera.moving || this.scatter > 0 || this.glint > 0) this.wake();
+    this.resting = now > this.awake; if (this.resting && now - this.last < 30) return;
     const real = Math.min(1, (now - this.last) / 1000), dt = Math.min(0.05, real); this.last = now; this.time += dt;
     const still = this.reduced(), k = still ? 1 : 1 - Math.exp(-dt * 7);
     if (this.assembled) this.scatter = still ? 0 : Math.max(0, this.scatter - dt / 2.6);
@@ -135,9 +145,9 @@ export class World {
     const m = this.moonPoint(); this.moon.position.copy(m.p); this.moon.scale.setScalar(0.085 + (this.selected === MOON ? 0.006 : 0));
     this.moon.quaternion.copy(cam.quaternion); this.moonYaw += ((this.selected === MOON ? 0.12 + (still ? 0 : Math.sin(this.time * 0.25) * 0.06) : still ? -0.45 : -0.45 + Math.sin(this.time * 0.25) * 0.35) - this.moonYaw) * k; this.moon.rotateY(this.moonYaw); this.moon.rotateX(0.12 - Math.PI / 2);
     (this.moon.material as THREE.ShaderMaterial).uniforms.uFired.value = this.opened.has(MOON) ? 1 : 0;
-    this.moon.updateMatrixWorld(); this.moonDeck.copy(this.moon.matrixWorld); this.moon.scale.multiplyScalar(MOON_SCALE); this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moonDeck); this.flash(); this.landmarks.update(dt, still, c.view, this.selected, this.opened, cam.position, c.flat);
-    if (this.frames++ % 12 === 0) { this.seaInView = false; for (let i = 0; i < 35 && !this.seaInView; i++) { const g = c.pick((((i % 7) + 0.5) / 7) * this.host.clientWidth, ((Math.floor(i / 7) + 0.5) / 5) * this.host.clientHeight); if (g && this.field.at(...g) === 0) this.seaInView = true; } }
-    this.pipe.render(this.scene, cam, { eye: cam.position, key, focus: c.focus, up: c.up, dist: c.dist, zoom: c.view.zoom, flat: c.flat, seaInView: this.seaInView }, this.sea, [this.moon, this.chips]);
+    this.moon.updateMatrixWorld(); this.moonDeck.copy(this.moon.matrixWorld); this.moon.scale.multiplyScalar(MOON_SCALE); this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moonDeck, c.flat, this.state); this.flash(); this.landmarks.update(dt, still, c.view, this.selected, this.opened, cam.position, c.flat, this.state); for (const t of this.tiles) t.update(cam.position, c.flat, this.state);
+    if (this.frames++ % 12 === 0) { this.seaInView = false; for (let i = 0; i < 35 && !this.seaInView; i++) { const g = c.pick((((i % 7) + 0.5) / 7) * this.w, ((Math.floor(i / 7) + 0.5) / 5) * this.h); if (g && this.field.at(...g) === 0) this.seaInView = true; } }
+    this.pipe.render(this.scene, cam, { eye: cam.position, key, focus: c.focus, up: c.up, dist: c.dist, zoom: c.view.zoom, flat: c.flat, seaInView: this.seaInView }, this.sea, [this.moon, this.chips], this.resting);
     this.adapt(now);
     this.onFrame();
   };
@@ -150,7 +160,7 @@ export class World {
   private lastNow = 0;
   private adapt(now: number) {
     const ms = now - this.lastNow; this.lastNow = now; if (this.frames < 90 || ms > 400) return;
-    this.slow = this.slow * 0.97 + ms * 0.03; if (this.slow > 30 && this.quality > 0) { this.quality = (this.quality - 1) as Quality; this.slow = 0; this.frames = 0; this.actors.fine = this.landmarks.fine = false; this.pipe.setQuality(this.quality); this.resize(); }
+    this.slow = this.slow * 0.97 + (this.resting ? ms / 2 : ms) * 0.03; if (this.slow > 30 && this.quality > 0) { this.quality = (this.quality - 1) as Quality; this.slow = 0; this.frames = 0; this.actors.fine = this.landmarks.fine = false; this.pipe.setQuality(this.quality); this.resize(); }
   }
   private moonPoint() {
     const f = this.camera.flat, m = place(MOON_AT.lon, MOON_AT.lat, MOON_AT.r + (this.reduced() ? 0 : Math.sin(this.time * 0.5) * 0.012), f);
@@ -162,17 +172,17 @@ export class World {
     const a = anchorOf(n), f = this.camera.flat, q = n === MOON ? this.moonPoint() : place(a.lon, a.lat, a.r, f), cam = this.camera.cam;
     const facing = f > 0.6 || (n === MOON ? !this.occluded(q.p) : q.u.dot(cam.position.clone().sub(q.p).normalize()) > 0.32);
     const v = q.p.clone().project(cam);
-    return { x: ((v.x + 1) / 2) * this.host.clientWidth, y: ((1 - v.y) / 2) * this.host.clientHeight, visible: facing && v.z < 1 };
+    return { x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h, visible: facing && v.z < 1 };
   }
   /** Where to look to see the scene of a domain up close. */
   sceneView(n: number) { if (n === MOON) return { lon: MOON_AT.lon, lat: MOON_AT.lat - 2.3, alt: MOON_AT.r - 1.13, zoom: 1.05 }; const s = this.actors.stage(n); return { lon: s.lon, lat: s.lat + s.c * 28, alt: s.up + s.c * 0.5, zoom: Math.min(1.5, Math.log(0.36 / s.c) / 1.966) }; }
   /** Reports what the cast does, louder the bigger it looks and from the side where it stands. Null keeps the scenes mute. */
   listen(hear: ((cue: SceneCue, gain: number, pan: number) => void) | null) {
-    if (this.actors) this.actors.onCue = hear && ((n, name, cue) => { const at = this.castTags(n).find((t) => t.name === name); if (!at) return; const x = (at.x / this.host.clientWidth) * 2 - 1, away = Math.max(0, Math.abs(x) - 1); hear(cue, Math.min(1, Math.max(0, (at.size / cue.h - 12) / 130)) * Math.max(0, 1 - away * 2), Math.max(-0.8, Math.min(0.8, x * 0.8))); });
+    if (this.actors) this.actors.onCue = hear && ((n, name, cue) => { const at = this.castTags(n).find((t) => t.name === name); if (!at) return; const x = (at.x / this.w) * 2 - 1, away = Math.max(0, Math.abs(x) - 1); hear(cue, Math.min(1, Math.max(0, (at.size / cue.h - 12) / 130)) * Math.max(0, 1 - away * 2), Math.max(-0.8, Math.min(0.8, x * 0.8))); });
   }
   /** Screen positions above the heads of a domain's cast; size is a figure's height in pixels. */
   castTags(n: number) {
-    if (!this.actors) return []; const cam = this.camera.cam, W = this.host.clientWidth, H = this.host.clientHeight, px = (p: THREE.Vector3) => { const v = p.clone().project(cam); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H }; };
+    if (!this.actors) return []; const cam = this.camera.cam, W = this.w, H = this.h, px = (p: THREE.Vector3) => { const v = p.clone().project(cam); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H }; };
     return this.actors.tags(n).map((t) => { let p: THREE.Vector3; if (n === MOON) p = t.deck.applyMatrix4(this.moonDeck); else { const q = place(t.lon, t.lat, 1 + (t.h - 0.25) * REL + this.state[n * 4], this.camera.flat); p = q.p.addScaledVector(q.u, t.up); } const c = n === MOON ? this.actors.stage(n).c * this.moon.scale.x / MOON_SCALE : this.actors.stage(n).c; return { name: t.name, ...px(p), size: (c / (p.distanceTo(cam.position) * 2 * Math.tan((cam.fov * Math.PI) / 360))) * H }; });
   }
   private occluded(p: THREE.Vector3) {

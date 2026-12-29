@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { Delivery, Order } from './figures.worker';
+import { indexOf } from './detail';
+import type { Level } from './lighten';
 import type { Baked } from './sculpt';
 
 /** A few workers that sculpt figures on request. Callers offer work only while `idle` is positive. */
@@ -17,9 +19,9 @@ export class Studio {
   order(o: Order) { this.free.pop()?.postMessage(o); }
 }
 
-export function figureGeometry(b: Baked): THREE.BufferGeometry {
+export function figureGeometry(b: Baked & { levels?: Level[] }): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.nor, 4, true)); g.setAttribute('aColor', new THREE.BufferAttribute(b.col, 4, true));
   g.setAttribute('aPar', new THREE.BufferAttribute(b.par, 4, true)); g.setAttribute('aBones', new THREE.BufferAttribute(b.bone, 4)); g.setAttribute('aWeights', new THREE.BufferAttribute(b.wei, 4, true));
-  g.setIndex(new THREE.BufferAttribute(b.idx, 1)); return g;
+  g.setIndex(indexOf(b.idx, b.pos.length / 3)); g.userData.levels = b.levels; return g;
 }

@@ -1,5 +1,5 @@
 // Bakes the planet: domain ids, border distances and relief.
-//   public/geo/field.bin   gzip of [ids u8][border distance u8][signed coast u8][height u8] at FW x FH
+//   public/geo/terrain.bin gzip of [ids u8][border distance u8][signed coast u8][height u8] at FW x FH; all but the ids filtered (src/predict.ts)
 //   public/geo/relief.webp grayscale relief at 4096 x 2048
 //   src/data/geo.json      centroid, extent and neighbours per domain
 import { gzipSync } from 'node:zlib';
@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { fbm, ridged, noise } from './noise.ts';
 import { LAND, ALLOW, WATER, SEEDS, TERRAIN, WALL_HALF, wallLat } from './layout.ts';
 import { fromPercent, toPercent, toSphere } from '../src/projection.ts';
+import { filter } from '../src/predict.ts';
 
 const FW = 1280, FH = 640, SS = 2, W = FW * SS, H = FH * SS;
 const DMAX = 0.12; // radians encoded in the 8-bit distance channel
@@ -170,7 +171,8 @@ for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
   out[3*N + i] = Math.round(relief(k, dirs[h0*3], dirs[h0*3+1], dirs[h0*3+2], db) * 255);
 }
 mkdirSync('public/geo', { recursive: true });
-writeFileSync('public/geo/field.bin', gzipSync(out, { level: 9 }));
+for (let c = 1; c < 4; c++) out.set(filter(out.subarray(c * N, (c + 1) * N), FW), c * N);
+writeFileSync('public/geo/terrain.bin', gzipSync(out, { level: 9 }));
 console.timeEnd('field');
 
 console.time('relief');
