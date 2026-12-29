@@ -10,6 +10,7 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [sessions/2026-12-27-01-setup.md](sessions/2026-12-27-01-setup.md): creación del proyecto desde el template.
 - [sessions/2026-12-27-02-textures-cast-publish.md](sessions/2026-12-27-02-textures-cast-publish.md): texturas, personajes animados y publicación.
 - [sessions/2026-12-28-03-repo-support-links.md](sessions/2026-12-28-03-repo-support-links.md): repositorio público y enlaces de apoyo, redes y código.
+- [sessions/2026-12-28-04-plate-button-publish.md](sessions/2026-12-28-04-plate-button-publish.md): botón con aspecto de dominio y publicación del sitio.
 
 ## Archivo
 (vacío)
