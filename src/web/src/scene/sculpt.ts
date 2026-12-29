@@ -5,7 +5,7 @@
 export type V3 = [number, number, number];
 export type Sdf = (x: number, y: number, z: number) => number;
 /** How a surface answers to light; the numbers are read by the cast shader. */
-export const SKIN = 0, SUIT = 1, CLOTH = 2, LEATHER = 3, STEEL = 4, HAIR = 5, FUR = 6, STONE = 7, GEM = 8, EYE = 9, GLOW = 10, BONE = 11, FX = 12;
+export const SKIN = 0, SUIT = 1, CLOTH = 2, LEATHER = 3, STEEL = 4, HAIR = 5, FUR = 6, STONE = 7, GEM = 8, EYE = 9, GLOW = 10, BONE = 11, FX = 12, GLASS = 13;
 
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };

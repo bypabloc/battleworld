@@ -1,0 +1,6 @@
+// Sculpts every figure outside the browser: node tests/sculpt.mjs. Prints failures, slowest builds and triangle counts.
+import { createServer } from 'vite';
+const v = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' }), { SCENES } = await v.ssrLoadModule('/src/scene/cast.ts'), { build } = await v.ssrLoadModule('/src/scene/figures.ts'), { Sculpt } = await v.ssrLoadModule('/src/scene/sculpt.ts'), rows = []; let bad = 0;
+for (const [n, s] of Object.entries(SCENES)) for (const l of s.cast) for (const fine of [false, true]) { const t = performance.now(); try { const k = new Sculpt(); k.row = 0; build(k, l, fine); const b = k.bake(); if (b.pos.some((x) => !Number.isFinite(x))) throw new Error('not finite'); rows.push([Math.round(performance.now() - t), n, l.name, fine ? 'fine' : 'light', b.idx.length / 3]); } catch (e) { bad++; console.log('FAIL', n, l.name, fine, e.stack.split('\n').slice(0, 3).join(' | ')); } }
+rows.sort((a, b) => b[0] - a[0]); console.log(rows.slice(0, 6).map((r) => r.join(' ')).join('\n')); for (const f of ['light', 'fine']) { const t = rows.filter((r) => r[3] === f).map((r) => r[4]); console.log(f, 'triangles max', Math.max(...t), 'mean', Math.round(t.reduce((a, b) => a + b) / t.length)); }
+await v.close(); process.exit(bad ? 1 : 0);

@@ -1,13 +1,13 @@
 import { LIGHT, NOISE, PLACE } from './glsl';
 import { MAT, MATERIAL } from './materials';
 import { REL } from './planet';
-import { BONE, CLOTH, EYE, FUR, FX, GEM, GLOW, HAIR, LEATHER, SKIN, STEEL, STONE, SUIT } from './sculpt';
+import { BONE, CLOTH, EYE, FUR, FX, GEM, GLASS, GLOW, HAIR, LEATHER, SKIN, STEEL, STONE, SUIT } from './sculpt';
 
 /**
  * Shading for the cast: three-bone skinning, cloth sway, and one response to light per kind of surface.
  * vL and vB are the position and normal the figure was sculpted with, so detail sticks to the moving body.
  */
-const VARY = 'varying vec3 vN, vP, vL, vB; varying vec4 vC; varying vec3 vK; flat varying float vDim, vMat;';
+const VARY = 'varying vec3 vP, vL; centroid varying vec3 vN, vB, vK; centroid varying vec4 vC; flat varying float vDim, vMat;';
 
 export const figureVertex = (bones: number) => /* glsl */ `
   ${PLACE} attribute vec4 aColor, aPar, aBones, aWeights; uniform sampler2D uBones; uniform mat4 uMoonM; uniform float uTime; ${VARY}
@@ -25,12 +25,19 @@ export const figureVertex = (bones: number) => /* glsl */ `
     gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
   }`;
 
+/** Shadow pass: everything but glass blocks the sun. */
+export const FIGURE_DEPTH = /* glsl */ `precision highp float; ${VARY} void main() { if (vMat > ${GLASS - 0.5}) discard; gl_FragColor = vec4(1.); }`;
+
 export const FIGURE_FRAG = /* glsl */ `
   precision highp float; ${NOISE}${LIGHT}${MATERIAL}${VARY}
   void main() {
     if (dot(vec4(vP, 1.), uClip) < 0.) discard;
     int K = int(vMat + .5); vec3 V = normalize(uEye - vP), N = normalize(vN), O = normalize(vB + 1e-5); if (dot(N, V) < 0.) N = -N;
     if (K == ${GLOW} || K == ${FX}) { float f = pow(max(0., dot(N, V)), K == ${FX} ? 1.4 : .5); gl_FragColor = vec4(aerial((vC.rgb + .02) * (.35 + vC.a * vC.a * 3.4) * (.45 + .75 * f) * mix(1., .42, vDim), vP), 1.); return; }
+    if (K == ${GLASS}) { // only its rim and the sun's reflection are drawn; the rest lets the face through
+      vec3 R = reflect(-V, N); float rim = pow(1. - max(0., dot(N, V)), 2.), shine = smoothstep(.93, .97, dot(R, uKey));
+      if (rim < .42 && shine < .3) discard; gl_FragColor = vec4(aerial(mix(vC.rgb * .35, vec3(1.), min(1., shine)) + vC.rgb * rim * .5, vP), 1.); return;
+    }
     // The screen-space frame turns slopes measured on the sculpted body into slopes on the posed one.
     vec3 dx = dFdx(vP), dy = dFdy(vP), lx = dFdx(vL), ly = dFdy(vL), ex = cross(dy, N), ey = cross(N, dx);
     float det = dot(dx, ex), size = sqrt((dot(dx, dx) + dot(dy, dy)) / max(1e-14, dot(lx, lx) + dot(ly, ly))); det = abs(det) < 1e-16 ? 1e-16 : det;
@@ -48,7 +55,7 @@ export const FIGURE_FRAG = /* glsl */ `
     else if (K == ${BONE}) { layer = ${MAT.porcelain}.; freq = 3.; bump = .2; rough = .4; sss = .25; grain = .2; }
     alb = mix(vec3(dot(alb, vec3(.2126, .7152, .0722))), alb, .74); // pigments, not plastic
     vec3 w = pow(abs(O), vec3(4.)); w /= w.x + w.y + w.z; Surf m = triplanar(vL, w, freq, layer);
-    vec3 g = m.g * bump; vec3 M = normalize(N + (dot(g, lx) * ex + dot(g, ly) * ey) / det * size);
+    vec3 g = m.g * bump, tilt = (dot(g, lx) * ex + dot(g, ly) * ey) / det * size; tilt *= min(1., .9 / max(1e-4, length(tilt))); vec3 M = normalize(N + tilt * smoothstep(.12, .5, dot(N, V))); M = normalize(M + V * max(0., .2 - dot(M, V))); // bounded: at the outline the frame falls apart
     alb *= mix(1., m.val, grain); rough = clamp(rough + (m.rough - .6) * .35, .06, 1.);
     float cre = vK.x, ao = cre * mix(1., m.ao, .6), sh = sunlight(vP, N), nl = dot(M, uKey);
     if (K == ${SKIN}) { float mottle = fbm3(vL * 42., 3); alb *= mix(vec3(.93, .86, .84), vec3(1.05, 1.03, 1.02), mottle); alb = mix(alb * vec3(.72, .42, .36), alb, smoothstep(.1, .8, cre)); rough = mix(.62, .42, smoothstep(.35, .75, mottle)); }
@@ -65,7 +72,7 @@ export const FIGURE_FRAG = /* glsl */ `
       vec3 T = normalize((lx.z * ex + ly.z * ey) / det * size + N * (fbm3(vL * vec3(90., 90., 8.), 2) - .4) * .5 + 1e-5), H = normalize(uKey + V); float a = dot(T, H), b = dot(normalize(T + N * .22), H);
       col += SUN * (pow(sqrt(max(0., 1. - a * a)), 90.) * .16 + pow(sqrt(max(0., 1. - b * b)), 24.) * alb * .9) * smoothstep(-.1, .5, dot(N, uKey)) * sh * ao;
     }
-    float edge = 1. - max(0., dot(M, V)); col += (alb * .8 + .02) * sheen * pow(edge, 3.) * (.5 + SUN * max(0., nl * .5 + .5) * sh * .5) * ao;
+    col = min(col, vec3(mix(3., .9, smoothstep(.35, .12, dot(N, V))))); float edge = 1. - max(0., dot(M, V)); col += (alb * .8 + .02) * sheen * pow(edge, 3.) * (.5 + SUN * max(0., nl * .5 + .5) * sh * .5) * ao;
     col += (vC.rgb + .02) * vC.a * vC.a * 2.3;
-    gl_FragColor = vec4(aerial(col * mix(1., .42, vDim), vP), 1.);
+    col = min(col, vec3(5.)); gl_FragColor = vec4(aerial(col * mix(1., .42, vDim), vP), 1.);
   }`;

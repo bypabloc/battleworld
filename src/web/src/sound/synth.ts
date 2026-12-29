@@ -1,4 +1,4 @@
-import type { Look } from '../scene/cast';
+import { powOf, type Look, type Pow } from '../scene/cast';
 
 /** Things the interface does. */
 export type UiCue = 'on' | 'off' | 'enter' | 'tick' | 'hover' | 'type' | 'open' | 'close' | 'select' | 'sealed' | 'break' | 'breakAll' | 'mend' | 'unroll' | 'roll' | 'zoomIn' | 'zoomOut' | 'approach';
@@ -70,7 +70,8 @@ export class Synth {
 
   // ---- scenes ----
   scene({ k, by, to, h }: SceneCue, gain: number, pan: number) {
-    this.aim(gain, pan); const heavy = Math.min(2.2, h * (by.build === 'bulk' ? 1.15 : by.build === 'dino' ? 1.3 : 1)), hold = by.hold?.[0], blade = !!hold && ['sword', 'axe', 'claws', 'spear'].includes(hold), gun = hold === 'gun', bow = hold === 'bow', robot = by.mat === 'metal' && !!by.mask;
+    this.aim(gain, pan); const heavy = Math.min(2.2, h * (by.build === 'bulk' ? 1.15 : by.build === 'dino' ? 1.3 : 1)), hold = by.hold?.[0], blade = !!hold && ['sword', 'axe', 'claws', 'spear', 'trident', 'bolt'].includes(hold), gun = hold === 'gun', bow = hold === 'bow', robot = by.mat === 'metal' && !!by.mask, pow = powOf(by), special = pow !== 'energy' && pow !== 'bullet' && pow !== 'arrow';
+    if (special && (k === 'charge' || k === 'launch' || k === 'beam')) return this.power(pow, k);
     if (k === 'step') {
       const g = 0.09 * heavy ** 1.4; this.tone({ f: rand(88, 104) / heavy, f1: 42 / heavy, d: 0.07 * heavy, g }); this.hiss({ kind: 'lowpass', f: rand(900, 1500) / heavy, d: 0.045, g: g * 0.7 });
       if (by.mat === 'metal') this.ring(rand(520, 640) / heavy, [1, 1.7, 2.9], 0.09, g * 0.3); if (by.build === 'dino') this.hiss({ kind: 'lowpass', f: 220, d: 0.25, g: 0.3 });
@@ -79,6 +80,7 @@ export class Synth {
     if (k === 'swing') { this.hiss({ f: (blade ? 2600 : 900) / heavy, f1: (blade ? 900 : 300) / heavy, q: blade ? 2.2 : 1.2, d: 0.16 * heavy, g: 0.34, a: 0.05 }); if (blade) this.ring(rand(2300, 2700), [1, 1.48], 0.22, 0.035, 0.02); }
     if (k === 'hit' || k === 'block') {
       const s = stuffOf(to ?? by), atk = by.atk ?? 'punch', ranged = atk === 'orb' || atk === 'beam';
+      if (k === 'hit' && ranged && special) return this.impact(pow, s);
       if (k === 'block') { if (to?.shield) { this.ring(rand(410, 450), [1, 1.51, 2.32, 3.4, 4.7], 0.95, 0.2); this.hiss({ f: 4200, q: 0.8, d: 0.04, g: 0.26 }); } else this.body(s, 0.8, 0.24); return; }
       if (ranged && !gun && !bow) { this.hiss({ kind: 'lowpass', f: 2600, f1: 160, d: 0.34, g: 0.42 }); this.tone({ f: 170, f1: 38, d: 0.3, g: 0.42 }); if (!burns(by)) for (let i = 0; i < 4; i++) this.hiss({ f: rand(2500, 5000), q: 5, d: 0.03, g: 0.3, t: 0.04 + i * rand(0.03, 0.05) }); return; }
       this.body(s, Math.max(0.8, heavy), atk === 'smash' ? 0.55 : 0.4);
@@ -105,6 +107,39 @@ export class Synth {
       else this.growl(rand(78, 105) / Math.sqrt(h), 62, 0.75, 0.26, 17);
     }
   }
+  /** A power gathering in the hand, then leaving it: every kind has its own voice. */
+  private power(p: Pow, k: 'charge' | 'launch' | 'beam') {
+    const long = k === 'beam', go = k !== 'charge';
+    switch (p) {
+      case 'web': if (!go) { this.china(1500, 0.05); break; } this.hiss({ kind: 'highpass', f: 3200, f1: 7000, d: 0.05, g: 0.4, a: 0.002 }); this.hiss({ f: 5200, f1: 1500, q: 2.4, d: 0.34, g: 0.34, t: 0.02 }); this.tone({ type: 'triangle', f: 950, f1: 260, d: 0.13, g: 0.12 }); break; // a squirt and a line paying out
+      case 'optic': if (!go) { this.tone({ f: 420, f1: 1250, d: 0.06, g: 0.11, a: 0.24 }); break; } this.tone({ type: 'square', f: 1100, f1: 190, d: 0.12, g: 0.13, a: 0.002 }); this.drone(74, [1, 2.01, 3.98], 0.5, 0.1); this.hiss({ f: 1700, q: 0.8, d: 0.5, g: 0.2, a: 0.02 }); break;
+      case 'fire': this.hiss({ f: go ? 420 : 260, f1: go ? 1500 : 700, q: 0.6, d: long ? 0.62 : 0.4, g: go ? 0.46 : 0.2, a: go ? 0.04 : 0.2 }); if (go) { this.tone({ f: 120, f1: 62, d: 0.4, g: 0.24 }); for (let i = 0; i < 9; i++) this.hiss({ kind: 'highpass', f: rand(1800, 3600), d: 0.018, g: rand(0.08, 0.24), t: 0.05 + i * rand(0.03, 0.065) }); } break;
+      case 'lightning': for (let i = 0; i < (go ? 13 : 5); i++) this.hiss({ kind: 'highpass', f: rand(1500, 5200), d: rand(0.012, 0.04), g: go ? rand(0.18, 0.46) : 0.12, t: i * rand(0.025, 0.05), a: 0.001 }); if (go) { this.drone(100, [1, 2, 4.02], 0.42, 0.08); this.tone({ f: 95, f1: 40, d: 0.4, g: 0.3 }); } break;
+      case 'psychic': for (const [f, t] of [[620, 0], [655, 0.02], [930, 0.08]]) this.tone({ f: go ? f * 1.5 : f, f1: go ? f * 0.8 : f * 1.5, d: go ? 0.62 : 0.2, g: 0.11, t, a: 0.12 }); if (go) this.tone({ f: 58, d: 0.5, g: 0.24, a: 0.1 }); break; // two notes beating inside the head
+      case 'magnet': this.drone(55, [1, 1.02, 2.97], go ? 0.5 : 0.26, go ? 0.13 : 0.07); if (go) for (let i = 0; i < 5; i++) this.ring(rand(380, 900), [1, 1.6, 2.7], 0.3, 0.07, 0.05 + i * 0.07); break;
+      case 'sonic': if (!go) { this.hiss({ f: 380, f1: 900, q: 1.4, d: 0.05, g: 0.16, a: 0.3 }); break; } this.tone({ type: 'sawtooth', f: 132, f1: 58, d: 0.75, g: 0.3, a: 0.02 }); this.tone({ f: 44, f1: 29, d: 0.8, g: 0.46 }); this.hiss({ f: 620, f1: 240, q: 0.7, d: 0.7, g: 0.42, a: 0.02 }); break;
+      case 'ice': this.ring(go ? 1500 : 2100, [1, 1.52, 2.33, 3.1], 0.5, 0.12); if (go) this.hiss({ f: 6500, f1: 2600, q: 1.2, d: 0.32, g: 0.22 }); break;
+      case 'magic': (go ? [784, 988, 1175, 1568] : [392, 494, 587]).forEach((f, i) => this.tone({ type: 'triangle', f, f1: f * 1.02, d: 0.42, g: 0.1, t: i * 0.055, a: 0.01 })); if (go) this.hiss({ f: 1300, f1: 5200, q: 2.2, d: 0.42, g: 0.17, a: 0.06 }); break;
+      case 'bomb': if (!go) { for (let i = 0; i < 3; i++) this.china(1900, 0.08, i * 0.07); break; } this.hiss({ f: 700, f1: 320, q: 1.2, d: 0.2, g: 0.26, a: 0.03 }); this.tone({ f: 1500, f1: 480, d: 0.62, g: 0.12, a: 0.03 }); this.hiss({ kind: 'highpass', f: 4200, d: 0.5, g: 0.07 }); break; // thrown, whistling, fuse lit
+      case 'spark': for (let i = 0; i < (go ? 12 : 4); i++) { const t = i * rand(0.022, 0.045); this.hiss({ kind: 'highpass', f: rand(2600, 6000), d: 0.022, g: go ? 0.3 : 0.12, t, a: 0.001 }); if (go) this.tone({ f: rand(900, 2600), f1: rand(400, 900), d: 0.06, g: 0.06, t }); } if (go) this.tone({ f: 420, f1: 1900, d: 0.26, g: 0.1 }); break;
+      case 'light': [440, 660, 1320].forEach((f, i) => this.tone({ f: f * (go ? 1 : 0.5), f1: f * (go ? 1.01 : 1), d: go ? 0.6 : 0.12, g: 0.13 / (1 + i * 0.6), a: go ? 0.02 : 0.24 })); if (go) this.hiss({ kind: 'highpass', f: 5000, d: 0.5, g: 0.08, a: 0.05 }); break;
+      case 'hair': this.hiss({ f: 500, f1: go ? 2100 : 900, q: 1, d: 0.3, g: go ? 0.4 : 0.16, a: 0.08 }); if (go) this.hiss({ kind: 'highpass', f: 2400, d: 0.05, g: 0.42, t: 0.3, a: 0.002 }); break; // swish, then the lash
+      default: if (!go) this.tone({ type: 'square', f: 240, f1: 900, d: 0.05, g: 0.06, a: 0.2 }); else for (const t of [0, 0.09]) { this.tone({ type: 'square', f: 1400, f1: 170, d: 0.12, g: 0.14, t, a: 0.001 }); this.hiss({ f: 2400, f1: 600, q: 1, d: 0.1, g: 0.26, t }); }
+    }
+  }
+  private impact(p: Pow, s: Stuff) {
+    const thud = (g: number, f = 160) => { this.tone({ f, f1: 38, d: 0.26, g }); this.hiss({ kind: 'lowpass', f: 1800, f1: 160, d: 0.24, g: g * 0.8 }); };
+    if (p === 'web') { this.hiss({ kind: 'lowpass', f: 1500, f1: 420, d: 0.1, g: 0.5, a: 0.002 }); this.hiss({ f: 3000, q: 3, d: 0.14, g: 0.16, t: 0.03 }); this.tone({ f: 230, f1: 110, d: 0.09, g: 0.26 }); }
+    else if (p === 'bomb') { thud(0.6, 110); this.hiss({ kind: 'lowpass', f: 3200, f1: 110, d: 0.8, g: 0.6 }); for (let i = 0; i < 6; i++) this.hiss({ f: rand(700, 2200), q: 2, d: 0.05, g: 0.18, t: 0.15 + i * 0.07 }); }
+    else if (p === 'psychic') { this.tone({ f: 900, f1: 130, d: 0.5, g: 0.2 }); this.tone({ f: 938, f1: 134, d: 0.5, g: 0.2 }); thud(0.24, 90); }
+    else if (p === 'magic' || p === 'light' || p === 'ice') { thud(0.32); this.ring(p === 'ice' ? 1700 : 880, [1, 1.5, 2.25, 3.4], 0.7, 0.1); }
+    else if (p === 'lightning' || p === 'spark') { thud(0.3); for (let i = 0; i < 8; i++) this.hiss({ kind: 'highpass', f: rand(2200, 5200), d: 0.025, g: 0.3, t: i * rand(0.02, 0.05), a: 0.001 }); }
+    else if (p === 'magnet') { thud(0.3); for (let i = 0; i < 4; i++) this.ring(rand(300, 760), [1, 1.5, 2.4, 3.6], 0.4, 0.12, i * 0.045); }
+    else if (p === 'hair') { this.hiss({ kind: 'highpass', f: 1900, d: 0.05, g: 0.44, a: 0.001 }); this.body(s, 1, 0.26); }
+    else { thud(p === 'sonic' ? 0.58 : 0.44, p === 'sonic' ? 95 : 170); if (p === 'fire') this.hiss({ f: 900, f1: 380, q: 0.6, d: 0.5, g: 0.3 }); if (s === 'metal') this.ring(rand(280, 340), [1, 1.52, 2.44], 0.4, 0.1); }
+  }
+  /** A held chord of saws, for anything that keeps flowing. */
+  private drone(f: number, ratios: number[], d: number, g: number) { for (const m of ratios) this.tone({ type: 'sawtooth', f: f * m, f1: f * m * 1.05, d, g: g / m ** 0.6, a: 0.03 }); }
   /** A nonsense syllable: a buzz shaped by the two resonances of a vowel. */
   private voice(f: number, d: number, g: number, robot: boolean) {
     const v = VOWELS[Math.floor(Math.random() * VOWELS.length)], s = this.t0, o = this.ctx.createOscillator(); o.type = robot ? 'square' : 'sawtooth'; o.frequency.setValueAtTime(f * 1.06, s); o.frequency.linearRampToValueAtTime(f * rand(0.86, 1), s + d); const e = this.env(g, s, 0.018, d);

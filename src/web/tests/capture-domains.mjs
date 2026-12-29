@@ -25,7 +25,7 @@ for (const [n, name] of list) {
     return location.hash.slice(2);
   }, [n, mode === 'research']);
   await p.waitForTimeout(900);
-  if (mode === 'stills') { mkdirSync(out, { recursive: true }); const png = await p.screenshot(); cells.push(await sharp(png).resize(450, 300).toBuffer()); continue; }
+  if (mode === 'stills') { mkdirSync(out, { recursive: true }); const png = await p.screenshot(); await sharp(png).jpeg({ quality: 90 }).toFile(`${out}/d${String(n).padStart(2, '0')}.jpg`); cells.push(await sharp(png).resize(450, 300).toBuffer()); continue; }
   const dir = `../../research/domains/${slug}/images`; if (!existsSync(`../../research/domains/${slug}`)) { console.log('sin carpeta', slug); continue; }
   mkdirSync(dir, { recursive: true });
   const frames = [];
