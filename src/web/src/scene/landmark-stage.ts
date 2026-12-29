@@ -16,13 +16,18 @@ import { REL, type Shared } from './planet';
 interface Prop { at: Placement; mesh: THREE.Mesh; parts: THREE.Matrix4[]; up: THREE.Vector3; born: { value: number } }
 interface Model { levels: (THREE.BufferGeometry | null)[]; asked: number; far: number }
 const VERT = /* glsl */ `
-  ${PLACE} attribute vec4 aColor, aPar, aRig; uniform vec4 uAt; uniform float uId, uBorn, uTime, uGrain[16]; uniform mat4 uBase, uPart[${PARTS}]; ${VARY} varying vec3 vB; varying mat3 vM; varying float vAo; ${LINEAR}
+  ${PLACE} attribute vec4 aColor, aPar, aRig; uniform vec4 uAt; uniform float uId, uBorn, uTime, uFaulty, uGrain[16]; uniform mat4 uBase, uPart[${PARTS}]; ${VARY} varying vec3 vB; varying mat3 vM; varying float vAo; ${LINEAR}
   void main() {
     vec4 s = stateOf(uId, 0.); float t = clamp((s.y - .5) / .5, 0., 1.), grow = t * (1. + sin(t * PI) * .22) * uBorn;
     mat3 F; vec3 p = place(uAt.xy, 1. + (mix(.25 + (uAt.z - .25) * .22, uAt.z, s.y) - .25) * ${REL} + s.x, F);
     mat4 A = uPart[int(aRig.x + .5)]; float w = aRig.z / 255.; if (w > .001) { mat4 B = uPart[int(aRig.y + .5)]; A = A * (1. - w) + B * w; }
     mat4 M = uBase * A; vec3 q = (M * vec4(position, 1.)).xyz; vP = p + F * (q * grow); mat3 R = mat3(normalize(M[0].xyz + 1e-9), normalize(M[1].xyz + 1e-9), normalize(M[2].xyz + 1e-9)); vM = F * R; vN = vM * normal;
-    vMat = floor(aPar.y + .5); vC = lin(aColor); vC.a *= 1. - aPar.z / 255. * .22 * (.5 + .5 * sin(uTime * 2.4 + uId)); vAo = aPar.x / 255.; vDim = s.w; vL = q; vB = position * uAt.w * uGrain[int(vMat)]; vUv2 = vB.xy;
+    vMat = floor(aPar.y + .5); vC = lin(aColor); vC.a *= 1. - aPar.z / 255. * .22 * (.5 + .5 * sin(uTime * 2.4 + uId));
+    if (uFaulty > .5 && vC.a > .3) { // failing lamps: five samples a second at most, so it never flashes more than three times
+      float slot = floor(uTime / 1.7), burst = step(.4, fract(sin(slot * 12.99) * 43758.5)), dead = step(.86, fract(sin(slot * 78.23) * 9631.7)), k = fract(sin(floor(uTime * 5.) * 39.35) * 24634.6);
+      vC *= mix(1., .06, max(dead, burst * step(.5, k))) * (.86 + .14 * sin(uTime * 9.));
+    }
+    vAo = aPar.x / 255.; vDim = s.w; vL = q; vB = position * uAt.w * uGrain[int(vMat)]; vUv2 = vB.xy;
     gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
   }`;
 
@@ -34,7 +39,7 @@ export class LandmarkStage {
     const blank = new THREE.BufferGeometry(), frag = solidFrag(true), grain = { value: FREQ };
     for (const at of placements) {
       const parts = Array.from({ length: PARTS }, () => new THREE.Matrix4()), born = { value: 0 }, base = new THREE.Matrix4().compose(new THREE.Vector3(at.x, at.y, at.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(at.rx, at.ry, at.rz, 'ZYX')), new THREE.Vector3().setScalar(at.s));
-      const uniforms = { ...shared, uAt: { value: new THREE.Vector4(at.lon, at.lat, at.h, at.k) }, uId: { value: at.n }, uBase: { value: base }, uPart: { value: parts }, uBorn: born, uGrain: grain };
+      const uniforms = { ...shared, uAt: { value: new THREE.Vector4(at.lon, at.lat, at.h, at.k) }, uId: { value: at.n }, uBase: { value: base }, uPart: { value: parts }, uBorn: born, uFaulty: { value: at.faulty && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0 }, uGrain: grain };
       const mesh = new THREE.Mesh(blank, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader: VERT, fragmentShader: frag })); mesh.userData.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader: VERT, fragmentShader: 'void main() { gl_FragColor = vec4(1.); }' });
       mesh.frustumCulled = false; mesh.visible = false; this.group.add(mesh); const c = Math.cos(at.lat);
       this.props.push({ at, mesh, parts, born, up: new THREE.Vector3(c * Math.sin(at.lon), Math.sin(at.lat), c * Math.cos(at.lon)) }); if (!this.models.has(at.name)) this.models.set(at.name, { levels: [null, null], asked: -1, far: 9 });

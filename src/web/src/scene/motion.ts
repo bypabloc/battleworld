@@ -42,4 +42,19 @@ const hover = (lift: number, roll: number, rate: number): Motion => (t, m) => { 
 const glide = hover(0.03, 0.12, 0.9);
 /** Two shuttles circle the skull, banking into the turn; one flies high and the other low. */
 const shuttles: Motion = (t, m) => { for (const [i, R, H, w, tilt] of [[1, 0.82, 0.34, 0.32, 0.22], [2, 0.95, -0.3, -0.21, -0.14]]) { const a = t * w + i * 2.3; m[i].makeRotationFromEuler(E.set(0, w > 0 ? -0.45 : 0.45, a + (w > 0 ? PI : 0), 'ZYX')).setPosition(cos(a) * R, 0.05 + sin(a) * R * 0.95, H + tilt * sin(a + 0.6)); } };
-export const MOTION: Record<string, Motion> = { knowhere: shuttles, rex, tripod, plume, jet: glide, thinker: hover(0.035, 0.03, 0.9), biplane: (t, m) => { glide(t, m); m[1].copy(m[0]).multiply(A.makeRotationY(t * 23)); } };
+/** The diamond turns and floats; its splinters circle it on two tilted tracks, one each way. */
+const heart: Motion = (t, m) => {
+  m[1].makeRotationZ(t * 0.75).setPosition(0, 0, 0.05 * sin(t * 1.2));
+  for (let i = 0; i < 6; i++) { const w = i % 2 ? -0.62 : 0.85, a = t * w + i * 1.047, R = i % 2 ? 0.33 : 0.27; m[i + 2].makeRotationFromEuler(E.set(0.35 * sin(t + i), 0.3, t * 1.6 + i)).setPosition(cos(a) * R, sin(a) * R, 0.05 * sin(t * 1.2) + (i % 2 ? -0.09 : 0.09) + 0.1 * sin(a + i)); }
+};
+/** The lamp spins inside two rings that tumble about different axes. */
+const beacon: Motion = (t, m) => { m[1].makeRotationFromEuler(E.set(0.3, 0, t * 0.9)); m[3].makeRotationFromEuler(E.set(1.2 + t * 0.35, 0.25, 0)); m[2].makeRotationFromEuler(E.set(0.35, 0, -t * 0.55)); };
+/** Straw balls cross the town with the wind, in gusts and hops: along the street, behind the houses and in front of them. */
+const LANES = [[-0.8, 0.075, 11, 0.3, -1.2, 0.015], [-0.245, 0.09, 17, 0.62, -1.9, 0.015], [-1.68, 0.095, 15, 0.86, -1.9, 0.05]]; // lane, radius, seconds, start, first x, sway
+const tumble: Motion = (t, m) => {
+  LANES.forEach(([lane, r, period, at, from, sway], i) => {
+    const u = fract(t / period + at), x = from + (1.9 - from) * (u + 0.022 * sin(u * 25)), y = lane + sway * sin(u * 9 + i * 2) - (i ? 0 : 0.26 * step(0.93, 1.1, x)), hop = Math.abs(sin(u * 19 + i)) ** 0.8 * r * (0.7 + 0.6 * sin(u * 7 + i)), s = r * 2 * step(0, 0.05, u) * (1 - step(0.95, 1, u));
+    m[i + 1].makeRotationFromEuler(E.set(0.35 * sin(u * 8 + i), x / r, 0)).scale(X.setScalar(Math.max(1e-4, s))).setPosition(x, y, r * 0.95 + hop - 0.02 * (x * x + y * y));
+  });
+};
+export const MOTION: Record<string, Motion> = { tumbleweed: tumble, heart, beacon,  knowhere: shuttles, rex, tripod, plume, jet: glide, thinker: hover(0.035, 0.03, 0.9), biplane: (t, m) => { glide(t, m); m[1].copy(m[0]).multiply(A.makeRotationY(t * 23)); } };

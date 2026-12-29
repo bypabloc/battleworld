@@ -1,7 +1,7 @@
 import { LIGHT, NOISE, PLACE } from './glsl';
 import { MAT, MATERIAL } from './materials';
 import { REL } from './planet';
-import { BONE, CLOTH, EYE, FUR, FX, GEM, GLASS, GLOW, HAIR, LEATHER, SKIN, STEEL, STONE, SUIT } from './sculpt';
+import { BONE, CLOTH, CRAG, EYE, FUR, FX, GEM, GLASS, GLOW, HAIR, LEATHER, SKIN, STEEL, STONE, SUIT } from './sculpt';
 
 /**
  * Shading for the cast: three-bone skinning, cloth sway, and one response to light per kind of surface.
@@ -26,7 +26,7 @@ export const figureVertex = (bones: number) => /* glsl */ `
   }`;
 
 /** Shadow pass: everything but glass blocks the sun. */
-export const FIGURE_DEPTH = /* glsl */ `precision highp float; ${VARY} void main() { if (vMat > ${GLASS - 0.5}) discard; gl_FragColor = vec4(1.); }`;
+export const FIGURE_DEPTH = /* glsl */ `precision highp float; ${VARY} void main() { if (abs(vMat - ${GLASS}.) < .5) discard; gl_FragColor = vec4(1.); }`;
 
 export const FIGURE_FRAG = /* glsl */ `
   precision highp float; ${NOISE}${LIGHT}${MATERIAL}${VARY}
@@ -43,6 +43,7 @@ export const FIGURE_FRAG = /* glsl */ `
     float det = dot(dx, ex), size = sqrt((dot(dx, dx) + dot(dy, dy)) / max(1e-14, dot(lx, lx) + dot(ly, ly))); det = abs(det) < 1e-16 ? 1e-16 : det;
     float layer = ${MAT.cloth}., freq = 9., bump = .5, rough = .6, metal = 0., sss = 0., sheen = 0., grain = .35; vec3 alb = vC.rgb;
     if (K == ${SKIN}) { layer = ${MAT.hide}.; freq = 13.; bump = .16; rough = .5; grain = .1; }
+    else if (K == ${CRAG}) { layer = ${MAT.rock}.; freq = 5.; bump = .75; rough = .72; grain = .4; }
     else if (K == ${SUIT}) { freq = 20.; bump = .22; rough = .5; sheen = .35; grain = .14; }
     else if (K == ${CLOTH}) { freq = 15.; bump = .4; rough = .86; sss = .3; sheen = .8; grain = .22; }
     else if (K == ${LEATHER}) { layer = ${MAT.hide}.; freq = 10.; bump = .8; rough = .42; grain = .5; }
@@ -58,6 +59,9 @@ export const FIGURE_FRAG = /* glsl */ `
     vec3 g = m.g * bump, tilt = (dot(g, lx) * ex + dot(g, ly) * ey) / det * size; tilt *= min(1., .9 / max(1e-4, length(tilt))); vec3 M = normalize(N + tilt * smoothstep(.12, .5, dot(N, V))); M = normalize(M + V * max(0., .2 - dot(M, V))); // bounded: at the outline the frame falls apart
     alb *= mix(1., m.val, grain); rough = clamp(rough + (m.rough - .6) * .35, .06, 1.);
     float cre = vK.x, ao = cre * mix(1., m.ao, .6), sh = sunlight(vP, N), nl = dot(M, uKey);
+    if (K == ${CRAG}) { // weathered hide: long folds crossed by fine cracks
+      float fold = abs(fbm3(vL * vec3(34., 34., 20.), 3) - .5), pit = fbm3(vL * 95., 2); alb *= mix(.42, 1., smoothstep(.0, .05, fold)) * mix(.72, 1.12, pit); alb = mix(alb * vec3(.55, .4, .5), alb, smoothstep(.15, .85, cre)); rough = mix(.85, .55, pit);
+    }
     if (K == ${SKIN}) { float mottle = fbm3(vL * 42., 3); alb *= mix(vec3(.93, .86, .84), vec3(1.05, 1.03, 1.02), mottle); alb = mix(alb * vec3(.72, .42, .36), alb, smoothstep(.1, .8, cre)); rough = mix(.62, .42, smoothstep(.35, .75, mottle)); }
     if (K == ${EYE}) { float c = -O.y, a = atan(O.z, O.x); vec3 iris = vC.rgb * (.7 + .7 * vnoise(vec3(a * 9., c * 30., 1.))); alb = mix(vec3(.72, .68, .64), iris, smoothstep(.845, .87, c)); alb = mix(alb, iris * .2, smoothstep(.03, .0, abs(c - .86))); alb = mix(alb, vec3(.004), smoothstep(.955, .967, c)); alb *= mix(.45, 1., smoothstep(.75, .1, O.z)); ao = 1.; }
     if (K == ${STEEL}) { float wear = fbm3(vL * 26. + 4., 4); rough = clamp(rough + (wear - .45) * .5, .14, .7); alb = mix(alb * .5, alb, smoothstep(.25, .7, cre)); alb = max(alb, vec3(.035)); }

@@ -43,6 +43,24 @@ function skull(b: Block) {
   b.add(mirror(ell([0.15, -0.26, 0.54], [0.045, 0.03, 0.045])), 0.01, lit('#58f2d2', 1, { pulse: 1 }));
 }
 
+/** Armoured hand at the wrist c: `f` is where the fingers point, `palm` the way the palm looks; s is 1 on the giant's left. */
+function grip(b: Block, t: Titan, c: V3, s: number, f: number[], palm: number[], open: boolean) {
+  const unit = (v: number[]) => { const l = hypot(...v); return v.map((q) => q / l) as V3; }, z = unit(f), d = palm[0] * z[0] + palm[1] * z[1] + palm[2] * z[2], y = unit(palm.map((v, i) => d * z[i] - v)), x: V3 = [y[1] * z[2] - y[2] * z[1], y[2] * z[0] - y[0] * z[2], y[0] * z[1] - y[1] * z[0]];
+  const turn: V3 = [atan2(y[2], z[2]), Math.asin(clamp(-x[2], -1, 1)), atan2(x[1], x[0])], K = 1.32, k = (v: number[]) => v.map((q) => q * K), put = (form: Form, h: number, o: Look) => b.add(at(form, c, turn), h, o), joints: Form[] = [], plates: Form[] = [], knuckles: Form[] = [];
+  // Each finger is a chain of three bones; every bone carries its own plate and the joints stay bare.
+  const chain = (p: V3, bones: [V3, number][], r: number) => bones.forEach(([w, l], i) => { const q = p.map((v, j) => v + w[j] * l) as V3, on = (e: number, g: number) => [...k(p.map((v, j) => v + (q[j] - v) * e)), g * K]; joints.push(tube([on(0, r * 0.84), on(1, r * 0.8)], 0)); plates.push(tube([on(0.2, r * (1.04 - i * 0.05)), on(i === 2 ? 0.95 : 0.8, r * (0.98 - i * 0.07))], 0)); p = q; });
+  for (let i = 0; i < 4; i++) {
+    const e = -s * (1.5 - i) * 0.0275, l = [0.047, 0.054, 0.05, 0.039][i], lean = open ? -s * (1.5 - i) * 0.11 : 0, bend = open ? [0.12 + i * 0.03, 0.4 + i * 0.05, 0.62 + i * 0.05] : [1.38, 3.02, 4.3];
+    chain([e, 0.002, 0.1 - abs(i - 1.2) * 0.004], bend.map((a, j) => [[sin(lean) * cos(a), -sin(a), cos(lean) * cos(a)], l * [1, 0.76, 0.6][j]] as [V3, number]), 0.0152 - (i === 3 ? 0.0018 : 0)); knuckles.push(ell(k([e, 0.012, 0.1]) as V3, k([0.0145, 0.012, 0.0145]) as V3));
+  }
+  const thumb: V3[] = open ? [[-s * 0.036, -0.01, 0.028], [-s * 0.07, -0.022, 0.058], [-s * 0.096, -0.027, 0.092], [-s * 0.107, -0.031, 0.122]] : [[-s * 0.036, -0.012, 0.03], [-s * 0.056, -0.04, 0.062], [-s * 0.034, -0.072, 0.09], [-s * 0.002, -0.08, 0.093]];
+  chain(thumb[0], thumb.slice(1).map((q, i) => { const v = q.map((a, j) => a - thumb[i][j]) as V3; return [unit(v), hypot(...v)]; }), 0.0172);
+  const slab = join(0.012 * K, box(k([0, 0, 0.055]) as V3, k([0.05, 0.02, 0.05]) as V3, 0.018 * K, -0.1), ell(k([-s * 0.03, -0.014, 0.034]) as V3, k([0.026, 0.019, 0.036]) as V3), ell(k([s * 0.034, -0.01, 0.04]) as V3, k([0.018, 0.017, 0.04]) as V3), ell([0, 0, 0], 0.036 * K));
+  put(join(0.004, open ? carve(0.01, slab, ell(k([0, -0.04, 0.066]) as V3, k([0.026, 0.022, 0.028]) as V3)) : slab, ...joints), 0.0078, steel(dark(t.suit, 0.75))); put(join(0, ...plates), 0.0068, steel(t.main));
+  put(relief(box(k([0, 0.021, 0.056]) as V3, k([0.043, 0.009, 0.036]) as V3, 0.008 * K, -0.12), (e) => 0.004 * seam(e, 0.0275 * K, 0.004)), 0.0075, steel(t.main)); put(join(0, ...knuckles), 0.007, steel(t.trim));
+  if (open) { put(ell(k([0, -0.02, 0.066]) as V3, k([0.021, 0.008, 0.021]) as V3), 0.0065, lit(t.light)); put(hoop(k([0, -0.022, 0.066]) as V3, 0.026 * K, 0.0048 * K, 1), 0.0062, steel(t.trim)); }
+}
+
 interface Titan { main: string; suit: string; trim: string; light: string; arms: [V3, V3][]; girth?: number }
 /** Heroic body shared by the giants: muscled suit, plated chest, flared gauntlets and boots, jointed fingers. */
 function titan(b: Block, t: Titan, open: boolean[] = [false, false]) {
@@ -64,11 +82,7 @@ function titan(b: Block, t: Titan, open: boolean[] = [false, false]) {
   t.arms.forEach(([e, h], i) => {
     const s = i ? 1 : -1, d = h.map((v, j) => v - e[j]), L = hypot(...d), u = d.map((v) => v / L), p = (k: number, x = 0, y = 0, z = 0) => [e[0] + d[0] * k + x, e[1] + d[1] * k + y, e[2] + d[2] * k + z] as V3;
     b.add(join(0.006, drum(p(0.12), p(0.86), 0.1, 0.068), ell(e, [0.068, 0.075, 0.068])), 0.0125, steel((x, y, z) => { const k = ((x - e[0]) * u[0] + (y - e[1]) * u[1] + (z - e[2]) * u[2]) / L; return mixed(t.main, '#000000', 0.55 * max(seam(k - 0.3, 0.9, 0.025), seam(k - 0.72, 0.9, 0.025))); })); b.add(join(0, drum(p(0.1), p(0.17), 0.112, 0.108), drum(p(0.82), p(0.88), 0.077, 0.074)), 0.0095, steel(t.trim));
-    // Hand in its own frame: fingers along z, palm to -y.
-    const pitch = Math.asin(clamp(-u[1], -1, 1)), roll = atan2(u[0], u[2]), hand: Form[] = [box([0, 0, 0.045], [0.05, 0.028, 0.055], 0.02)];
-    for (let f = 0; f < 4; f++) { const x = (f - 1.5) * 0.026, l = [0.052, 0.062, 0.058, 0.045][f]; hand.push(open[i] ? tube([[x, 0, 0.09, 0.0145], [x * 1.25, -0.008, 0.09 + l, 0.0135], [x * 1.35, -0.026, 0.085 + l * 1.8, 0.011]], 0.004) : tube([[x, 0.004, 0.09, 0.0165], [x, -0.036, 0.112, 0.0155], [x, -0.056, 0.074, 0.0145]], 0.004)); }
-    hand.push(tube(open[i] ? [[-s * 0.045, -0.01, 0.04, 0.017], [-s * 0.085, -0.03, 0.08, 0.015], [-s * 0.095, -0.036, 0.115, 0.012]] : [[-s * 0.045, -0.015, 0.03, 0.017], [-s * 0.04, -0.056, 0.07, 0.015], [-s * 0.005, -0.068, 0.082, 0.013]], 0.006));
-    b.add(at(join(0.008, ...hand), p(1), [pitch, roll, 0]), 0.0078, steel(dark(t.main, 0.8))); if (open[i]) b.add(at(ell([0, -0.026, 0.045], [0.028, 0.01, 0.028]), p(1), [pitch, roll, 0]), 0.0065, lit(t.light));
+    grip(b, t, p(1), s, open[i] ? [0, 0.12, 1] : u, open[i] ? u : [-s, -0.25, 0], open[i]);
   });
 }
 /** Stern human face for the giants, centred on the origin and one head high. */
@@ -117,7 +131,7 @@ function thinker(b: Block) {
   b.add(mirror(join(0, ...range(3).map((i) => ell([0.5, -0.2 + i * 0.07, 0.485], [0.02, 0.02, 0.014])))), 0.008, lit('#7affc0', 0.9)); b.add(join(0.02, limb([0, 0.04, -0.08], [0, 0.04, -0.34], 0.14, 0.012)), 0.018, { mat: MAT.plaster, color: (_x, _y, z) => [...mixed('#fff2a0', '#ff5a18', smooth(-0.1, -0.28, z)), 1], glow: 1, pulse: 1 });
   // Small arms, gripping the rests, and dangling boots.
   b.add(mirror(tube([[0.33, -0.06, 0.37, 0.05], [0.44, -0.17, 0.45, 0.042], [0.49, -0.25, 0.485, 0.036]], 0.02)), 0.0125, { mat: MAT.cloth, color: purple }); b.add(mirror(join(0.01, ell([0.5, -0.29, 0.485], [0.042, 0.045, 0.03]), ...range(4).map((i) => tube([[0.472 + i * 0.019, -0.32, 0.485, 0.012], [0.472 + i * 0.019, -0.355, 0.465, 0.011], [0.474 + i * 0.018, -0.35, 0.43, 0.01]])))), 0.0072, skin(flesh));
-  b.add(mirror(tube([[0.13, -0.22, 0.3, 0.06], [0.14, -0.36, 0.26, 0.055], [0.14, -0.38, 0.1, 0.045]], 0.02)), 0.0125, { mat: MAT.cloth, color: purple }); b.add(mirror(join(0.02, drum([0.14, -0.38, 0.02], [0.14, -0.38, 0.13], 0.052, 0.06), ell([0.145, -0.42, 0.02], [0.05, 0.09, 0.034]))), 0.0105, steel(gold));
+  b.add(mirror(tube([[0.13, -0.2, 0.33, 0.06], [0.15, -0.44, 0.345, 0.057], [0.16, -0.575, 0.325, 0.056], [0.16, -0.6, 0.1, 0.044]], 0.02)), 0.0125, { mat: MAT.cloth, color: purple }); b.add(mirror(join(0.02, drum([0.16, -0.6, 0.02], [0.16, -0.6, 0.13], 0.052, 0.06), ell([0.165, -0.64, 0.02], [0.05, 0.09, 0.034]))), 0.0105, steel(gold));
 }
 
 /** Cosmic egg: veined cocoon torn open over a lit core, held by roots and bound by an X of iron. */
@@ -249,14 +263,39 @@ function plume(b: Block) {
   for (let i = 0; i < 5; i++) b.add(relief(join(0.25, ell([0, 0, 0], 0.62), ...range(9).map((j) => { const a = j * 2.4 + i, z = 0.9 - j * 0.21, r = Math.sqrt(max(0, 1 - z * z)); return ell([cos(a) * r * 0.6, sin(a) * r * 0.6, z * 0.55], 0.34 + 0.08 * sin(j * 3 + i)); })), (x, y, z) => 0.03 * wave(x * 7 + i, y * 7, z * 7), 0.06), 0.075, { mat: MAT.plaster, color: (_x, _y, z) => [...mixed(i % 2 ? '#8a7a70' : '#6d625c', '#ff7a2a', smooth(-0.2, -0.9, z) * 0.7), smooth(-0.4, -1, z) * 0.45], rig: i + 1 });
   for (let i = 0; i < 4; i++) b.add(relief(ell([0, 0, 0], [0.8, 0.9, 0.7]), (x, y, z) => 0.1 * wave(x * 5 + i, y * 5, z * 5), 0.1), 0.16, lit('#ff8a2a', 1, { rig: i + 6, pulse: 1 }));
 }
+/** Ball of dry straw about the origin, half a unit in radius; `carveModel` makes three rolling copies. */
+function tumbleweed(b: Block) {
+  const rnd = (n: number) => { const v = sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
+  for (let c = 0; c < 3; c++) b.add(join(0, ...range(13).flatMap((j) => {
+    const i = j * 3 + c, R = 0.29 + 0.2 * rnd(i + 0.3), off = (rnd(i + 0.7) - 0.5) * 0.3, r = Math.sqrt(R * R - off * off), a0 = rnd(i + 0.1) * 6.3, turn: V3 = [rnd(i + 0.4) * 6.3, rnd(i + 0.5) * 3.2, rnd(i + 0.6) * 6.3];
+    const p = range(8).map((q) => { const a = a0 + q * 0.62, w = r * (1 + 0.16 * sin(q * 2.3 + i)); return [cos(a) * w, sin(a) * w, off + 0.05 * sin(q * 1.7 + i * 2), 0.02 - q * 0.0009]; }), e = p[4], k = 1.32;
+    return [at(tube(p, 0), [0, 0, 0], turn), at(limb([e[0], e[1], e[2]], [e[0] * k - 0.04, e[1] * k + 0.05, e[2] * k + 0.03], 0.018, 0.012), [0, 0, 0], turn)];
+  })), 0.0135, { mat: MAT.plaster, color: ['#d9b56c', '#b98f4c', '#8f6a38'][c] });
+}
+/** Bipyramid of n flat sides: half width a, half height c. */
+const facet = (n: number, a: number, c: number): Form => { const N = range(n).map((i) => [cos((i + 0.5) * 2 * PI / n), sin((i + 0.5) * 2 * PI / n)]), L = hypot(a, c), w = a / cos(PI / n); return Object.assign((x: number, y: number, z: number) => (max(...N.map(([e, f]) => x * e + y * f)) * c + abs(z) * a - a * c) / L, { lo: [-w, -w, -c] as V3, hi: [w, w, c] as V3 }); };
+/** Red diamond that turns over the lair (part 1) with six splinters around it (2-7), all about the origin. */
+function heart(b: Block) {
+  b.add(facet(6, 0.15, 0.34), 0.0095, { mat: MAT.crystal, color: (x, y, z) => mixed(odd(atan2(y, x)) ? '#ff2a44' : '#c4102c', '#ff9aa4', smooth(0.2, 0.34, abs(z)) * 0.7), glow: 0.62, pulse: 1, rig: 1 });
+  for (let i = 0; i < 6; i++) b.add(facet(4, 0.03 + (i % 3) * 0.006, 0.075 + (i % 2) * 0.025), 0.0058, { mat: MAT.crystal, color: i % 2 ? '#ff4a5e' : '#a01030', glow: 0.5, rig: i + 2 });
+}
+const odd = (a: number) => (Math.floor(((a + PI) / PI) * 3) % 2 + 2) % 2;
+/** Beacon of the golden city: a lamp of lit panes in a gilt lattice (part 1) inside two gimbal rings (2, 3), about the origin. */
+function beacon(b: Block) {
+  const rib = (x: number, y: number, z: number) => max(seam(atan2(y, x), PI / 5, 0.07 / max(0.25, hypot(x, y) / 0.16)), seam(Math.asin(clamp(z / 0.16, -1, 1)), PI / 6, 0.07));
+  b.add(relief(ell([0, 0, 0], 0.16), (x, y, z) => -0.008 * rib(x, y, z), 0.01), 0.0075, { mat: MAT.metal, color: (x, y, z) => { const r = rib(x, y, z), odd = (Math.floor((atan2(y, x) + PI) / (PI / 5)) + Math.floor((Math.asin(clamp(z / 0.16, -1, 1)) + PI) / (PI / 6))) % 2; return r > 0.4 ? [...rgb('#b8842a'), 0] : [...rgb(odd ? '#fff0b8' : '#ffb23a'), odd ? 0.95 : 0.6]; }, rig: 1 });
+  b.add(join(0, mirror(limb([0, 0, 0.16], [0, 0, 0.27], 0.014)), limb([0, 0, -0.27], [0, 0, -0.16], 0.014)), 0.008, steel('#e8b848', { rig: 2 }));
+  for (const [R, r, q] of [[0.28, 0.022, 2], [0.41, 0.028, 3]]) { b.add(hoop([0, 0, 0], R, r, 1), 0.0105, steel('#f0c14a', { rig: q })); b.add(join(0, ...range(4).map((i) => ell([cos(i * PI / 2) * R, 0, sin(i * PI / 2) * R], r * 1.6))), 0.0095, steel('#8a7ad0', { rig: q })); }
+}
 /** Heat ray hanging one unit down from the muzzle. */
 const ray = (b: Block) => { b.add(limb([0, 0, 0], [0, 0, -1], 0.014, 0.026), 0.014, lit('#ff4a24', 1, { rig: 9, pulse: 1 })); };
 
-const MODELS: Record<string, (b: Block) => void> = { ultron, skull, sentinel, devourer, armour, thinker, egg, spire, gauntlet, beetle, jet, hammer, biplane, rex, drake, pub, plume, knowhere };
+const MODELS: Record<string, (b: Block) => void> = { ultron, skull, sentinel, devourer, armour, thinker, egg, spire, gauntlet, beetle, jet, hammer, biplane, rex, drake, pub, plume, knowhere, heart, beacon, tumbleweed };
 /** Dearest first, so the workers finish together. */
-export const NAMES = ['knowhere', 'pub', 'spire', 'thinker', 'rex', 'devourer', 'armour', 'sentinel', 'drake', 'ultron', 'egg', 'biplane', 'skull', 'gauntlet', 'tripod', 'jet', 'plume', 'hammer', 'beetle'];
+export const NAMES = ['knowhere', 'pub', 'spire', 'thinker', 'rex', 'devourer', 'armour', 'sentinel', 'drake', 'ultron', 'egg', 'biplane', 'skull', 'gauntlet', 'tripod', 'jet', 'plume', 'hammer', 'beetle', 'beacon', 'tumbleweed', 'heart'];
 export function carveModel(name: string, coarse: number): Carved {
   const make = (f: (b: Block) => void) => { const b = new Block(coarse); f(b); return b.bake(); };
+  if (name === 'tumbleweed') { const ball = make(tumbleweed); return fuse([1, 2, 3].flatMap((i) => ball.map((p) => ({ ...p, rig: new Uint8Array(p.ao.length * 3).map((_, q) => (q % 3 ? 0 : i)) })))); }
   if (name !== 'tripod') return fuse(make(MODELS[name]));
   const legs = [thigh, shin].map(make); return fuse([...make(machine), ...make(ray), ...legs.flatMap((l, j) => range(3).flatMap((i) => l.map((p) => ({ ...p, rig: p.rig!.map((v, q) => (q % 3 ? v : 3 + j * 3 + i)) }))))]);
 }
