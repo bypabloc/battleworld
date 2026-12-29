@@ -53,6 +53,7 @@ vec3 env(vec3 r, float rough) {
   return c + vec3(1.15, 1.02, .84) * smoothstep(mix(.92, .3, rough), mix(.985, 1.3, rough), dot(r, uKey));
 }
 vec3 pbr(vec3 alb, float metal, float rough, vec3 N, vec3 V, float ao, float sh, float sss, vec3 P) {
+  alb = max(alb, vec3(1e-4)); // edge samples extrapolate below zero, and pow() turns that into NaN
   float nl = max(0., dot(N, uKey)), nv = max(.02, dot(N, V)), f = max(0., dot(N, uFill)), s = dot(N, uSky) * .5 + .5;
   vec3 F0 = mix(vec3(.04), alb, metal), H = normalize(uKey + V);
   float a = max(.03, rough * rough), a2 = a * a, nh = max(0., dot(N, H)), d = nh * nh * (a2 - 1.) + 1.;

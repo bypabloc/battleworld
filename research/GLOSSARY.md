@@ -10,3 +10,6 @@ Definiciones en lenguaje simple, con un ejemplo cuando aplica. Máx. 80 término
 - **PBR (render basado en física):** cada material define cuánto refleja y qué tan rugoso es, y la luz se calcula igual para todos. Ejemplo: rugosidad 0,2 se ve como metal pulido y 0,9 como tela.
 - **Bloom:** halo de luz alrededor de lo muy brillante. Ejemplo: aquí solo brilla lo que supera 1,7 veces el blanco normal, como la lava.
 - **Caché DNS negativa:** un router recuerda por un rato que una dirección "no existe". Ejemplo: el subdominio nuevo tardó unos 30 minutos en verse desde una red que lo consultó antes de crearse.
+- **Número (#):** cada revista de una serie de cómics. Ejemplo: *Planet Hulk* #1-5 son cinco revistas.
+- **Tomo:** libro que reúne varios números de una serie. Ejemplo: *Thors* junta los números 1 a 4.
+- **Nivel de detalle:** el mismo objeto guardado en versión ligera y fina, según la distancia. Ejemplo: la cabeza de Knowhere usa 126 000 triángulos de lejos y 640 000 de cerca.

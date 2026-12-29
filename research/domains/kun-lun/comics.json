@@ -1,0 +1,27 @@
+{
+  "checked": "2026/12/29",
+  "start": "Master of Kung Fu (2015)",
+  "comics": [
+    {
+      "title": "Master of Kung Fu (1973)",
+      "kind": "original",
+      "writer": "Doug Moench",
+      "date": "1973",
+      "why": "La serie clásica de Shang-Chi. Es muy larga; solo hace falta si te gusta el personaje.",
+      "url": "https://en.wikipedia.org/wiki/Master_of_Kung_Fu",
+      "status": "tercero"
+    },
+    {
+      "title": "Master of Kung Fu (2015)",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Haden Blackman",
+      "artist": "Dalibor Talajic",
+      "date": "2015-05",
+      "why": "Una película de kung-fu en cómic: Shang-Chi, vagabundo y fugitivo, entrena a unos marginados para el gran torneo.",
+      "collected": "Master of Kung Fu: Battleworld",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

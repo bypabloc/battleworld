@@ -1,0 +1,40 @@
+{
+  "checked": "2026/12/29",
+  "start": "1602",
+  "comics": [
+    {
+      "title": "1602",
+      "issues": "#1-8",
+      "kind": "original",
+      "writer": "Neil Gaiman",
+      "artist": "Andy Kubert",
+      "date": "2003",
+      "why": "Los héroes de Marvel nacen cuatro siglos antes, en la Inglaterra isabelina. Se entiende sin leer nada antes.",
+      "url": "https://en.wikipedia.org/wiki/Marvel_1602",
+      "status": "tercero"
+    },
+    {
+      "title": "1602: Witch Hunter Angela",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Marguerite Bennett y Kieron Gillen",
+      "artist": "Stephanie Hans",
+      "date": "2015-06",
+      "why": "Angela y Serah cazan brujas en esa misma Inglaterra, con versiones teatrales de otros héroes.",
+      "collected": "1602: Witch Hunter Angela",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars Journal (The Arrowhead)",
+      "issues": "#1",
+      "kind": "secret-wars-2015",
+      "writer": "Prudence Shen",
+      "artist": "Ramon Bachs",
+      "date": "2015-05",
+      "why": "Relato corto ambientado en este dominio, dentro de la revista de historias breves del evento.",
+      "url": "https://www.cbr.com/secret-wars-journal-1/",
+      "status": "por confirmar"
+    }
+  ]
+}

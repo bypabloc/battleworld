@@ -1,0 +1,40 @@
+{
+  "checked": "2026/12/29",
+  "start": "Armor Wars (1987)",
+  "comics": [
+    {
+      "title": "Armor Wars (1987)",
+      "issues": "Iron Man #225 y siguientes",
+      "kind": "original",
+      "writer": "David Michelinie",
+      "artist": "Bob Layton",
+      "date": "1987",
+      "why": "Tony Stark descubre que otros usan su tecnología y sale a quitársela, cueste lo que cueste.",
+      "url": "https://en.wikipedia.org/wiki/Armor_Wars",
+      "status": "tercero"
+    },
+    {
+      "title": "Armor Wars (2015)",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "James Robinson",
+      "artist": "Marcio Takara",
+      "date": "2015-06",
+      "why": "Una enfermedad obliga a todos a vivir dentro de armaduras. Alguien mata a quien sabía la verdad, y James Rhodes investiga.",
+      "collected": "Armor Wars: Warzones",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/armor-wars/1",
+      "status": "tercero"
+    },
+    {
+      "title": "Armor Wars #1/2",
+      "kind": "secret-wars-2015",
+      "writer": "James Robinson",
+      "artist": "Mark Bagley",
+      "date": "2015-05",
+      "why": "Relato corto que acompaña a la serie de 2015.",
+      "collected": "Armor Wars: Warzones",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

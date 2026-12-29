@@ -1,0 +1,30 @@
+{
+  "checked": "2026/12/29",
+  "start": "Thors",
+  "comics": [
+    {
+      "title": "Thors",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Jason Aaron",
+      "artist": "Chris Sprouse",
+      "date": "2015-06",
+      "why": "El ejército de Thors. Una historia policial: dos agentes con martillo investigan asesinatos en los que la víctima siempre es la misma mujer.",
+      "collected": "Thors",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/thors/1",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars",
+      "issues": "#2, #3 y #7",
+      "kind": "secret-wars-2015",
+      "writer": "Jonathan Hickman",
+      "artist": "Esad Ribic",
+      "date": "2015-05",
+      "why": "La historia central muestra a los Thors como policía de Doom y a un recluta que levanta el martillo por primera vez.",
+      "collected": "Secret Wars",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

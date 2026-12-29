@@ -1,6 +1,6 @@
 # Dominios de Battleworld (2015)
 
-Una carpeta por dominio, con informe, datos para la aplicación e imágenes de referencia. El formato está en [SCHEMA.md](SCHEMA.md). Las imágenes son de Marvel y sus autores: solo sirven como referencia local y no se publican.
+Una carpeta por dominio, con informe, datos para la aplicación e imágenes de referencia. El formato está en [SCHEMA.md](SCHEMA.md). `comics.json` guarda qué leer de cada zona: `start` es el primer cómic sugerido y `status` indica si la fuente es de terceros o falta confirmar. Las imágenes son de Marvel y sus autores: solo sirven como referencia local y no se publican.
 
 No se leyeron los cómics completos: los datos salen de reseñas, resúmenes y del mapa oficial.
 

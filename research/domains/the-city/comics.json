@@ -1,0 +1,30 @@
+{
+  "checked": "2026/12/29",
+  "start": "Korvac Saga (2015)",
+  "comics": [
+    {
+      "title": "Korvac Saga (2015)",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Dan Abnett",
+      "artist": "Otto Schmidt",
+      "date": "2015-06",
+      "why": "Los Guardianes de la Galaxia del siglo XXXI protegen un reino donde la gente enloquece al recordar el mundo anterior.",
+      "collected": "Korvac Saga: Warzones",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/korvac-saga-(2015)/1",
+      "status": "tercero"
+    },
+    {
+      "title": "Captain Britain and the Mighty Defenders",
+      "issues": "#1-2",
+      "kind": "secret-wars-2015",
+      "writer": "Al Ewing",
+      "artist": "Alan Davis",
+      "date": "2015-07",
+      "why": "Héroes de una ciudad pacífica reciben a una visitante de otro mundo y deben defenderse de sus vecinos.",
+      "collected": "Captain America and the Mighty Avengers Vol. 2: Last Day",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

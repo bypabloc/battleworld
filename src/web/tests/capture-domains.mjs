@@ -1,10 +1,12 @@
 // Renders every domain from the running preview (:4173).
 //   node tests/capture-domains.mjs stills <dir> [n,n]  one jpg each, plus sheet-N.jpg contact sheets
+//   node tests/capture-domains.mjs near <dir> [n,n]     the same, close to the monument; a third argument takes that many frames
 //   node tests/capture-domains.mjs research          map-scene.webp and map-unseal.webp into research/domains/<slug>/images
 import { chromium } from '@playwright/test';
-import { mkdirSync, existsSync } from 'node:fs';
+import { mkdirSync, existsSync, readFileSync } from 'node:fs';
 import sharp from 'sharp';
-const [mode, out, only] = process.argv.slice(2);
+const [mode, out, only, shots = '1'] = process.argv.slice(2);
+const geo = JSON.parse(readFileSync(new URL('../src/data/geo.json', import.meta.url))).domains;
 const W = 900, H = 600;
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--headless=new', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: W, height: H } });
@@ -25,8 +27,10 @@ for (const [n, name] of list) {
     c.fly = null; c.view = { ...v, zoom: Math.min(0.86, Math.max(0.55, k === 42 ? 0.8 : v.zoom === 0.42 ? 0.75 : v.zoom)) };
     return location.hash.slice(2);
   }, [n, mode === 'research']);
-  await p.waitForTimeout(900);
-  if (mode === 'stills') { mkdirSync(out, { recursive: true }); const png = await p.screenshot(); await sharp(png).jpeg({ quality: 90 }).toFile(`${out}/d${String(n).padStart(2, '0')}.jpg`); cells.push(await sharp(png).resize(450, 300).toBuffer()); continue; }
+  if (mode === 'near' && geo[n]) { const g = geo[n], s = Math.min(0.12, Math.max(0.038, g.inner * 0.47)); await p.evaluate(([lon, lat, k]) => { window.bw.world.camera.view = { lon, lat: lat + k * 6, alt: k * 0.55, zoom: Math.log(0.36 / (k * 0.55)) / 1.966 }; }, [g.lon, g.lat, s]); }
+  await p.waitForTimeout(mode === 'near' ? 1800 : 900); await p.waitForFunction(() => !window.bw.world.sculpting, null, { timeout: 90000 }).catch(() => console.log('sin esculpir', n));
+  if (mode === 'near' && +shots > 1) { mkdirSync(out, { recursive: true }); for (let i = 0; i < +shots; i++) { await p.screenshot({ path: `${out}/d${n}-${i}.jpg`, type: 'jpeg', quality: 90 }); await p.waitForTimeout(500); } continue; }
+  if (mode === 'stills' || mode === 'near') { mkdirSync(out, { recursive: true }); const png = await p.screenshot(); await sharp(png).jpeg({ quality: 90 }).toFile(`${out}/d${String(n).padStart(2, '0')}.jpg`); cells.push(await sharp(png).resize(450, 300).toBuffer()); continue; }
   const dir = `../../research/domains/${slug}/images`; if (!existsSync(`../../research/domains/${slug}`)) { console.log('sin carpeta', slug); continue; }
   mkdirSync(dir, { recursive: true });
   const frames = [];

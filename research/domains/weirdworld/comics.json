@@ -1,0 +1,40 @@
+{
+  "checked": "2026/12/29",
+  "start": "Weirdworld",
+  "comics": [
+    {
+      "title": "Weirdworld (1976)",
+      "issues": "Marvel Super Action #1",
+      "kind": "original",
+      "writer": "Doug Moench",
+      "artist": "Mike Ploog",
+      "date": "1976",
+      "why": "La fantasía original de elfos y enanos. Comparte el nombre, pero no hace falta para entender la de 2015.",
+      "url": "https://en.wikipedia.org/wiki/Weirdworld",
+      "status": "tercero"
+    },
+    {
+      "title": "Weirdworld",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Jason Aaron",
+      "artist": "Mike del Mundo",
+      "date": "2015-06",
+      "why": "El bárbaro Arkon busca su reino perdido en una isla flotante llena de magia. Destaca por su dibujo.",
+      "collected": "Weirdworld Vol. 0: Warzones",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/weirdworld-(2015)",
+      "status": "tercero"
+    },
+    {
+      "title": "Weirdworld (vol. 2)",
+      "issues": "#1-6",
+      "kind": "after",
+      "writer": "Sam Humphries",
+      "artist": "Mike del Mundo",
+      "date": "2015-12",
+      "why": "La continuación en seis números, ya fuera de Battleworld.",
+      "url": "https://en.wikipedia.org/wiki/Weirdworld",
+      "status": "por confirmar"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "checked": "2026/12/29",
+  "start": "Old Man Logan (2008)",
+  "comics": [
+    {
+      "title": "Old Man Logan (2008)",
+      "issues": "Wolverine #66-72",
+      "kind": "original",
+      "writer": "Mark Millar",
+      "artist": "Steve McNiven",
+      "date": "2008-06",
+      "why": "El viejo Logan: los villanos ganaron, Wolverine envejeció y juró no volver a pelear. Un western que inspiró la película Logan.",
+      "collected": "Old Man Logan",
+      "url": "https://en.wikipedia.org/wiki/Old_Man_Logan",
+      "status": "tercero"
+    },
+    {
+      "title": "Old Man Logan (2015)",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Brian Michael Bendis",
+      "artist": "Andrea Sorrentino",
+      "date": "2015-05",
+      "why": "Logan encuentra la cabeza de un Ultron caída del cielo y sale a averiguar de dónde vino. Recorre varias zonas de este mapa.",
+      "collected": "Old Man Logan Vol. 0: Warzones",
+      "url": "https://en.wikipedia.org/wiki/Old_Man_Logan",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars Journal (Night Nurse y Daredevil)",
+      "issues": "#5",
+      "kind": "secret-wars-2015",
+      "writer": "Jen y Sylvia Soska",
+      "artist": "Alec Morgan",
+      "date": "2015",
+      "why": "Relato corto con Night Nurse y Daredevil, dentro de la revista de historias breves del evento.",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13069",
+      "status": "por confirmar"
+    }
+  ]
+}

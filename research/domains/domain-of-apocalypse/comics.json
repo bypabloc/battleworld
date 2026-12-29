@@ -1,0 +1,40 @@
+{
+  "checked": "2026/12/29",
+  "start": "Age of Apocalypse",
+  "comics": [
+    {
+      "title": "Age of Apocalypse",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Fabian Nicieza",
+      "artist": "Gerardo Sandoval y Iban Coello",
+      "date": "2015-07",
+      "why": "Un grupo de X-Men dirigido por Magneto resiste en la tierra del tirano Apocalypse. Cuenta la historia desde cero, con cambios.",
+      "collected": "Age of Apocalypse: Warzones",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/age-of-apocalypse-(2015)/1",
+      "status": "tercero"
+    },
+    {
+      "title": "Age of Apocalypse (1995)",
+      "issues": "Alpha y Omega",
+      "kind": "original",
+      "writer": "Scott Lobdell y Fabian Nicieza",
+      "date": "1995",
+      "why": "La saga original: Charles Xavier muere joven y nadie frena a Apocalypse. Es larga y reparte muchos personajes; mejor dejarla para después.",
+      "url": "https://en.wikipedia.org/wiki/Age_of_Apocalypse",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars",
+      "issues": "#2, #6-8",
+      "kind": "secret-wars-2015",
+      "writer": "Jonathan Hickman",
+      "artist": "Esad Ribic",
+      "date": "2015-05",
+      "why": "La historia central, donde este territorio aparece en varios momentos.",
+      "collected": "Secret Wars",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

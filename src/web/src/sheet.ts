@@ -1,5 +1,6 @@
 import { batchOf, monthName, opensOn, yearOf } from './data/calendar';
 import { byN, type Domain } from './data/domains';
+import { readingSection, type Reading } from './reading';
 import { SCENES } from './scene/cast';
 import { neighborsOf } from './scene/world';
 
@@ -14,13 +15,14 @@ interface Detail {
   aftermath?: string | null;
   claims?: { text: string; status: string; url?: string }[];
   sources?: { title: string; url: string }[];
+  reading?: Reading;
 }
 interface Ctx { open: boolean; safe: boolean; now: Date; onGo(n: number): void; onClose(): void; onBreak(): void; onScene(): void }
 
-const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const link = (url: string | undefined, text: string) => (url && /^https?:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : esc(text));
+export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const link = (url: string | undefined, text: string) => (url && /^https?:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : esc(text));
 const cache = new Map<string, Promise<Detail | null>>();
-const detailOf = (slug: string) => {
+export const detailOf = (slug: string) => {
   let p = cache.get(slug);
   if (!p) { p = fetch(`./details/${slug}.json`).then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : null)).catch(() => null); cache.set(slug, p); }
   return p;
@@ -35,7 +37,7 @@ export function renderSheet(el: HTMLElement, d: Domain, c: Ctx) {
   el.classList.toggle('sealed', !c.open);
   if (!c.open) {
     const days = Math.ceil((due.getTime() - c.now.getTime()) / 864e5);
-    el.innerHTML = `${head}<p class="seal">Sigue sellado. Se abre el <strong>1 de ${monthName(b)} de ${yearOf(b)}</strong>${days > 0 ? `, en ${days} ${days === 1 ? 'día' : 'días'}` : ''}.</p><button type="button" class="primary" data-break>Romper este sello ahora</button>${neighbors}`;
+    el.innerHTML = `${head}<p class="seal">Sigue sellado. Se abre el <strong>1 de ${monthName(b)} de ${yearOf(b)}</strong>${days > 0 ? `, en ${days} ${days === 1 ? 'día' : 'días'}` : ''}.</p><button type="button" class="primary" data-break>Romper este sello ahora</button><div class="read"></div>${neighbors}`;
   } else {
     const cin = d.cinema && !c.safe ? `<section class="cinema"><h3>En el cine: ${esc(d.cinema.name)}</h3><p class="cert">${d.cinema.certainty === 'film' ? 'Nombrado en la película' : 'Identificado por la prensa, sin confirmar'}</p><p>${esc(d.cinema.text)}</p>${d.cinema.theory ? `<p><b>Teoría.</b> ${esc(d.cinema.theory)}</p>` : ''}<p class="src">Fuente: ${link(d.cinema.url, d.cinema.source)}</p></section>` : '';
     const s = SCENES[d.n], scene = s ? `<section class="scene"><h3>En escena</h3><p>${esc(s.text)}</p><button type="button" class="primary" data-scene>Acércate a la escena</button></section>` : '';
@@ -43,13 +45,14 @@ export function renderSheet(el: HTMLElement, d: Domain, c: Ctx) {
       <p class="origin"><span>Origen</span> <strong>${esc(d.based)}</strong>${d.earth ? `<br>${esc(d.earth)}` : ''}</p>
       <p class="lead">${esc(d.text)}</p>
       ${scene}
+      <div class="read"></div>
       ${cin}
       <dl><dt>Quién manda</dt><dd>${esc(d.baron)}</dd>${d.series ? `<dt>Dónde leerlo</dt><dd><cite>${esc(d.series)}</cite> (2015)</dd>` : ''}</dl>
       <div class="detail" aria-busy="true"></div>
       ${neighbors}
       <div class="foot"></div>`;
-    void detailOf(d.slug).then((x) => { if (mine === token) fill(el, d, x); });
   }
+  void detailOf(d.slug).then((x) => { if (mine !== token) return; el.querySelector('.read')!.innerHTML = readingSection(d, x?.reading); if (c.open) fill(el, d, x); });
   el.querySelector('.close')!.addEventListener('click', c.onClose);
   el.querySelector('[data-scene]')?.addEventListener('click', c.onScene);
   el.querySelector('[data-break]')?.addEventListener('click', c.onBreak);
@@ -65,7 +68,7 @@ function fill(el: HTMLElement, d: Domain, x: Detail | null) {
     ${x?.places?.length ? `<h3>Lugares</h3><ul class="people" role="list">${list(x.places, (p) => `<li><b>${esc(p.name)}</b> ${esc(p.text)}</li>`)}</ul>` : ''}
     ${x?.origin?.text ? `<h3>El universo original</h3><p>${esc(x.origin.text)}</p>` : ''}
     ${x?.aftermath ? `<h3>Después de Secret Wars</h3><p>${esc(x.aftermath)}</p>` : ''}
-    ${x?.comics?.length ? `<h3>Cómics</h3><ul class="comics" role="list">${list(x.comics, (k) => `<li><cite>${link(k.url, k.title)}</cite> ${esc([k.issues, k.writer && `guion de ${k.writer}`, k.artist && `arte de ${k.artist}`].filter(Boolean).join(', '))}</li>`)}</ul>` : ''}`;
+    ${x?.comics?.length && !x.reading ? `<h3>Cómics</h3><ul class="comics" role="list">${list(x.comics, (k) => `<li><cite>${link(k.url, k.title)}</cite> ${esc([k.issues, k.writer && `guion de ${k.writer}`, k.artist && `arte de ${k.artist}`].filter(Boolean).join(', '))}</li>`)}</ul>` : ''}`;
   const doubts = [d.doubt, ...(x?.claims ?? []).filter((k) => k.status === 'por confirmar').map((k) => k.text)].filter(Boolean) as string[];
   const src = x?.sources?.length ? x.sources : [{ title: new URL(d.src).hostname, url: d.src }];
   el.querySelector('.foot')!.innerHTML = `${doubts.length ? `<details><summary>Por confirmar (${doubts.length})</summary><ul>${list(doubts, (t) => `<li>${esc(t)}</li>`)}</ul></details>` : ''}<details><summary>Fuentes (${src.length})</summary><ul>${list(src, (s) => `<li>${link(s.url, s.title)}</li>`)}</ul></details>`;

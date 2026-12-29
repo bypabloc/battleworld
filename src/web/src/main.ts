@@ -6,6 +6,7 @@ import '@fontsource/alegreya-sans/700.css';
 import './style.css';
 import { batchOf, BATCHES, daysLeft, isDue, monthName, opensOn, yearOf, type Batch } from './data/calendar';
 import { byN, DOMAINS } from './data/domains';
+import { fillGuide } from './reading';
 import { renderSheet } from './sheet';
 import { anchorOf, MOON, World } from './scene/world';
 import { Sound } from './sound';
@@ -13,7 +14,7 @@ import { Synth } from './sound/synth';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $('stage'), labels = $('labels'), sheet = $('sheet'), index = $('index'), calendar = $('calendar');
-const intro = $<HTMLDialogElement>('intro'), about = $<HTMLDialogElement>('about');
+const intro = $<HTMLDialogElement>('intro'), about = $<HTMLDialogElement>('about'), guide = $<HTMLDialogElement>('guide');
 const mq = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width: 820px)');
 
 // ?fecha=2027-06-15 previews the map as it will look on that day.
@@ -175,7 +176,11 @@ $('btn-about').addEventListener('click', () => { sound.ui('open'); about.showMod
 about.addEventListener('close', () => sound.ui('close'));
 about.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) sound.ui('tick'); });
 about.querySelector('.close')!.addEventListener('click', () => about.close());
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !intro.open && !about.open) { if (selected) close(); else if (!index.hidden) { toggleIndex(false); $('btn-index').focus(); } } });
+$('btn-guide').addEventListener('click', () => { sound.ui('open'); guide.showModal(); guide.scrollTop = 0; void fillGuide($('route')); });
+guide.addEventListener('close', () => sound.ui('close'));
+guide.querySelector('.close')!.addEventListener('click', () => guide.close());
+guide.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]'); if (b) { guide.close(); select(+b.dataset.zone!); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !intro.open && !about.open && !guide.open) { if (selected) close(); else if (!index.hidden) { toggleIndex(false); $('btn-index').focus(); } } });
 addEventListener('resize', () => { size.clear(); insets(); });
 const fromHash = () => { const d = DOMAINS.find((x) => `#/${x.slug}` === location.hash); if (d) select(d.n, { hash: false }); };
 addEventListener('hashchange', () => { if (entered) fromHash(); });

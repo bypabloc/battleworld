@@ -12,6 +12,7 @@ Solo investigación. Las tareas accionables van en TODO/. Las celdas apuntan a l
 | 1. Dominios de 2015 | done |
 | 2. Geografía | done |
 | 3. Battleworld en el cine | done, se revisa con cada noticia |
+| 4. Cómics para empezar por zona | done, con créditos por confirmar (T-012) |
 
 ## Registro
 
@@ -22,3 +23,4 @@ Máx. 30 filas; las más antiguas pasan a ledger-archive/YYYY-MM.md.
 | 2026/12/27 | Dominios | done | 41 numerados más Knowhere, con ficha por dominio | research/domains/ |
 | 2026/12/27 | Geografía | done | Se sigue el mapa final de Secret Wars #2 | research/geography/ |
 | 2026/12/27 | Cine | done | Tres regiones nombradas, dos según la prensa | research/cinema/ |
+| 2026/12/29 | Cómics por zona | done | 42 zonas con 85 entradas y un punto de partida cada una; fuentes de terceros, ninguna oficial | research/domains/ |

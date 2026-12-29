@@ -1,0 +1,27 @@
+{
+  "checked": "2026/12/29",
+  "start": "Howard the Human",
+  "comics": [
+    {
+      "title": "Howard the Duck (1976)",
+      "kind": "original",
+      "writer": "Steve Gerber",
+      "date": "1976",
+      "why": "La serie clásica de un pato malhumorado atrapado en el mundo de los humanos. Sátira de los años setenta.",
+      "url": "https://en.wikipedia.org/wiki/Howard_the_Duck",
+      "status": "tercero"
+    },
+    {
+      "title": "Howard the Human",
+      "issues": "#1",
+      "kind": "secret-wars-2015",
+      "writer": "Skottie Young",
+      "artist": "Jim Mahfood",
+      "date": "2015-08",
+      "why": "Un solo número: Howard es el único humano en una ciudad de animales y trabaja como detective. Se lee en un rato.",
+      "collected": "Secret Wars Journal: Battleworld",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

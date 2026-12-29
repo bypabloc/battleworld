@@ -1,0 +1,42 @@
+{
+  "checked": "2026/12/29",
+  "start": "Ultimate End",
+  "comics": [
+    {
+      "title": "Ultimate End",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Brian Michael Bendis",
+      "artist": "Mark Bagley",
+      "date": "2015-05",
+      "why": "Dos Nueva York pegadas en una: los héroes de dos universos descubren que tienen dobles y no se llevan bien.",
+      "collected": "Ultimate End",
+      "url": "https://en.wikipedia.org/wiki/Ultimate_End",
+      "status": "tercero"
+    },
+    {
+      "title": "Inhumans: Attilan Rising",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Charles Soule",
+      "artist": "John Timms",
+      "date": "2015-05",
+      "why": "Black Bolt esconde una resistencia contra Doom en un club nocturno, y Medusa tiene que encontrarlo.",
+      "collected": "Inhumans: Attilan Rising",
+      "url": "https://www.gabbinggeek.com/2015/09/03/jimmy-attempts-to-read-all-of-secret-wars-xxiii-inhumans-edition/",
+      "status": "por confirmar"
+    },
+    {
+      "title": "Mrs. Deadpool and the Howling Commandos",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Gerry Duggan",
+      "artist": "Salva Espin",
+      "date": "2015-06",
+      "why": "La reina de los monstruos, casada con Deadpool, sale de aventura con un equipo de criaturas. Comedia.",
+      "collected": "Mrs. Deadpool and the Howling Commandos",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/mrs-deadpool-and-the-howling-commandos/1",
+      "status": "por confirmar"
+    }
+  ]
+}

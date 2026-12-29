@@ -1,0 +1,29 @@
+{
+  "checked": "2026/12/29",
+  "start": "1872",
+  "comics": [
+    {
+      "title": "1872",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Gerry Duggan",
+      "artist": "Nik Virella",
+      "date": "2015-07",
+      "why": "Los Avengers en el Viejo Oeste: Steve Rogers es el sheriff honesto de un pueblo comprado por Fisk.",
+      "collected": "Marvel 1872",
+      "url": "https://en.wikipedia.org/wiki/1872_(comic_book)",
+      "status": "tercero"
+    },
+    {
+      "title": "Red Wolf (2015)",
+      "issues": "#1-6",
+      "kind": "after",
+      "writer": "Nathan Edmondson",
+      "artist": "Dalibor Talajic",
+      "date": "2015-12",
+      "why": "La continuación, con Red Wolf como protagonista, ya fuera de Battleworld.",
+      "url": "https://en.wikipedia.org/wiki/Red_Wolf_(comics)",
+      "status": "por confirmar"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "checked": "2026/12/29",
+  "start": "Secret Wars",
+  "comics": [
+    {
+      "title": "Secret Wars",
+      "issues": "#1-9",
+      "kind": "secret-wars-2015",
+      "writer": "Jonathan Hickman",
+      "artist": "Esad Ribic",
+      "date": "2015-05",
+      "why": "La historia central y el mejor punto de partida: todos los universos se acaban y Doom arma un planeta con los restos, donde gobierna como dios.",
+      "collected": "Secret Wars",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    },
+    {
+      "title": "Ghost Racers",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Felipe Smith",
+      "artist": "Juan Gedeon",
+      "date": "2015-06",
+      "why": "Un circo romano sobre ruedas: varios Ghost Riders corren por su vida en la capital.",
+      "collected": "Ghost Racers",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    },
+    {
+      "title": "Runaways",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Noelle Stevenson",
+      "artist": "Sanford Greene",
+      "date": "2015-06",
+      "why": "Adolescentes de la mejor escuela del planeta descubren lo que esconde su director y escapan.",
+      "collected": "Runaways: Battleworld",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "checked": "2026/12/29",
+  "start": "Infinity Gauntlet (2015)",
+  "comics": [
+    {
+      "title": "Infinity Gauntlet (1991)",
+      "issues": "#1-6",
+      "kind": "original",
+      "writer": "Jim Starlin",
+      "date": "1991",
+      "why": "Thanos reúne seis gemas que le dan poder total. Es la base de las películas Infinity War y Endgame.",
+      "collected": "Infinity Gauntlet",
+      "url": "https://en.wikipedia.org/wiki/Infinity_Gauntlet",
+      "status": "tercero"
+    },
+    {
+      "title": "Infinity Gauntlet (2015)",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Gerry Duggan y Dustin Weaver",
+      "artist": "Dustin Weaver",
+      "date": "2015-05",
+      "why": "Una familia con su perro sobrevive en una Tierra arrasada por insectos y encuentra una de las gemas.",
+      "collected": "Infinity Gauntlet: Warzones",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

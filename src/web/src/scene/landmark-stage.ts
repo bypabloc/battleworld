@@ -1,0 +1,71 @@
+import * as THREE from 'three';
+import type { Carved } from './carving';
+import { PLACE } from './glsl';
+import { NAMES } from './landmarks';
+import type { Commission, Landmark } from './landmarks.worker';
+import { FREQ, LINEAR, solidFrag, VARY, type Placement } from './monuments';
+import { MOTION } from './motion';
+import { PARTS } from './parts';
+import { REL, type Shared } from './planet';
+
+/**
+ * Puts the carved landmarks on the map: rough copies of all of them first, then fine ones where the camera goes.
+ * @author Pablo Contreras
+ * @date 2026/12/29
+ */
+interface Prop { at: Placement; mesh: THREE.Mesh; parts: THREE.Matrix4[]; up: THREE.Vector3; born: { value: number } }
+interface Model { levels: (THREE.BufferGeometry | null)[]; asked: number; far: number }
+const VERT = /* glsl */ `
+  ${PLACE} attribute vec4 aColor, aPar, aRig; uniform vec4 uAt; uniform float uId, uBorn, uTime, uGrain[16]; uniform mat4 uBase, uPart[${PARTS}]; ${VARY} varying vec3 vB; varying mat3 vM; varying float vAo; ${LINEAR}
+  void main() {
+    vec4 s = stateOf(uId, 0.); float t = clamp((s.y - .5) / .5, 0., 1.), grow = t * (1. + sin(t * PI) * .22) * uBorn;
+    mat3 F; vec3 p = place(uAt.xy, 1. + (mix(.25 + (uAt.z - .25) * .22, uAt.z, s.y) - .25) * ${REL} + s.x, F);
+    mat4 A = uPart[int(aRig.x + .5)]; float w = aRig.z / 255.; if (w > .001) { mat4 B = uPart[int(aRig.y + .5)]; A = A * (1. - w) + B * w; }
+    mat4 M = uBase * A; vec3 q = (M * vec4(position, 1.)).xyz; vP = p + F * (q * grow); mat3 R = mat3(normalize(M[0].xyz + 1e-9), normalize(M[1].xyz + 1e-9), normalize(M[2].xyz + 1e-9)); vM = F * R; vN = vM * normal;
+    vMat = floor(aPar.y + .5); vC = lin(aColor); vC.a *= 1. - aPar.z / 255. * .22 * (.5 + .5 * sin(uTime * 2.4 + uId)); vAo = aPar.x / 255.; vDim = s.w; vL = q; vB = position * uAt.w * uGrain[int(vMat)]; vUv2 = vB.xy;
+    gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
+  }`;
+
+export class LandmarkStage {
+  readonly group = new THREE.Group();
+  private props: Prop[] = []; private models = new Map<string, Model>(); private free: Worker[] = []; private busy = 0; private broken = false;
+
+  constructor(placements: Placement[], private shared: Shared, public fine: boolean, private moon: THREE.Mesh) {
+    const blank = new THREE.BufferGeometry(), frag = solidFrag(true), grain = { value: FREQ };
+    for (const at of placements) {
+      const parts = Array.from({ length: PARTS }, () => new THREE.Matrix4()), born = { value: 0 }, base = new THREE.Matrix4().compose(new THREE.Vector3(at.x, at.y, at.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(at.rx, at.ry, at.rz, 'ZYX')), new THREE.Vector3().setScalar(at.s));
+      const uniforms = { ...shared, uAt: { value: new THREE.Vector4(at.lon, at.lat, at.h, at.k) }, uId: { value: at.n }, uBase: { value: base }, uPart: { value: parts }, uBorn: born, uGrain: grain };
+      const mesh = new THREE.Mesh(blank, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader: VERT, fragmentShader: frag })); mesh.userData.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader: VERT, fragmentShader: 'void main() { gl_FragColor = vec4(1.); }' });
+      mesh.frustumCulled = false; mesh.visible = false; this.group.add(mesh); const c = Math.cos(at.lat);
+      this.props.push({ at, mesh, parts, born, up: new THREE.Vector3(c * Math.sin(at.lon), Math.sin(at.lat), c * Math.cos(at.lon)) }); if (!this.models.has(at.name)) this.models.set(at.name, { levels: [null, null], asked: -1, far: 9 });
+    }
+    this.models.set('knowhere', { levels: [null, null], asked: -1, far: 9 });
+    for (let i = Math.max(1, Math.min(fine ? 4 : 2, (navigator.hardwareConcurrency || 4) - 2)); i > 0; i--) {
+      const w = new Worker(new URL('./landmarks.worker.ts', import.meta.url), { type: 'module' }); this.free.push(w);
+      w.onmessage = (e: MessageEvent<Landmark>) => { const { name, level, carved } = e.data, m = this.models.get(name)!; this.busy--; this.free.push(w); m.asked = -1; m.levels[level] = geometry(carved); };
+      w.onerror = (e) => { this.broken = true; this.busy = 0; console.error('landmark worker', e.message); };
+    }
+  }
+  /** True while something the camera should see is still being carved. */
+  get carving() { return this.busy > 0; }
+  private ask(name: string, level: number) { const m = this.models.get(name), w = this.free[this.free.length - 1]; if (!m || !w || m.levels[level] || m.asked >= 0) return; this.free.pop(); m.asked = level; this.busy++; w.postMessage({ name, level, coarse: level ? (this.fine ? 1 : 1.5) : this.fine ? 2.2 : 2.8 } satisfies Commission); }
+
+  update(dt: number, still: boolean, view: { lon: number; lat: number; zoom: number }, selected: number, opened: Set<number>, eye: THREE.Vector3, flat: number) {
+    const D = Math.PI / 180, time = still ? 0 : (this.shared.uTime.value as number), close = view.zoom > 0.34; for (const m of this.models.values()) m.far = 9;
+    for (const p of this.props) {
+      const m = this.models.get(p.at.name)!, dl = Math.atan2(Math.sin(p.at.lon - view.lon * D), Math.cos(p.at.lon - view.lon * D)) * Math.cos(p.at.lat), far = Math.hypot(dl, p.at.lat - view.lat * D), rank = p.at.n === selected ? far * 0.2 : far; if (opened.has(p.at.n)) m.far = Math.min(m.far, rank);
+      const level = close && far < 0.5 && m.levels[1] ? 1 : m.levels[0] ? 0 : m.levels[1] ? 1 : -1; if (level < 0) continue;
+      p.mesh.geometry = m.levels[level]!; p.born.value = still ? 1 : Math.min(1, p.born.value + dt * 1.6);
+      p.mesh.visible = opened.has(p.at.n) && (close ? far < 0.9 : flat > 0.5 || p.up.dot(eye) > 0.6); if (p.mesh.visible && (close || !p.at.seen)) { MOTION[p.at.name]?.(time ? time + p.at.phase : 0, p.parts); p.at.seen = true; }
+    }
+    { const m = this.models.get('knowhere')!, g = (selected === 42 && m.levels[1]) || m.levels[0] || m.levels[1]; if (selected === 42) m.far = 0; if (g) { this.moon.geometry = g; this.moon.visible = true; MOTION.knowhere(time, (this.moon.material as THREE.ShaderMaterial).uniforms.uPart.value as THREE.Matrix4[]); } }
+    if (this.broken) return; for (const n of NAMES) this.ask(n, 0); if (this.busy && !close) return;
+    const near = [...this.models].filter(([, m]) => m.far < 0.4).sort((a, b) => a[1].far - b[1].far); if (close) for (const [n] of near.slice(0, this.fine ? 5 : 2)) this.ask(n, 1);
+    const kept = [...this.models.values()].filter((m) => m.levels[1]), cap = this.fine ? 12 : 4; if (kept.length > cap) { const m = kept.sort((a, b) => b.far - a.far)[0]; if (m.far > 0.5) { m.levels[1]!.dispose(); m.levels[1] = null; } }
+  }
+}
+
+function geometry(c: Carved) {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(c.nor, 4, true)); g.setAttribute('aColor', new THREE.BufferAttribute(c.col, 4, true));
+  g.setAttribute('aPar', new THREE.BufferAttribute(c.par, 4)); g.setAttribute('aRig', new THREE.BufferAttribute(c.rig, 4)); g.setIndex(new THREE.BufferAttribute(c.idx, 1)); return g;
+}

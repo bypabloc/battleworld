@@ -1,0 +1,66 @@
+{
+  "checked": "2026/12/29",
+  "start": "Marvel Zombies (2005)",
+  "comics": [
+    {
+      "title": "Marvel Zombies (2005)",
+      "issues": "#1-5",
+      "kind": "original",
+      "writer": "Robert Kirkman",
+      "artist": "Sean Phillips",
+      "date": "2005-12",
+      "why": "Los superhéroes se vuelven zombis, pero siguen pensando y hablando. Terror con humor negro.",
+      "collected": "Marvel Zombies",
+      "url": "https://en.wikipedia.org/wiki/Marvel_Zombies",
+      "status": "tercero"
+    },
+    {
+      "title": "Marvel Zombies (2015)",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Simon Spurrier",
+      "artist": "Kev Walker",
+      "date": "2015-06",
+      "why": "Elsa Bloodstone, cazadora de monstruos, cruza la tierra de los zombis con una criatura sin memoria.",
+      "collected": "Marvel Zombies: Battleworld",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/marvel-zombies-(2015)/1",
+      "status": "tercero"
+    },
+    {
+      "title": "Age of Ultron vs. Marvel Zombies",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "James Robinson",
+      "artist": "Steve Pugh",
+      "date": "2015-06",
+      "why": "La horda de zombis choca con los robots de Ultron.",
+      "collected": "Age of Ultron vs. Marvel Zombies",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/age-of-ultron-vs-marvel-zombies/1",
+      "status": "tercero"
+    },
+    {
+      "title": "Red Skull",
+      "issues": "#1-3",
+      "kind": "secret-wars-2015",
+      "writer": "Joshua Williamson",
+      "artist": "Luca Pizzari",
+      "date": "2015-07",
+      "why": "Un equipo de criminales entra en la tierra de los zombis para comprobar si Red Skull sigue vivo.",
+      "collected": "Red Skull",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/red-skull-(2015)/1",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars",
+      "issues": "#8",
+      "kind": "secret-wars-2015",
+      "writer": "Jonathan Hickman",
+      "artist": "Esad Ribic",
+      "date": "2015-12",
+      "why": "La historia central, donde los zombis aparecen en la batalla final.",
+      "collected": "Secret Wars",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

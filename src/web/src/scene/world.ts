@@ -6,12 +6,17 @@ import { MapCamera, place } from './camera';
 import { STATE_W } from './glsl';
 import { GROUND } from './ground';
 import { paintMaterials } from './materials';
-import { createMonuments, createMoon } from './monuments';
+import { LandmarkStage } from './landmark-stage';
+import { createMonuments, createMoon, MOON_SCALE } from './monuments';
 import { Pipeline, type Quality } from './pipeline';
 import type { SceneCue } from '../sound/synth';
 import { createPlanet, REL, fieldTexture, loadField, type Field, type Shared } from './planet';
 
 export const MOON = 42;
+/** Seconds the firing glow of a zone lasts, counted in real time so slow devices do not stretch it. */
+const REVEAL = 1.3;
+/** Seconds the gold chips stay in the air after a zone is revealed. */
+const GLINT = 2;
 const MOON_AT = { lon: 47, lat: 50, r: 1.4 };
 const G = geo.domains as Record<string, { lon: number; lat: number; inner: number; radius: number; neighbors: number[] }>;
 
@@ -27,14 +32,14 @@ export class World {
   private stateTex: THREE.DataTexture;
   private shared: Shared;
   private field!: Field;
-  private moonYaw = -0.45; private moon!: THREE.Mesh; private actors!: Actors;
+  private moonYaw = -0.45; private moon!: THREE.Mesh; private moonDeck = new THREE.Matrix4(); private actors!: Actors; private landmarks!: LandmarkStage;
   private delay = new Float32Array(STATE_W);
   opened = new Set<number>();
   selected = 0; hovered = 0;
   /** 1 = shards scattered before the world is forged, 0 = assembled. */
   scatter = 1; assembled = false;
   onFrame: () => void = () => {};
-  private pipe: Pipeline; quality: Quality; private sea!: THREE.Object3D; private chips!: THREE.Points; private seaInView = true; private frames = 0; private slow = 0;
+  private pipe: Pipeline; quality: Quality; private sea!: THREE.Object3D; private chips!: THREE.Points; private seaInView = true; private frames = 0; private slow = 0; private glint = 0;
   private last = 0; private time = 0; private raf = 0;
 
   constructor(private host: HTMLElement, private reduced: () => boolean, onUser: () => void) {
@@ -64,15 +69,19 @@ export class World {
     log('materials and map'); this.shared.uMatA.value = paint.a; this.shared.uMatB.value = paint.b;
     const planet = createPlanet(field, relief, this.shared); this.sea = planet.getObjectByName('sea')!; this.chips = this.stars();
     const stages = planStages(field); this.actors = new Actors(field, this.shared, stages, this.quality === 2);
-    this.scene.add(this.pipe.sky, planet, createMonuments(field, this.shared, this.quality === 2 ? 1 : 0.55, clearings(stages)), this.actors.group, (this.moon = createMoon(this.shared)), this.chips);
+    const built = createMonuments(field, this.shared, this.quality === 2 ? 1 : 0.55, clearings(stages)); this.moon = createMoon(this.shared); this.landmarks = new LandmarkStage(built.models, this.shared, this.quality === 2, this.moon);
+    this.scene.add(this.pipe.sky, planet, built.mesh, this.landmarks.group, this.actors.group, this.moon, this.chips);
     log('scene');
     const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host); this.resize(); await this.pipe.warm(this.scene, this.camera.cam); log('programs');
     document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.start()));
     this.start();
   }
 
+  /** True while workers still owe a landmark; the captures wait for it. */
+  get sculpting() { return this.landmarks.carving; }
+
   private stars() {
-    // Battleworld has no stars; these are gold chips left over from the mending.
+    // Battleworld has no stars; these are gold chips that fly off when a seal breaks and then burn out.
     const n = 240, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const t = i * 2.39996, y = 1 - (2 * (i + 0.5)) / n, r = 2.6 + ((i * 7919) % 100) / 45, c = Math.sqrt(1 - y * y); a.set([Math.cos(t) * c * r, y * r, Math.sin(t) * c * r], i * 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
@@ -89,14 +98,15 @@ export class World {
 
   /** Opens domains, staggered so a batch fires one shard after another. */
   setOpened(next: Set<number>, instant = false) {
-    let i = 0; for (const n of next) if (!this.opened.has(n)) this.delay[n] = instant ? 0 : i++ * Math.min(0.28, 5 / next.size);
+    let i = 0; for (const n of next) if (!this.opened.has(n)) this.delay[n] = instant ? 0 : i++ * Math.min(0.15, 0.6 / next.size);
+    if (i && !instant) this.glint = GLINT;
     this.opened = new Set(next);
     if (instant) for (const n of next) this.state[n * 4 + 1] = 1;
   }
 
   private tick = (now: number) => {
     this.raf = requestAnimationFrame(this.tick);
-    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.time += dt;
+    const real = Math.min(1, (now - this.last) / 1000), dt = Math.min(0.05, real); this.last = now; this.time += dt;
     const still = this.reduced(), k = still ? 1 : 1 - Math.exp(-dt * 7);
     if (this.assembled) this.scatter = still ? 0 : Math.max(0, this.scatter - dt / 2.6);
     for (const d of DOMAINS) {
@@ -105,12 +115,13 @@ export class World {
       const float = s * s * (0.16 + ((d.n * 53) % 17) / 60);
       const lift = (this.selected === d.n ? 0.022 : 0) + (this.hovered === d.n ? 0.01 : 0) + float;
       this.state[i] += (lift - this.state[i]) * (s > 0 ? 1 : k);
-      if (this.delay[d.n] > 0) this.delay[d.n] -= dt;
-      else this.state[i + 1] = on ? (still ? 1 : Math.min(1, this.state[i + 1] + dt / 1.9)) : still ? 0 : Math.max(0, this.state[i + 1] - dt / 0.7);
+      if (this.delay[d.n] > 0) this.delay[d.n] -= real;
+      else this.state[i + 1] = on ? (still ? 1 : Math.min(1, this.state[i + 1] + real / REVEAL)) : still ? 0 : Math.max(0, this.state[i + 1] - dt / 0.7);
       this.state[i + 2] += ((this.hovered === d.n || this.selected === d.n ? 1 : 0) - this.state[i + 2]) * k;
       this.state[i + 3] += ((this.selected && this.selected !== d.n ? 0.55 : 0) - this.state[i + 3]) * k;
     }
     this.stateTex.needsUpdate = true;
+    this.glint = Math.max(0, this.glint - real); this.chips.visible = this.glint > 0 && !still; (this.chips.material as THREE.PointsMaterial).opacity = 0.4 * Math.min(1, this.glint / GLINT * 1.5);
     this.camera.update(dt);
     const cam = this.camera.cam, x = new THREE.Vector3(), y = new THREE.Vector3(), z = new THREE.Vector3(); cam.matrixWorld.extractBasis(x, y, z);
     this.shared.uFlat.value = this.camera.flat; this.shared.uTime.value = still ? 0 : this.time;
@@ -124,7 +135,7 @@ export class World {
     const m = this.moonPoint(); this.moon.position.copy(m.p); this.moon.scale.setScalar(0.085 + (this.selected === MOON ? 0.006 : 0));
     this.moon.quaternion.copy(cam.quaternion); this.moonYaw += ((this.selected === MOON ? 0.12 + (still ? 0 : Math.sin(this.time * 0.25) * 0.06) : still ? -0.45 : -0.45 + Math.sin(this.time * 0.25) * 0.35) - this.moonYaw) * k; this.moon.rotateY(this.moonYaw); this.moon.rotateX(0.12 - Math.PI / 2);
     (this.moon.material as THREE.ShaderMaterial).uniforms.uFired.value = this.opened.has(MOON) ? 1 : 0;
-    this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moon.matrixWorld);
+    this.moon.updateMatrixWorld(); this.moonDeck.copy(this.moon.matrixWorld); this.moon.scale.multiplyScalar(MOON_SCALE); this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moonDeck); this.landmarks.update(dt, still, c.view, this.selected, this.opened, cam.position, c.flat);
     if (this.frames++ % 12 === 0) { this.seaInView = false; for (let i = 0; i < 35 && !this.seaInView; i++) { const g = c.pick((((i % 7) + 0.5) / 7) * this.host.clientWidth, ((Math.floor(i / 7) + 0.5) / 5) * this.host.clientHeight); if (g && this.field.at(...g) === 0) this.seaInView = true; } }
     this.pipe.render(this.scene, cam, { eye: cam.position, key, focus: c.focus, up: c.up, dist: c.dist, zoom: c.view.zoom, flat: c.flat, seaInView: this.seaInView }, this.sea, [this.moon, this.chips]);
     this.adapt(now);
@@ -134,7 +145,7 @@ export class World {
   private lastNow = 0;
   private adapt(now: number) {
     const ms = now - this.lastNow; this.lastNow = now; if (this.frames < 90 || ms > 400) return;
-    this.slow = this.slow * 0.97 + ms * 0.03; if (this.slow > 30 && this.quality > 0) { this.quality = (this.quality - 1) as Quality; this.slow = 0; this.frames = 0; this.actors.fine = false; this.pipe.setQuality(this.quality); this.resize(); }
+    this.slow = this.slow * 0.97 + ms * 0.03; if (this.slow > 30 && this.quality > 0) { this.quality = (this.quality - 1) as Quality; this.slow = 0; this.frames = 0; this.actors.fine = this.landmarks.fine = false; this.pipe.setQuality(this.quality); this.resize(); }
   }
   private moonPoint() {
     const f = this.camera.flat, m = place(MOON_AT.lon, MOON_AT.lat, MOON_AT.r + (this.reduced() ? 0 : Math.sin(this.time * 0.5) * 0.012), f);
@@ -157,7 +168,7 @@ export class World {
   /** Screen positions above the heads of a domain's cast; size is a figure's height in pixels. */
   castTags(n: number) {
     if (!this.actors) return []; const cam = this.camera.cam, W = this.host.clientWidth, H = this.host.clientHeight, px = (p: THREE.Vector3) => { const v = p.clone().project(cam); return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H }; };
-    return this.actors.tags(n).map((t) => { let p: THREE.Vector3; if (n === MOON) p = t.deck.applyMatrix4(this.moon.matrixWorld); else { const q = place(t.lon, t.lat, 1 + (t.h - 0.25) * REL + this.state[n * 4], this.camera.flat); p = q.p.addScaledVector(q.u, t.up); } const c = n === MOON ? this.actors.stage(n).c * this.moon.scale.x : this.actors.stage(n).c; return { name: t.name, ...px(p), size: (c / (p.distanceTo(cam.position) * 2 * Math.tan((cam.fov * Math.PI) / 360))) * H }; });
+    return this.actors.tags(n).map((t) => { let p: THREE.Vector3; if (n === MOON) p = t.deck.applyMatrix4(this.moonDeck); else { const q = place(t.lon, t.lat, 1 + (t.h - 0.25) * REL + this.state[n * 4], this.camera.flat); p = q.p.addScaledVector(q.u, t.up); } const c = n === MOON ? this.actors.stage(n).c * this.moon.scale.x / MOON_SCALE : this.actors.stage(n).c; return { name: t.name, ...px(p), size: (c / (p.distanceTo(cam.position) * 2 * Math.tan((cam.fov * Math.PI) / 360))) * H }; });
   }
   private occluded(p: THREE.Vector3) {
     const o = this.camera.cam.position, d = p.clone().sub(o), L = d.length(); d.normalize();

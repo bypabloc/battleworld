@@ -22,6 +22,7 @@
   <button id="btn-index" type="button" aria-expanded="false" aria-controls="index">Índice</button>
   <button id="btn-flat" type="button" aria-pressed="false">Ver plano</button>
   <button id="btn-all" type="button" aria-pressed="false">Romper los sellos</button>
+  <button id="btn-guide" type="button" aria-haspopup="dialog">Qué leer</button>
   <button id="btn-about" type="button" aria-haspopup="dialog">Acerca de</button>
   <button id="btn-sound" type="button" aria-pressed="false" aria-label="Sonido" title="Activar el sonido"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z" fill="currentColor"/><path class="waves" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="mute" d="m16.2 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button>
   <span class="zoom"><button id="zoom-in" type="button" aria-label="Acercar">+</button><button id="zoom-out" type="button" aria-label="Alejar">−</button></span>
@@ -57,6 +58,13 @@
   <ul role="list" class="links">
     <li><a href="https://github.com/bypabloc/battleworld" target="_blank" rel="noopener noreferrer">Ver el repositorio<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
   </ul>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title" closedby="any">
+  <div class="panel-head"><h2 id="guide-title">Por dónde empezar</h2><button type="button" class="close" aria-label="Cerrar">×</button></div>
+  <p>No hace falta haber leído cómics. En 2015, <cite>Secret Wars</cite> juntó restos de muchos universos en un solo planeta. Lee primero la historia central y después salta a la zona que más te llame.</p>
+  <p class="by">El símbolo # es el número de la revista: «#1-5» son cinco entregas. Un tomo las reúne en un libro.</p>
+  <ol id="route" role="list"></ol>
+  <p>Toca cualquier otra zona del mapa para ver sus cómics.</p>
 </dialog>
 <noscript><p style="padding:2rem">El mapa necesita JavaScript.</p></noscript>
 <script type="module" src="/src/main.ts"></script>

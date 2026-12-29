@@ -1,0 +1,29 @@
+{
+  "checked": "2026/12/29",
+  "start": "Secret Wars",
+  "comics": [
+    {
+      "title": "Secret Wars",
+      "issues": "#2, #4-8",
+      "kind": "secret-wars-2015",
+      "writer": "Jonathan Hickman",
+      "artist": "Esad Ribic",
+      "date": "2015-05",
+      "why": "La isla no tiene serie propia: aparece en la historia central. Aquí conoces a Mister Sinister y su juicio por combate ante Doom.",
+      "collected": "Secret Wars",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars Journal (\"Hell's Kitchen\")",
+      "issues": "#2",
+      "kind": "secret-wars-2015",
+      "writer": "Simon Spurrier",
+      "artist": "Jonathan Marks",
+      "date": "2015-06",
+      "why": "Historia corta ambientada en Hell’s Kitchen, dentro de la revista de relatos del evento.",
+      "url": "https://chronologyproject.com/phpbb2/viewtopic.php?t=13069",
+      "status": "por confirmar"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "checked": "2026/12/29",
+  "start": "Planet Hulk (2006)",
+  "comics": [
+    {
+      "title": "Planet Hulk (2006)",
+      "issues": "Incredible Hulk #92-105 y Giant-Size Hulk #1",
+      "kind": "original",
+      "writer": "Greg Pak",
+      "date": "2006-04",
+      "why": "A Hulk lo destierran a otro planeta, lo obligan a pelear como gladiador y encabeza una rebelión. Se entiende sin leer nada antes.",
+      "collected": "Planet Hulk",
+      "url": "https://en.wikipedia.org/wiki/Planet_Hulk",
+      "status": "tercero"
+    },
+    {
+      "title": "Planet Hulk (2015)",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Sam Humphries",
+      "artist": "Marc Laming",
+      "date": "2015-05",
+      "why": "Un Capitán América gladiador y su dinosaurio, Devil, viajan a una tierra donde todos se volvieron Hulks. Aquí el protagonista no es Hulk.",
+      "collected": "Planet Hulk: Warzones",
+      "url": "https://en.wikipedia.org/wiki/Planet_Hulk",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars Journal (Doc Samson)",
+      "issues": "#3",
+      "kind": "secret-wars-2015",
+      "writer": "Scott Aukerman",
+      "artist": "RB Silva",
+      "date": "2015-07",
+      "why": "Relato corto con el Doctor Samson, dentro de la revista de historias breves del evento.",
+      "url": "https://retcon-punch.com/2015/07/03/secret-wars-round-up-issues-released-7115/",
+      "status": "por confirmar"
+    }
+  ]
+}

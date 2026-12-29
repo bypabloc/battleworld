@@ -1,0 +1,30 @@
+{
+  "checked": "2026/12/29",
+  "start": "Civil War (2015)",
+  "comics": [
+    {
+      "title": "Civil War (2006)",
+      "issues": "#1-7",
+      "kind": "original",
+      "writer": "Mark Millar",
+      "artist": "Steve McNiven",
+      "date": "2006",
+      "why": "El gobierno exige que los héroes revelen su identidad: Iron Man acepta y el Capitán América se niega. Es la base de la película Civil War.",
+      "collected": "Civil War",
+      "url": "https://en.wikipedia.org/wiki/Civil_War_(comics)",
+      "status": "tercero"
+    },
+    {
+      "title": "Civil War (2015)",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Charles Soule",
+      "artist": "Leinil Francis Yu",
+      "date": "2015-07",
+      "why": "Aquí la guerra nunca terminó: seis años después, el país sigue partido en dos.",
+      "collected": "Civil War: Warzones",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

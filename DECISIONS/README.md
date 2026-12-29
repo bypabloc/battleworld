@@ -2,7 +2,7 @@
 
 Registro solo de agregar. Nunca se reescribe ni se borra una entrada: un cambio es una entrada nueva que termina en `· reemplaza D-NNNN`, y gana la más reciente sobre un tema.
 
-**Siguiente ID libre:** D-0020
+**Siguiente ID libre:** D-0023
 
 Formato: `- D-NNNN · YYYY/MM/DD · [área] · decisión · motivo · carpeta relacionada`
 
@@ -25,11 +25,12 @@ Máx. 15 líneas: lo que todo chat debe saber. Actualizar al agregar o reemplaza
 - D-0016 · Sonido generado por código, apagado por defecto
 - D-0018 · Rostros siempre visibles; lo que dice el texto de una escena se ve en ella
 - D-0019 · Personajes esculpidos y objetos del mapa rehechos, publicados; el planeta no cambia (reemplaza D-0015)
+- D-0020 · Cada zona dice qué cómics leer, con fuentes; botón «Qué leer» para quien empieza
 
 ## Archivos
 | Archivo | IDs | Fechas | Áreas principales |
 |---|---|---|---|
-| [001-2026-12-27.md](001-2026-12-27.md) | D-0001 – D-0019 | 2026/12/27 – | proceso, diseño, producto, contenido, stack, hosting, gráficos, repo |
+| [001-2026-12-27.md](001-2026-12-27.md) | D-0001 – D-0022 | 2026/12/27 – | proceso, diseño, producto, contenido, stack, hosting, gráficos, repo |
 
 ## Archivo histórico
 - [archive/](archive/): (vacío)

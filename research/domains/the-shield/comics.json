@@ -1,0 +1,51 @@
+{
+  "checked": "2026/12/29",
+  "start": "Secret Wars",
+  "comics": [
+    {
+      "title": "Secret Wars",
+      "issues": "#2, #6, #8",
+      "kind": "secret-wars-2015",
+      "writer": "Jonathan Hickman",
+      "artist": "Esad Ribic",
+      "date": "2015-05",
+      "why": "El muro que separa el mundo de los monstruos aparece desde el inicio de la historia central.",
+      "collected": "Secret Wars",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    },
+    {
+      "title": "Siege",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Kieron Gillen",
+      "artist": "Filipe Andrade",
+      "date": "2015-07",
+      "why": "Abigail Brand defiende el muro y recibe un aviso: caerá en veinte días.",
+      "collected": "Siege: Battleworld",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    },
+    {
+      "title": "Red Skull",
+      "issues": "#1-3",
+      "kind": "secret-wars-2015",
+      "writer": "Joshua Williamson",
+      "artist": "Luca Pizzari",
+      "date": "2015-07",
+      "why": "Un equipo de criminales cruza el muro para buscar a Red Skull.",
+      "collected": "Red Skull",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/red-skull-(2015)/1",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars Journal",
+      "issues": "#4",
+      "kind": "secret-wars-2015",
+      "date": "2015-10",
+      "why": "Relato corto ambientado en el muro, dentro de la revista de historias breves del evento.",
+      "url": "https://www.gabbinggeek.com/2015/10/28/jimmy-attempts-to-read-all-of-secret-wars-xxxii-anthology-edition/",
+      "status": "por confirmar"
+    }
+  ]
+}

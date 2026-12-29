@@ -1,0 +1,30 @@
+{
+  "checked": "2026/12/29",
+  "start": "House of M",
+  "comics": [
+    {
+      "title": "House of M",
+      "issues": "#1-8",
+      "kind": "original",
+      "writer": "Brian Michael Bendis",
+      "artist": "Olivier Coipel",
+      "date": "2005",
+      "why": "Los mutantes gobiernan el mundo con la familia de Magneto en el trono, y Wolverine recuerda que no siempre fue así.",
+      "collected": "House of M",
+      "url": "https://en.wikipedia.org/wiki/House_of_M",
+      "status": "tercero"
+    },
+    {
+      "title": "House of M (2015)",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Dennis Hopeless y Cullen Bunn",
+      "artist": "Marco Failla y Ario Anindito",
+      "date": "2015-08",
+      "why": "Magneto reina sin rivales hasta que su propio hijo planea quitarle la corona.",
+      "collected": "House of M: Warzones",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

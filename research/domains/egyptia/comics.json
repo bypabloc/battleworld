@@ -1,0 +1,40 @@
+{
+  "checked": "2026/12/29",
+  "start": "Secret Wars Journal",
+  "comics": [
+    {
+      "title": "Secret Wars Journal",
+      "issues": "#1",
+      "kind": "secret-wars-2015",
+      "writer": "Matthew Rosenberg",
+      "artist": "Luca Pizzari",
+      "date": "2015-05",
+      "why": "Relato corto: varios mutantes esclavos salen de noche para matar a Khonshu, que gobierna un Egipto que nunca cayó.",
+      "url": "https://www.cbr.com/secret-wars-journal-1/",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars: Battleworld (Silver Surfer)",
+      "issues": "#4",
+      "kind": "secret-wars-2015",
+      "writer": "James Stokoe",
+      "artist": "James Stokoe",
+      "date": "2015-08",
+      "why": "Relato corto de Silver Surfer a orillas del Nilo.",
+      "url": "https://popcultureuncovered.com/2015/08/13/review-brew-secret-wars-battleworld-4/",
+      "status": "por confirmar"
+    },
+    {
+      "title": "Secret Wars",
+      "issues": "#5-7",
+      "kind": "secret-wars-2015",
+      "writer": "Jonathan Hickman",
+      "artist": "Esad Ribic",
+      "date": "2015-08",
+      "why": "La historia central, donde Egyptia aparece en la parte final.",
+      "collected": "Secret Wars",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

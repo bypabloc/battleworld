@@ -1,0 +1,29 @@
+{
+  "checked": "2026/12/29",
+  "start": "Days of Future Past",
+  "comics": [
+    {
+      "title": "Days of Future Past",
+      "issues": "Uncanny X-Men #141-142",
+      "kind": "original",
+      "writer": "Chris Claremont",
+      "artist": "John Byrne",
+      "date": "1981",
+      "why": "Dos números que se hicieron clásicos: en un futuro dominado por robots cazamutantes, una mujer viaja al pasado para evitarlo.",
+      "url": "https://en.wikipedia.org/wiki/Days_of_Future_Past",
+      "status": "por confirmar"
+    },
+    {
+      "title": "Years of Future Past",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Marguerite Bennett",
+      "artist": "Mike Norton",
+      "date": "2015-06",
+      "why": "La hija de Kitty Pryde y Colossus crece en ese futuro y se une a la resistencia.",
+      "collected": "X-Men: Years of Future Past",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    }
+  ]
+}

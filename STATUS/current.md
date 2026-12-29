@@ -3,16 +3,18 @@
 **Actualizado:** 2026/12/29 (Lima)
 
 ## Objetivo ahora
-Sitio publicado con sonido, rostros visibles y objetos del mapa rehechos. El pedido del 2026/12/29 está completo; falta comprobarlo en celulares reales.
+Que el usuario revise en local los objetos esculpidos, Knowhere y los cómics por zona, y decida si se publica (T-011).
 
 ## Última sesión
-2026/12/29 · sonido, rostros, coherencia de escenas y objetos del mapa · [sesión 06](sessions/2026-12-29-06-sound-faces-map-objects.md)
+2026/12/29: objetos principales esculpidos, Knowhere, destellos de 2 s y cómics por zona. [Sesión 07](sessions/2026-12-29-07-carved-landmarks-comics.md).
 
 ## En progreso
-Nada.
+Nada a medias. Todo lo de la sesión 07 está sin commit y sin publicar.
 
 ## Siguiente paso
-T-003: probar en un celular de gama media. Esta versión dibuja 66 % más triángulos en los objetos del mapa que la anterior. Si va lenta, bajar primero el nivel ligero. Después, T-010 (rostros toscos de cerca).
+1. Commit y publicación cuando el usuario lo pida (T-011). Guardar primero y compilar después, para que las fichas muestren el commit.
+2. Prueba en un teléfono real (T-003): ahora se dibujan hasta 3,4 millones de triángulos por cuadro.
+3. Confirmar créditos de cómics (T-012) y detallar 8, 27 y 36 (T-013).
 
 ## Bloqueos
 Ninguno por código. T-003 necesita un teléfono real.
@@ -25,5 +27,7 @@ Ninguno por código. T-003 necesita un teléfono real.
 
 ## Notas de trabajo
 - Pruebas: `npx playwright test` en src/web/ con `CHROMIUM_PATH` definido.
-- Capturas (servidor en :4173): personajes con `node tests/lineup.mjs <carpeta> <n,n|all>`; dominios con `node tests/capture-domains.mjs stills <carpeta> [n,n]`.
-- El usuario pidió no recibir preguntas, revisar cada mejora con capturas y delegar esa revisión a un subagente económico.
+- Vista local: `npx vite preview --port 4173` en src/web/.
+- Capturas: `node tests/capture-domains.mjs near <carpeta> [n,n]`, `node tests/capture-moon.mjs <carpeta>` y `node tests/lineup.mjs <carpeta> <n,n|all>`.
+- Cómics: editar `comics.json` en research/domains/ y ejecutar `npm run research` en src/web/.
+- El usuario pidió no recibir preguntas, revisar cada mejora con capturas y usar subagentes económicos.

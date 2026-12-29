@@ -1,0 +1,30 @@
+{
+  "checked": "2026/12/29",
+  "start": "Age of Ultron",
+  "comics": [
+    {
+      "title": "Age of Ultron",
+      "issues": "#1-10",
+      "kind": "original",
+      "writer": "Brian Michael Bendis",
+      "artist": "Bryan Hitch",
+      "date": "2013",
+      "why": "Ultron, un robot que quiere eliminar a la humanidad, ya ganó. Los héroes que quedan intentan deshacerlo viajando en el tiempo.",
+      "collected": "Age of Ultron",
+      "url": "https://en.wikipedia.org/wiki/Age_of_Ultron",
+      "status": "tercero"
+    },
+    {
+      "title": "Age of Ultron vs. Marvel Zombies",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "James Robinson",
+      "artist": "Steve Pugh",
+      "date": "2015-06",
+      "why": "Una ciudad de humanos y robots buenos queda atrapada entre los robots de Ultron y una horda de zombis.",
+      "collected": "Age of Ultron vs. Marvel Zombies",
+      "url": "https://comicbookroundup.com/comic-books/reviews/marvel-comics/age-of-ultron-vs-marvel-zombies/1",
+      "status": "tercero"
+    }
+  ]
+}

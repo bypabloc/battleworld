@@ -1,0 +1,40 @@
+{
+  "checked": "2026/12/29",
+  "start": "Devil Dinosaur (1978)",
+  "comics": [
+    {
+      "title": "Devil Dinosaur (1978)",
+      "issues": "#1-9",
+      "kind": "original",
+      "writer": "Jack Kirby",
+      "artist": "Jack Kirby",
+      "date": "1978-04",
+      "why": "Un tiranosaurio rojo y su amigo Moon Boy en un mundo prehistórico. Clásico de Jack Kirby.",
+      "url": "https://en.wikipedia.org/wiki/Devil_Dinosaur",
+      "status": "tercero"
+    },
+    {
+      "title": "Where Monsters Dwell",
+      "issues": "#1-5",
+      "kind": "secret-wars-2015",
+      "writer": "Garth Ennis",
+      "artist": "Russ Braun",
+      "date": "2015-05",
+      "why": "El piloto Karl Kaufmann y su pasajera caen en este valle, entre dinosaurios y guerreras.",
+      "collected": "Where Monsters Dwell",
+      "url": "https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)",
+      "status": "tercero"
+    },
+    {
+      "title": "Secret Wars: Battleworld (Deadpool y Devil Dinosaur)",
+      "issues": "#3",
+      "kind": "secret-wars-2015",
+      "writer": "Ryan Ferrier",
+      "artist": "Logan Faerber",
+      "date": "2015-07",
+      "why": "Relato corto que junta a Deadpool con el dinosaurio rojo.",
+      "url": "https://www.chronologyproject.com/phpbb2/viewtopic.php?t=13070",
+      "status": "por confirmar"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "checked": "2026/12/29",
+  "start": "X-Men '92",
+  "comics": [
+    {
+      "title": "X-Men '92",
+      "issues": "#1-4",
+      "kind": "secret-wars-2015",
+      "writer": "Chris Sims y Chad Bowers",
+      "artist": "Scott Koblish",
+      "date": "2015-06",
+      "why": "Los X-Men de la serie animada de los noventa, con los mismos trajes y el mismo tono. Buena entrada si la viste de niño.",
+      "collected": "X-Men '92",
+      "url": "https://uncannyxmen.net/comics/issue/x-men-92-3",
+      "status": "tercero"
+    },
+    {
+      "title": "X-Men '92 (serie regular)",
+      "issues": "#1-10",
+      "kind": "after",
+      "writer": "Chris Sims y Chad Bowers",
+      "artist": "Alti Firmansyah y otros",
+      "date": "2016-03",
+      "why": "La continuación, ya fuera de Battleworld.",
+      "url": "https://en.wikipedia.org/wiki/X-Men_%2792",
+      "status": "por confirmar"
+    }
+  ]
+}
