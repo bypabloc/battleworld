@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import geo from '../data/geo.json';
 import { Bolts } from './bolts';
-import { powOf, SCENES, type Look, type Scene } from './cast';
+import { POSTS, powOf, SCENES, WALL, type Look, type Scene } from './cast';
 import { FIGURE_DEPTH, FIGURE_FRAG, figureVertex } from './figure-shader';
 import { ARM_ANGLE, ARM_L, ARM_R, bandRest, CAPE, FORE_L, FORE_R, FXB, hammerHead, HEAD, LEG_L, LEG_R, SHIN_L, SHIN_R, skeleton, TORSO, type Skeleton } from './figures';
 import type { Clearing } from './monuments';
@@ -28,7 +28,8 @@ interface Bands { rest: THREE.Matrix4[]; size: number[]; away: Float32Array; p: 
 const THROW = 2.3, flight = (k: number, i: number) => (k - 0.2 - i * 0.035) / 0.54;
 /** Centre, figure height and, on the wall or over the clouds of Doomgard, how far above the ground they are. */
 export interface Stage { n: number; lon: number; lat: number; c: number; up: number }
-interface Troupe extends Stage { scene: Scene; actors: Actor[]; on: boolean; far: number; clock: number; seed: number; ready: boolean }
+/** `home` is the domain it opens with; guard posts belong to the Shield. */
+interface Troupe extends Stage { home: number; scene: Scene; actors: Actor[]; on: boolean; far: number; clock: number; seed: number; ready: boolean }
 
 /** Open ground for each scene: in front of the monument when it fits, else wherever the border is farthest. */
 export function planStages(field: Field): Map<number, Stage> {
@@ -59,17 +60,18 @@ export class Actors {
   private skin: THREE.ShaderMaterial; private depth: THREE.ShaderMaterial; private studio: Studio;
 
   constructor(private field: Field, shared: Shared, private stages: Map<number, Stage>, public fine: boolean) {
-    const rows = Object.values(SCENES).reduce((s, x) => s + x.cast.length + x.cast.filter((l) => l.bands).length, 0); this.data = new Float32Array(rows * TEXELS * 4); this.tex = new THREE.DataTexture(this.data, TEXELS, rows, THREE.RGBAFormat, THREE.FloatType);
+    const scenes = { ...SCENES, ...POSTS }, rows = Object.values(scenes).reduce((s, x) => s + x.cast.length + x.cast.filter((l) => l.bands).length, 0); this.data = new Float32Array(rows * TEXELS * 4); this.tex = new THREE.DataTexture(this.data, TEXELS, rows, THREE.RGBAFormat, THREE.FloatType);
     const uniforms = { ...shared, uBones: { value: this.tex }, uMoonM: this.moonM }, vertexShader = figureVertex(BONES);
     this.skin = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader, fragmentShader: FIGURE_FRAG }); this.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader, fragmentShader: FIGURE_DEPTH });
     this.bolts = new Bolts(shared, this.moonM, fine ? 260 : 130, fine); this.group.add(this.bolts.mesh);
     this.cap = fine ? 14 : 6; this.studio = new Studio(Math.max(1, Math.min(fine ? 6 : 2, (navigator.hardwareConcurrency || 4) - 2)), (d) => { const a = this.troupes.get(d.n)!.actors[d.i]; a.asked = -1; this.dress(a, figureGeometry(d.baked), +d.fine); });
     const none = this.mesh(figureGeometry({ pos: new Float32Array(9), nor: new Int8Array(12), col: new Uint8Array(12), par: new Uint8Array(12), bone: new Uint8Array(12), wei: new Uint8Array(12), idx: new Uint32Array(3) })); none.visible = false; // lets the programs compile before anyone arrives
     let row = 0;
-    for (const [key, scene] of Object.entries(SCENES)) {
+    for (const [key, scene] of Object.entries(scenes)) {
       const n = +key, actors = scene.cast.map((look, i): Actor => ({ look, name: look.name, row: row + scene.cast.slice(0, i).filter((l) => l.bands).length + i, i, bones: skeleton(look), mesh: null, level: -1, asked: -1, born: 0, h: look.h ?? (look.build === 'kid' ? 0.72 : look.build === 'bulk' ? 1.25 : look.build === 'woman' ? 0.97 : 1), x: 0, y: 0, hx: 0, hy: 0, yaw: 0, act: 'idle', t: 0, cd: 0.4 + i * 0.9, done: false, foe: 0, pose: new Float32Array(CH), goal: new Float32Array(CH), phase: i * 1.7, pace: 0, beat: 0, px: 0, py: 0, fx: null, sx: 0, sy: 0, spark: { tip: [0, 0, 1], mid: [0, 0, 0.6], h: 1 }, head: look.thor ? hammerHead(look) : null, zap: 0 })); for (const a of actors) if (a.look.bands) { a.bands = strap(a.look); row++; }
       row += actors.length;
-      const t: Troupe = { ...stages.get(n)!, scene, actors, on: false, far: 9, clock: 0, seed: n * 7919 + 13, ready: false }; this.block(t); this.troupes.set(n, t);
+      const post = POSTS[n], base = stages.get(post ? WALL : n)!, east = base.lon + (post?.east ?? 0), at = post ? { ...base, n, lon: east - 360 * Math.round(east / 360), lat: wallLatitude(east - 360 * Math.round(east / 360)) } : base;
+      const t: Troupe = { ...at, home: post ? WALL : n, scene, actors, on: false, far: 9, clock: 0, seed: n * 7919 + 13, ready: false }; this.block(t); this.troupes.set(n, t);
     }
   }
   private cap: number;
@@ -83,7 +85,8 @@ export class Actors {
   private undress(t: Troupe) { for (const a of t.actors) { if (a.mesh) { this.group.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh = null; } a.level = -1; a.born = 0; } }
   /** Hands out sculpting work, nearest domain first, and lets go of the domains left far behind. */
   private commission(zoom: number, selected: number) {
-    const near = [...this.troupes.values()].filter((t) => t.on).sort((a, b) => (a.n === selected ? -1 : a.far) - (b.n === selected ? -1 : b.far)).slice(0, this.cap);
+    const rank = (t: Troupe) => (t.n === selected ? -1 : t.far + (t.home !== t.n && selected !== t.home ? 0.12 : 0)); // guards wait for the casts of whole domains
+    const near = [...this.troupes.values()].filter((t) => t.on).sort((a, b) => rank(a) - rank(b)).slice(0, this.cap);
     const ask = (t: Troupe, level: number) => { for (const a of t.actors) { if (this.studio.idle < 1) return; if (a.level < level && a.asked < 0) { a.asked = level; this.studio.order({ n: t.n, i: a.i, row: a.row, fine: level > 0 }); } } };
     if (near[0]) ask(near[0], 0); if (this.fine && near[0] && (zoom > 0.6 || near[0].n === selected)) ask(near[0], 1); for (const t of near.slice(1)) ask(t, 0);
     const kept = [...this.troupes.values()].filter((t) => t.actors.some((a) => a.mesh)); if (kept.length > this.cap) { const gone = kept.filter((t) => !near.includes(t)).sort((a, b) => b.far - a.far)[0]; if (gone) this.undress(gone); }
@@ -100,6 +103,7 @@ export class Actors {
       if (kind === 'horde') { if (i < heroes) { x = (i - (heroes - 1) / 2) * 0.85; y = 0.2 - i * 0.12; } else { const q = i - heroes, k = N - heroes, w = Math.PI * (1.12 + (0.76 * q) / Math.max(1, k - 1)) + (q % 2 ? 0 : 0); x = Math.cos(w) * 2.05; y = Math.sin(w) * 1.1 + 0.3; } }
       if (kind === 'court') { if (!i) y = 0.8; else { const w = Math.PI * (1.02 + (0.96 * (i - 1)) / Math.max(1, N - 2)); x = Math.cos(w) * 1.55; y = 0.45 + Math.sin(w) * 0.95; } }
       if (kind === 'talk') { const w = Math.PI * (0.5 + (i * 2) / N) + 0.35; x = Math.cos(w) * 0.95; y = Math.sin(w) * 0.7; }
+      if (kind === 'watch') { x = [-0.35, 0.4][i] ?? 0; y = i ? 0.24 : -0.26; }
       if (kind === 'patrol' && t.n !== 41) { if (i) { x = (i - N / 2) * 0.72; y = 0.45; } else y = -0.45; }
       a.x = a.hx = a.px = x; a.y = a.hy = a.py = y; a.yaw = Math.atan2(-x, y + 0.01);
     }
@@ -187,6 +191,12 @@ export class Actors {
       if (!a.i) { this.face(a, s.x, s.y, dt, 3); if (k > 0.55) { g[AR] = 1.35; g[SR] = 0.4; g[ER] = 0.2; } this.conjure(t, a, k); return; }
       this.face(a, 0, 0.8, dt, 5); if (a.i === turn) { this.walk(a, a.hx * 0.55, 0.1 + a.hy * 0.4, 0.7, dt); if (k > 0.3 && k < 0.65) { g[LEAN] = 0.75; g[NOD] = 0.35; g[AR] = 0.9; g[ER] = 1.6; g[LR] = -0.5; g[KR] = 0.9; g[UP] = -0.05; } else if (k >= 0.65) this.speak(t, a, 1, T); if (k >= 0.3 && k - dt / 4.5 < 0.3) this.cue(t, a, 'cloth'); } else this.walk(a, a.hx, a.hy, 0.7, dt); return;
     }
+    if (kind === 'watch') {
+      const u = T / 7 + t.n * 0.31, k = u - Math.floor(u), spot = (n: number) => Math.sin(n * 2.4 + t.n) * 0.55, scan = Math.sin(T * 0.55 + t.n);
+      if (!a.i) { this.walk(a, spot(Math.floor(u)), -0.26, 0.45, dt); const there = a.pace < 0.1; this.face(a, a.x + (there ? scan * 0.8 : Math.sign(spot(Math.floor(u)) - a.x)), a.y - (there ? 1 : 0.1), dt, 4); g[LOOK] = there ? scan * 0.4 : 0; if (there) { if (a.look.hold && k > 0.45) { g[AR] = 1.4; g[ER] = 0.1; g[AL] = 1.25; g[EL] = 0.7; g[SL] = -0.3; } else { g[AL] = 2.0; g[EL] = 1.9; g[SL] = 0.35; } g[LEAN] = 0.1; } } // a hand over the eyes, then the weapon up
+      else { const p = (T * 0.3 + t.n) % 2.8, x = p < 1.4 ? p - 0.7 : 2.1 - p; a.x = x; a.y = 0.24; this.face(a, x + (p < 1.4 ? 1 : -1), a.y, dt, 6); if (a.look.hold) { g[AR] = 0.8; g[ER] = 1.1; } g[LOOK] = Math.sin(T * 0.7 + t.n) * 0.6; }
+      return;
+    }
     if (t.n === 41) { const L = 1.75, p = (T * 0.42 - a.i * 0.62 + 40) % (L * 4), x = p < L * 2 ? p - L : L * 3 - p, dir = p < L * 2 ? 1 : -1; a.x = x; a.y = dir * 0.2; this.face(a, x + dir, a.y, dt, 7); if (a.look.hold) { g[AR] = 0.8; g[ER] = 1.1; } g[LOOK] = Math.sin(T * 0.8 + a.i) * 0.5; return; }
     if (!a.i) { const p = Math.sin(T * 0.42), dir = Math.cos(T * 0.42) > 0 ? 1 : -1; a.x = p * 1.35; this.face(a, a.x + dir, a.y + (Math.abs(p) < 0.9 ? 0.55 : 0), dt, 5); g[AL] = -0.35; g[EL] = 0.8; g[AR] = -0.35; g[ER] = 0.8; return; }
     const near = Math.abs(t.actors[0].x - a.x) < 0.42; this.face(a, near ? t.actors[0].x : a.x, -0.6, dt, 6); if (this.beat(a, +near) && near) this.cue(t, a, 'salute'); if (near) { g[AR] = 1.15; g[SR] = 0.75; g[ER] = 2.1; g[NOD] = -0.08; }
@@ -225,7 +235,7 @@ export class Actors {
     this.hang(a.bones); this.locate(t, a); if (a.bands) this.wield(t, a, a.bands, dt, still || !t.ready, R); const f = still ? null : a.fx, F = m[FXB]; if (f && f.size > 0.01) { const long = a.look.atk === 'beam', y = f.at; F.makeRotationZ(f.yaw ?? a.yaw).setPosition(0, 0, this.muzzle(a) + fly / a.h).multiply(this.a.makeRotationX(-f.pitch)).multiply(this.b.makeTranslation(0, -y, 0)).multiply(S1.makeScale(f.size, long ? f.len : f.size, f.size)); } else F.makeScale(0, 0, 0);
     const o = a.row * TEXELS * 4, D4 = this.data; for (let i = 0; i < BONES; i++) { const e = m[i].elements; for (let r = 0; r < 3; r++) { const j = o + (i * 3 + r) * 4; D4[j] = e[r]; D4[j + 1] = e[4 + r]; D4[j + 2] = e[8 + r]; D4[j + 3] = e[12 + r]; } }
     const j = o + BONES * 12; if (t.n === MOON) { D4[j] = a.x * t.c; D4[j + 1] = -1.62 + a.y * t.c; D4[j + 2] = -1.33; } else { const [lon, lat] = this.geo(t, a); D4[j] = lon / D; D4[j + 1] = lat / D; D4[j + 2] = this.field.ground(lon, lat); } D4[j + 3] = t.c * a.h;
-    if (a.mesh) a.born = still ? 1 : Math.min(1, a.born + dt * 2.2); D4[j + 4] = t.n; D4[j + 5] = a.born; D4[j + 6] = a.i * 2.1; D4[j + 7] = Math.min(2, a.pace);
+    if (a.mesh) a.born = still ? 1 : Math.min(1, a.born + dt * 2.2); D4[j + 4] = t.home; D4[j + 5] = a.born; D4[j + 6] = a.i * 2.1; D4[j + 7] = Math.min(2, a.pace);
     if (a.bands) { const n = j + TEXELS * 4; for (let i = 0; i < 6; i++) D4[n + i] = D4[j + i]; D4[n + 6] = -1; D4[n + 7] = a.bands.glow; }
   }
   /** Notes where the hammer and the chest ended up, measured from the middle of the stage. */
@@ -262,26 +272,26 @@ export class Actors {
   }
   /** Arms are sculpted held away from the body; this brings them down before the pose is applied. */
   private hang({ swing, shoulder: [x, y, z] }: Skeleton) { if (swing) for (const [s, bones] of [[1, [ARM_L, FORE_L]], [-1, [ARM_R, FORE_R]]] as const) { this.a.makeRotationY(s * swing).setPosition(s * x, y, z).multiply(this.b.makeTranslation(-s * x, -y, -z)); for (const i of bones) this.m[i].multiply(this.a); } }
-  private geo(t: Troupe, a: { x: number; y: number }): [number, number] { const lat = t.lat + a.y * t.c * D, lon = t.lon + (a.x * t.c * D) / Math.max(0.2, Math.cos(lat / D)); return [lon, t.n === 41 ? wallLatitude(lon) + a.y * t.c * D : lat]; }
+  private geo(t: Troupe, a: { x: number; y: number }): [number, number] { const lat = t.lat + a.y * t.c * D, lon = t.lon + (a.x * t.c * D) / Math.max(0.2, Math.cos(lat / D)); return [lon, t.home === WALL ? wallLatitude(lon) + a.y * t.c * D : lat]; }
 
   update(dt: number, still: boolean, view: { lon: number; lat: number; zoom: number }, opened: Set<number>, selected: number, moon: THREE.Matrix4) {
     this.moonM.value.copy(moon); this.bolts.begin(); this.flash = null; const span = 0.95 - 0.45 * Math.min(1, view.zoom);
     for (const t of this.troupes.values()) {
       t.far = t.n === MOON ? (selected === MOON ? 0 : 9) : Math.hypot(Math.sin((view.lon - t.lon) / D / 2) * 2 * Math.cos(t.lat / D), (view.lat - t.lat) / D);
-      t.on = opened.has(t.n) && view.zoom > 0.16 && t.far < span; for (const a of t.actors) if (a.mesh) a.mesh.visible = t.on; if (!t.on) continue;
+      t.on = opened.has(t.home) && view.zoom > 0.16 && t.far < span; for (const a of t.actors) if (a.mesh) a.mesh.visible = t.on; if (!t.on) continue;
       const step = still ? 0 : dt; if (still && t.ready && t.actors.every((a) => !a.mesh || a.born === 1)) continue; t.clock += step;
       for (const a of t.actors) this.act(t, a, step);
-      for (const a of t.actors) for (const b of t.actors) { if (a.i >= b.i || a.look.fly || b.look.fly || t.scene.kind === 'chase' || t.scene.kind === 'patrol') continue; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, gap = (a.h + b.h) * 0.2 - L; if (gap > 0) { a.x -= (dx / L) * gap * 0.5; a.y -= (dy / L) * gap * 0.5; b.x += (dx / L) * gap * 0.5; b.y += (dy / L) * gap * 0.5; } }
+      for (const a of t.actors) for (const b of t.actors) { if (a.i >= b.i || a.look.fly || b.look.fly || t.scene.kind === 'chase' || t.scene.kind === 'patrol' || t.scene.kind === 'watch') continue; const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, gap = (a.h + b.h) * 0.2 - L; if (gap > 0) { a.x -= (dx / L) * gap * 0.5; a.y -= (dy / L) * gap * 0.5; b.x += (dx / L) * gap * 0.5; b.y += (dy / L) * gap * 0.5; } }
       for (const a of t.actors) this.animate(t, a, step, still);
       if (!still) this.storm(t, step);
       t.ready = true; this.tex.needsUpdate = true;
     }
-    this.bolts.end(); const near = [...this.troupes.values()].filter((t) => t.on); this.heard = near.find((t) => t.n === selected)?.n ?? near.sort((a, b) => a.far - b.far)[0]?.n ?? 0;
+    this.bolts.end(); const near = [...this.troupes.values()].filter((t) => t.on && t.home === t.n); this.heard = near.find((t) => t.n === selected)?.n ?? near.sort((a, b) => a.far - b.far)[0]?.n ?? 0;
     this.commission(view.zoom, selected);
   }
   stage(n: number) { return this.stages.get(n)!; }
   /** Names with the spot above each head: lon/lat and height over the ground, or a point on the moon's deck. */
-  tags(n: number) { const t = this.troupes.get(n); return !t?.on ? [] : t.actors.filter((a) => a.mesh).map((a) => { const up = (this.lift(a, t) + a.h * 1.16) * t.c + t.up, [lon, lat] = this.geo(t, a); return { name: a.name, lon, lat, up, h: this.field.ground(lon, lat), deck: new THREE.Vector3(a.x * t.c, -1.62 + a.y * t.c, -1.33 + up) }; }); }
+  tags(n: number) { return [...this.troupes.values()].filter((t) => t.home === n && t.on).flatMap((t) => t.actors.filter((a) => a.mesh).map((a) => { const up = (this.lift(a, t) + a.h * 1.16) * t.c + t.up, [lon, lat] = this.geo(t, a); return { name: a.name, lon, lat, up, h: this.field.ground(lon, lat), deck: new THREE.Vector3(a.x * t.c, -1.62 + a.y * t.c, -1.33 + up) }; })); }
 }
 const E = new THREE.Euler(), S1 = new THREE.Matrix4(), M1 = new THREE.Matrix4(), P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), N1 = new THREE.Vector3(), S2 = new THREE.Vector3(), Z1 = new THREE.Vector3(0, 0, 1), Q1 = new THREE.Quaternion(), Q2 = new THREE.Quaternion();
 /** Puts five rings on each forearm, axis along the arm. */

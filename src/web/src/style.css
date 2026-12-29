@@ -46,6 +46,9 @@ body:has(#sheet:not([hidden])) .masthead p, body:has(#index:not([hidden])) .mast
 #btn-about:focus-visible { outline-color: var(--porcelain); }
 #btn-sound { width: 2.75rem; padding: 0; display: grid; place-items: center; } #btn-sound[aria-pressed=false] .waves, #btn-sound[aria-pressed=true] .mute { display: none; }
 .zoom { display: flex; } .zoom button { width: 2.75rem; padding: 0; font-size: 1.3rem; } .zoom button + button { margin-left: -1px; }
+.tools { flex-wrap: wrap; justify-content: end; pointer-events: none; } .tools button { pointer-events: auto; }
+#travel { flex-basis: 100%; display: flex; justify-content: end; gap: .8rem; }
+.pad { display: flex; } .pad button { width: 2.75rem; padding: 0; display: grid; place-items: center; } .pad button + button { margin-left: -1px; } .pad button:hover { position: relative; }
 body:has(#sheet:not([hidden])) .tools { right: calc(min(26rem, 36vw) + 1.5rem); }
 body:has(#index:not([hidden])) .tools { left: calc(min(26rem, 36vw) + 1.5rem); flex-wrap: wrap; justify-content: end; }
 
@@ -134,6 +137,7 @@ body:has(#index:not([hidden])) #calendar { left: min(26rem, 36vw); }
   .masthead { left: 1rem; top: max(.8rem, env(safe-area-inset-top)); } h1 { font-size: 2.6rem; } .masthead p { display: none; }
   .tools, body:has(#sheet:not([hidden])) .tools, body:has(#index:not([hidden])) .tools { top: auto; right: .75rem; left: .75rem; bottom: calc(6.6rem + env(safe-area-inset-bottom)); justify-content: center; }
   .tools { display: grid; grid-template-columns: repeat(6, 1fr); gap: .4rem; } #btn-index, #btn-flat, #btn-guide { grid-column: span 2; order: -1; } #btn-all, #btn-about { grid-column: span 3; } .tools button { padding: 0 .75rem; white-space: nowrap; } .zoom { display: none; }
+  #travel { position: fixed; top: calc(max(.8rem, env(safe-area-inset-top)) + 3.2rem); left: 0; right: 0; justify-content: center; pointer-events: none; } .pad { pointer-events: auto; } .tools .pad button { padding: 0; } .spin { display: none !important; }
   #btn-sound { position: fixed; top: max(.75rem, env(safe-area-inset-top)); right: .75rem; padding: 0; }
   .panel { width: auto; left: 0; right: 0; top: auto; height: 54dvh; padding: 1.2rem 1.2rem 2rem; border-inline: 0 !important; border-top: 3px solid var(--gold); z-index: 6; } #index { height: 82dvh; } .cinema { margin-inline: -1.2rem; padding-inline: 1.2rem; }
   .panel h2 { font-size: 2.2rem; }

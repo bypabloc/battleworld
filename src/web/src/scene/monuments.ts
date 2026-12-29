@@ -75,7 +75,7 @@ const WALLS: Record<number, number> = { 2: MAT.rock, 3: MAT.metal, 4: MAT.masonr
 const shade = (c: string, k: number) => { const q = new THREE.Color(c); return `#${q.setRGB(Math.min(1, q.r * k * k), Math.min(1, q.g * k * k), Math.min(1, q.b * k * k)).getHexString()}`; };
 
 /** How a piece of scenery moves; the vertex shader has one branch for each. */
-const MOVE = { web: 1, float: 2, blink: 3, flicker: 4, frond: 5, water: 6, drop: 7, cloud: -1, spin: -2 };
+const MOVE = { web: 1, float: 2, blink: 3, flicker: 4, frond: 5, water: 6, drop: 7, cloud: -1, spin: -2, scan: -3 };
 /** Longest displacement, in globe radii: the bytes of `aMove` are a share of this. */
 const REACH = 0.02;
 /** Given a point in monument units from the anchor: its displacement in the same units. */
@@ -519,8 +519,14 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
     for (let j = 0; j < 6; j++) for (const y of [-0.23, 0.23]) k.add('box', -0.6 + j * 0.24, y, 0.56, 0.13, 0.07, 0.1, '#e0ba82', st);
     if (i % 2 || lon === clear.find((c) => c.n === 41)?.lon) continue;
     k.add('cyl', 0, 0, 0, 0.72, 0.72, 0.86, '#cfa468', st); k.add('cyl', 0, 0, 0.84, 0.84, 0.84, 0.12, '#e6c48e', st); for (let j = 0; j < 10; j++) { const a = j * 0.6283; k.add('box', Math.cos(a) * 0.38, Math.sin(a) * 0.38, 0.95, 0.09, 0.14, 0.11, '#e0ba82', { ...st, rz: a }); }
-    const g = { mat: MAT.metal }; k.add('cyl', 0, 0, 0.95, 0.46, 0.46, 0.08, '#7a7468', g); k.add('dome', 0, 0, 1.02, 0.4, 0.4, 0.22, '#a8a290', g); k.add('ring', 0, 0, 1.02, 0.44, 0.44, 0.5, '#e0b04a', g);
-    for (const x of [-0.1, 0.1]) { k.add('keep', x, -0.1, 1.08, 0.09, 0.09, 0.55, '#8a8678', { ...g, rx: 0.95 }); k.add('cyl', x, -0.5, 1.36, 0.11, 0.11, 0.07, '#e0b04a', { ...g, rx: 0.95 }); }
+    const g = { mat: MAT.metal }, brass = '#e0b04a', steel = '#8d8a80', dark = '#4c4a48', level = { ...g, rx: Math.PI / 2 }; k.add('cyl', 0, 0, 0.95, 0.6, 0.6, 0.07, '#6a655c', g); k.add('ring', 0, 0, 1.0, 0.6, 0.6, 0.5, brass, g);
+    // The gun looks out over the southern plagues: the carriage turns, and the barrels (mover x = 1) also rise and dip.
+    k.moving('scan', (i * 7) % 16, () => [0, 0, 0], () => { k.add('cyl', 0, 0, 1.01, 0.48, 0.48, 0.1, dark, g); for (const x of [-0.23, 0.23]) { k.add('box', x, 0.02, 1.06, 0.06, 0.34, 0.34, steel, g); k.add('cyl', x + Math.sign(x) * 0.02, 0, 1.3, 0.14, 0.14, 0.05, brass, { ...g, ry: Math.PI / 2 * Math.sign(x) }); } });
+    k.moving('scan', (i * 7) % 16, () => [REACH / k.s, 0, 0], () => {
+      k.add('box', 0, 0.06, 1.16, 0.38, 0.42, 0.28, '#a39d8c', g); k.add('dome', 0, 0.1, 1.42, 0.34, 0.34, 0.13, steel, g); k.add('box', 0, 0.3, 1.2, 0.26, 0.12, 0.2, dark, g);
+      for (const x of [-0.1, 0.1]) { k.add('cyl', x, -0.1, 1.3, 0.15, 0.15, 0.26, steel, level); k.add('cyl', x, -0.34, 1.3, 0.105, 0.105, 0.62, '#77746c', level); for (const y of [0.42, 0.62]) k.add('cyl', x, -y, 1.3, 0.135, 0.135, 0.04, brass, level); k.add('cyl', x, -0.94, 1.3, 0.16, 0.16, 0.12, brass, level); k.add('cyl', x, -1.055, 1.3, 0.09, 0.09, 0.012, '#ff7a2a', { mat: MAT.metal, glow: 0.8 }); }
+      k.add('cyl', 0, -0.1, 1.47, 0.11, 0.11, 0.1, dark, level); k.add('blob', 0, -0.2, 1.42, 0.09, 0.05, 0.09, '#ff3a22', { glow: 1 });
+    });
   }
   const vertexShader = /* glsl */ `
     ${PLACE} attribute vec4 aColor; attribute vec2 aGeo, aUv; attribute float aH, aId, aMat; attribute vec4 aMove; uniform float uTime; ${VARY} ${LINEAR}
@@ -535,7 +541,12 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
         vec3 along = vec3(.9553, -.2955, 0.), side = vec3(.2955, .9553, 0.); q += L * (side * k * (sin(a - w) - sin(a) * .6) + vec3(0., 0., .07 * x * sin(uTime * 2.3 + aGeo.x * 40. - x * 3.) * min(1., uTime)));
         m = normalize(m - along * k * 7.5 * (cos(a - w) - cos(a) * .6) * dot(m, side)); c.a = 0.;
       }
-      if (aMove.w < -16.5) { // orb: turns on a leaning axis and hovers; aMove is the offset from its centre
+      if (aMove.w < -32.5) { // gun on watch: turns to a new bearing, holds it, and turns again
+        float ph = -aMove.w - 33., T = uTime / (2.6 + .13 * ph) + ph * .37, n = floor(T), go = smoothstep(0., .42, T - n), live = min(1., uTime * .5);
+        float yaw = mix(rand(n + ph * 17.) - .5, rand(n + 1. + ph * 17.) - .5, go) * 1.9 * live, tip = (mix(rand(n * 1.7 + ph), rand((n + 1.) * 1.7 + ph), go) * .34 - .24) * live * step(1., aMove.x);
+        vec2 e = vec2(cos(tip), sin(tip)); vec3 o = vec3(0., 0., 0.0635); mat2 P = mat2(e.x, -e.y, e.y, e.x), R = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)); q -= o; q.yz = P * q.yz; m.yz = P * m.yz; q += o; q.xy = R * q.xy; m.xy = R * m.xy;
+      }
+      else if (aMove.w < -16.5) { // orb: turns on a leaning axis and hovers; aMove is the offset from its centre
         float T = uTime, live = min(1., T), r = T * .7; vec3 D = aMove.xyz / 127. * ${REACH.toFixed(3)}, ax = normalize(vec3(.28 * sin(T * .3), -.3, 1.));
         vec3 t = D * cos(r) + cross(ax, D) * sin(r) + ax * dot(ax, D) * (1. - cos(r)); m = m * cos(r) + cross(ax, m) * sin(r) + ax * dot(ax, m) * (1. - cos(r));
         q += t * (1. + .035 * sin(T * 1.9) * live) - D; q.z += .0016 * sin(T * 1.1) * live; c.rgb *= 1. + .12 * sin(T * 1.9) * live;

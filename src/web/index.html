@@ -15,7 +15,7 @@
   <p id="tagline">Un planeta roto, unido con oro por Doom.</p>
 </header>
 <main>
-  <div id="stage" tabindex="0" role="application" aria-label="Mapa 3D de Battleworld. Flechas para moverte, más y menos para acercarte. Todos los dominios están también en el índice."></div>
+  <div id="stage" tabindex="0" role="application" aria-label="Mapa 3D de Battleworld. Flechas para ir de un dominio a otro, Mayús y flechas para mover el mapa, Q y E para girarlo, más y menos para acercarte. Todos los dominios están también en el índice."></div>
   <div id="labels" aria-hidden="true"></div>
 </main>
 <div class="tools" role="group" aria-label="Controles del mapa">
@@ -26,6 +26,10 @@
   <button id="btn-about" type="button" aria-haspopup="dialog">Acerca de</button>
   <button id="btn-sound" type="button" aria-pressed="false" aria-label="Sonido" title="Activar el sonido"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z" fill="currentColor"/><path class="waves" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="mute" d="m16.2 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button>
   <span class="zoom"><button id="zoom-in" type="button" aria-label="Acercar">+</button><button id="zoom-out" type="button" aria-label="Alejar">−</button></span>
+  <div id="travel" role="group" aria-label="Moverse entre dominios y girar el mapa">
+    <span class="pad"><button type="button" data-dir="left" aria-label="Dominio a la izquierda" title="Dominio a la izquierda (←)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button><button type="button" data-dir="up" aria-label="Dominio de arriba" title="Dominio de arriba (↑)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button type="button" data-dir="down" aria-label="Dominio de abajo" title="Dominio de abajo (↓)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button><button type="button" data-dir="right" aria-label="Dominio a la derecha" title="Dominio a la derecha (→)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></span>
+    <span class="pad"><button type="button" class="spin" data-turn="-30" aria-label="Girar el mapa a la izquierda" title="Girar a la izquierda (Q)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14"/></svg></button><button id="btn-north" type="button" aria-label="Poner el norte arriba" title="Poner el norte arriba"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5 16 12H8z" fill="#e2a63f"/><path d="M12 21.5 8 12h8z" fill="currentColor" opacity=".55"/></svg></button><button type="button" class="spin" data-turn="30" aria-label="Girar el mapa a la derecha" title="Girar a la derecha (E)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v5h-5m4.4 0A8 8 0 1 0 20 14"/></svg></button></span>
+  </div>
 </div>
 <aside id="index" class="panel" aria-label="Índice de dominios" hidden></aside>
 <aside id="sheet" class="panel" aria-label="Ficha del dominio" hidden></aside>

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { REX } from './landmarks';
+import { DEMON, REX } from './landmarks';
 
 /**
  * Moves the numbered parts of the carved landmarks. Pure functions of time: at t = 0 they give the still pose.
@@ -57,4 +57,9 @@ const tumble: Motion = (t, m) => {
     m[i + 1].makeRotationFromEuler(E.set(0.35 * sin(u * 8 + i), x / r, 0)).scale(X.setScalar(Math.max(1e-4, s))).setPosition(x, y, r * 0.95 + hop - 0.02 * (x * x + y * y));
   });
 };
-export const MOTION: Record<string, Motion> = { tumbleweed: tumble, heart, beacon,  knowhere: shuttles, rex, tripod, plume, jet: glide, thinker: hover(0.035, 0.03, 0.9), biplane: (t, m) => { glide(t, m); m[1].copy(m[0]).multiply(A.makeRotationY(t * 23)); } };
+/** The demon of Limbo looks round over its tower; now and then it leans out and roars. */
+const demon: Motion = (t, m) => {
+  const c = t % 11, roar = step(6, 6.7, c) * (1 - step(8.6, 9.6, c)), tremble = roar * sin(t * 36) * 0.012;
+  hinge(m[1], null, DEMON.neck, 0.14 + 0.04 * sin(t * 0.9) + roar * 0.12, 0.05 * sin(t * 0.6), (1 - roar) * 0.4 * sin(t * 0.42) + tremble); hinge(m[2], m[1], DEMON.jaw, 0.05 * sin(t * 1.4) + roar * 0.3 + tremble, 0, 0);
+};
+export const MOTION: Record<string, Motion> = { spire: demon, tumbleweed: tumble, heart, beacon,  knowhere: shuttles, rex, tripod, plume, jet: glide, thinker: hover(0.035, 0.03, 0.9), biplane: (t, m) => { glide(t, m); m[1].copy(m[0]).multiply(A.makeRotationY(t * 23)); } };

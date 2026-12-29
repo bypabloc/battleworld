@@ -125,7 +125,7 @@ test('the tools bar stays inside a 360px screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await enter(page);
   const boxes = await page.locator('.tools button:visible').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, height: r.height })));
-  expect(boxes).toHaveLength(6);
+  expect(boxes).toHaveLength(11);
   for (const b of boxes) { expect(b.left).toBeGreaterThanOrEqual(0); expect(b.right).toBeLessThanOrEqual(360); expect(b.height).toBeGreaterThanOrEqual(44); }
   await page.setViewportSize({ width: 360, height: 480 });
   await page.click('#btn-about');
@@ -135,4 +135,27 @@ test('the tools bar stays inside a 360px screen', async ({ page }) => {
   expect(close!.y).toBeGreaterThanOrEqual(0); expect(close!.y + close!.height).toBeLessThanOrEqual(480);
   await page.click('#about .close');
   await expect(page.locator('#about')).toBeHidden();
+});
+
+test('arrows walk from one domain to the next and back', async ({ page }) => {
+  await enter(page); await page.evaluate((k) => (window as any).bw.select(k), 19);
+  const name = page.locator('#sheet h2'); await expect(name).toHaveText('Doomstadt');
+  for (const [key, back, dir] of [['ArrowRight', 'ArrowLeft', 'right'], ['ArrowUp', 'ArrowDown', 'up']]) {
+    await page.locator('#stage').focus(); await page.keyboard.press(key); await expect(name).not.toHaveText('Doomstadt'); const there = await name.textContent();
+    await page.keyboard.press(back); await expect(name).toHaveText('Doomstadt');
+    await page.click(`[data-dir="${dir}"]`); await expect(name).toHaveText(there!);
+    await page.evaluate((k) => (window as any).bw.select(k), 19); await expect(name).toHaveText('Doomstadt');
+  }
+  await page.click('#btn-index'); await page.locator('#index input').focus(); await page.keyboard.press('ArrowRight'); await expect(name).toHaveText('Doomstadt');
+});
+
+test('the map turns on any axis and north can be put back', async ({ page }) => {
+  await enter(page); await page.waitForTimeout(4500);
+  const view = () => page.evaluate(() => ({ roll: 0, ...(window as any).bw.world.camera.view })), set = (v: object) => page.evaluate((x) => { const c = (window as any).bw.world.camera; c.spin = false; c.fly = null; c.view = { zoom: 0, lat: 0, lon: 0, ...x }; }, v);
+  const drag = async (dx: number, dy: number, button: 'left' | 'right' = 'left') => { const b = (await page.locator('#stage').boundingBox())!, x = b.x + b.width / 2 + (button === 'right' ? 160 : 0), y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down({ button }); await page.mouse.move(x + dx, y + dy, { steps: 8 }); await page.waitForTimeout(80); await page.mouse.up({ button }); };
+  await set({ lat: 70 }); await drag(0, 220); await page.waitForTimeout(1500);
+  const over = await view(); expect(Math.abs(over.lon)).toBeGreaterThan(90); expect(Math.abs(over.roll)).toBeGreaterThan(90); // went over the pole
+  await page.click('#btn-north'); await expect.poll(async () => Math.abs((await view()).roll)).toBeLessThan(1);
+  await set({}); await drag(0, 150, 'right'); expect(Math.abs((await view()).roll)).toBeGreaterThan(20);
+  await page.click('#btn-flat'); await page.waitForTimeout(2500); await set({ zoom: 0.3 }); await drag(-200, 0); expect((await view()).lon).toBeGreaterThan(5);
 });

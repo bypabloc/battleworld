@@ -14,8 +14,8 @@ export interface Look {
 }
 export const powOf = (l: Look): Pow => l.pow ?? (l.hold?.[0] === 'gun' ? 'bullet' : l.hold?.[0] === 'bow' ? 'arrow' : l.visor ? 'optic' : 'energy');
 export interface Role extends Look { name: string }
-/** duel: pairs fight. boss: everyone else takes turns against the first. horde: the first `heroes` hold off the rest. */
-export interface Scene { kind: 'duel' | 'boss' | 'horde' | 'court' | 'chase' | 'talk' | 'patrol'; heroes?: number; text: string; cast: Role[] }
+/** watch: the first looks out over the parapet, the second paces behind, a third keeps them company. duel: pairs fight. boss: everyone else takes turns against the first. horde: the first `heroes` hold off the rest. */
+export interface Scene { kind: 'duel' | 'boss' | 'horde' | 'court' | 'chase' | 'talk' | 'patrol' | 'watch'; heroes?: number; text: string; cast: Role[] }
 
 const r = (name: string, look: Look): Role => ({ name, ...look });
 const SKIN = '#e2ad88', TAN = '#b97f58', DARK = '#7a4c34', PALE = '#efd3c2', GREEN = '#6fae4a';
@@ -70,3 +70,19 @@ export const SCENES: Record<number, Scene> = {
   41: { kind: 'patrol', text: 'La comandante Brand recorre el muro con sus defensores.', cast: [r('Abigail Brand', { build: 'woman', h: 1.05, skin: SKIN, suit: '#2f6a5a', legs: '#26443c', pads: '#c4ccd0', hair: ['bob', '#4ac06a'], glasses: '#8ae8ff', belt: '#e0b03a' }), r('Kate Bishop', { build: 'woman', skin: SKIN, suit: '#7a4ab0', legs: '#5a3a84', hood: '#7a4ab0', hold: ['bow', '#8a5a34'] }), r('Leah de Hel', { build: 'woman', skin: PALE, suit: '#2a3a2e', legs: '#1f2a22', coat: '#2a3a2e', hair: ['long', '#1c1a1c'] }), r('Endless Summers', { skin: SKIN, suit: '#2a4ab0', legs: '#22388a', hair: ['short', '#7a4a2a'], visor: '#ff3a2a', hold: ['gun', '#8a9094'] })] },
   42: { kind: 'boss', text: 'Los Guardianes intentan frenar a Yotat en el muelle.', cast: [r('Yotat', { build: 'bulk', h: 1.4, skin: '#7a9a8a', suit: '#5a4a5a', arms: '#7a9a8a', legs: '#3f3644', mat: 'hide', eyes: '#ff5a3a', pads: '#8a5a3a', atk: 'smash' }), r('Gamora', { build: 'woman', skin: '#5aa85a', suit: '#26262e', legs: '#26262e', hair: ['long', '#8a2a4a'], hold: ['sword', '#dfe8ec'], atk: 'slash' }), r('Drax', { h: 1.12, skin: '#6a9a7a', suit: '#6a9a7a', arms: '#6a9a7a', legs: '#33405a', mat: 'hide', stripe: '#c4342a', hold: ['axe', '#c4cace'], atk: 'slash' }), r('Rocket Raccoon', { pow: 'plasma', build: 'kid', h: 0.58, skin: '#8a7a6a', suit: '#d8682a', arms: '#8a7a6a', legs: '#5a5048', mat: 'cloth', hat: ['ears', '#5a4a3e'], tail: '#6a5a4c', snout: '#e8dcc8', hold: ['gun', '#7a8288'], atk: 'orb', fx: '#7ae0ff' }), r('Mantis', { build: 'woman', skin: '#8ac07a', suit: '#3f8a4a', legs: '#3f8a4a', hair: ['long', '#1c1a1c'], antennae: '#8ac07a', atk: 'punch' })] },
 };
+
+/** Guard posts of the Shield: scenes of their own along the wall, 'east' degrees from Brand's patrol, between two towers. Keys stay clear of the domains. */
+const summers = (i: number, o: Partial<Look> = {}) => r(`Summers ${i}`, { from: 'eyes', skin: SKIN, suit: '#2a4ab0', legs: '#22388a', boots: '#e0b03a', belt: '#e0b03a', hair: ['short', '#7a4a2a'], visor: '#ff3a2a', hold: ['gun', '#8a9094'], ...o });
+const guard = (name: string, o: Partial<Look> = {}) => r(name, { skin: SKIN, suit: '#3f5a54', legs: '#26443c', boots: '#241f1c', gloves: '#241f1c', pads: '#c4ccd0', belt: '#e0b03a', hat: ['cap', '#26443c'], hold: ['gun', '#8a9094'], ...o });
+const post = (...cast: Role[]): Scene => ({ kind: 'watch', text: '', cast });
+export const WALL = 41;
+export const POSTS: Record<number, Scene & { east: number }> = Object.fromEntries(([
+  [-12, post(summers(1), guard('Guardia', { build: 'woman', skin: DARK, hair: ['bun', '#1c1614'] }))],
+  [12, post(r('America Chavez', { build: 'woman', skin: TAN, suit: '#f0ece4', jacket: '#2f4a8a', legs: '#26262c', boots: '#c4302e', stripe: '#c4302e', hair: ['long', '#1c1614'] }), summers(2))],
+  [-20, post(r('Leonardo da Vinci', { skin: SKIN, suit: '#8a4a2a', coat: '#6a3a24', legs: '#4a3a2e', limbs: '#a8743a', beard: '#e4e0d8', hair: ['long', '#e4e0d8'], hat: ['cap', '#8a2a2a'] }), summers(3))],
+  [20, post(r('Punisher de Egyptia', { skin: TAN, suit: '#22242a', legs: '#3a3c40', stripe: '#e8e4da', belt: '#d9a83a', pads: '#d9a83a', hair: ['short', '#1f1a18'], hold: ['spear', '#d9b04a'] }), guard('Guardia', { skin: TAN }))],
+  [-28, post(guard('Guardia', { hold: ['spear', '#c4cace'], hat: ['helm', '#8a9094'] }), summers(4))],
+  [28, post(r('Iron Fist', { skin: SKIN, suit: '#2f8a4a', legs: '#2f8a4a', mask: '#e8c03a', eyes: '#ffffff', belt: '#e8c03a', boots: '#e8c03a', fists: ['#ffd45a', 1] }), summers(5))],
+  [-44, post(summers(6), r('Kang', { h: 1.08, skin: '#6a8ac0', suit: '#3f7a4a', legs: '#5a3a8a', boots: '#5a3a8a', gloves: '#5a3a8a', pads: '#5a3a8a', belt: '#e0b03a', mat: 'metal', open: 'glass' }))],
+  ...[44, -68, 68, -92, 92, -116, 116, -140, 140, -164, 164].map((e, i) => [e, i % 2 ? post(guard('Guardia', { build: 'woman', hair: ['bob', '#8a4a24'] }), summers(7 + i)) : post(summers(7 + i), guard('Guardia', { skin: DARK, hold: ['spear', '#c4cace'] }))]),
+] as [number, Scene][]).map(([east, s], i) => [100 + i, { ...s, east }]));

@@ -6,6 +6,7 @@ import '@fontsource/alegreya-sans/700.css';
 import './style.css';
 import { batchOf, BATCHES, daysLeft, isDue, monthName, opensOn, yearOf, type Batch } from './data/calendar';
 import { byN, DOMAINS } from './data/domains';
+import { DIRS, nearest, neighbour, type Dir } from './navigate';
 import { fillGuide } from './reading';
 import { renderSheet } from './sheet';
 import { anchorOf, MOON, World } from './scene/world';
@@ -66,7 +67,8 @@ function select(n: number, o: { fly?: boolean; focus?: boolean; hash?: boolean }
   document.title = `${d.name} · Battleworld`;
   if (world) {
     world.selected = n; insets();
-    if (o.fly !== false) { const a = anchorOf(n), v = isOpen(n) && n !== MOON ? world.sceneView(n) : a, t = n === 41 ? 1 : 0.45; world.camera.flyTo({ lon: a.lon + (v.lon - a.lon) * t, lat: Math.max(-72, Math.min(74, a.lat + (v.lat - a.lat) * t)), alt: n === MOON ? a.r - 1.02 : 0, zoom: n === MOON ? 0.72 : isOpen(n) ? Math.max(0.5, Math.min(0.94, 1 - a.radius * 0.95)) : 0.42 }); }
+    // The demon of Limbo towers over its domain: seen lower, so that its face shows.
+    if (o.fly !== false) { const a = anchorOf(n), v = isOpen(n) && n !== MOON ? world.sceneView(n) : a, t = n === 41 ? 1 : n === 37 ? 0 : 0.45, demon = n === 37 && isOpen(n); world.camera.flyTo({ lon: a.lon + (v.lon - a.lon) * t, lat: Math.max(-72, Math.min(74, a.lat + (v.lat - a.lat) * t)), alt: n === MOON ? a.r - 1.02 : demon ? 0.12 : 0, zoom: n === MOON ? 0.72 : demon ? 0.8 : isOpen(n) ? Math.max(0.5, Math.min(0.94, 1 - a.radius * 0.95)) : 0.42 }); }
   }
   markCurrent();
   if (o.focus !== false) sheet.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
@@ -79,6 +81,25 @@ function close() {
   world?.camera.flyTo({ zoom: Math.min(world.camera.view.zoom, 0.22) }, 1.2);
   markCurrent(); (lastFocus?.isConnected ? lastFocus : stage).focus({ preventScroll: true });
 }
+
+// ---- travel ----
+let came: { from: number; to: number; dir: Dir } | null = null;
+/** Goes to the domain on that side of the screen; turning back returns to the one just left. */
+function travel(dir: Dir) {
+  if (!entered) return; const v = world?.camera.view ?? { lon: 0, lat: 0 }, back = came && selected === came.to && Math.abs(DIRS[dir] - DIRS[came.dir]) === 180;
+  const from = selected, to = back ? came!.from : from ? neighbour(from, dir, world?.camera.view.roll) : nearest(v); if (!to) return;
+  came = from ? { from, to, dir } : null; select(to, { focus: false }); say(byN.get(to)!.name);
+}
+function turnMap(deg: number) { if (!world) return; sound.ui('tick'); world.camera.spin = false; world.camera.orbit(deg); }
+const needle = $('btn-north').querySelector('svg')!;
+$('travel').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b?.dataset.dir) travel(b.dataset.dir as Dir); else if (b?.dataset.turn) turnMap(+b.dataset.turn); });
+$('btn-north').addEventListener('click', () => { sound.ui('tick'); world?.camera.bearing(0); });
+addEventListener('keydown', (e) => {
+  const at = document.activeElement as HTMLElement, dir = ({ ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', ArrowLeft: 'left' } as Record<string, Dir>)[e.key];
+  if (!entered || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || document.querySelector('dialog[open]') || at.closest('input, #index')) return;
+  if (dir && !(sheet.contains(at) && (dir === 'up' || dir === 'down'))) { e.preventDefault(); travel(dir); } // up and down still scroll the sheet being read
+  else if (e.key === 'q' || e.key === 'Q') turnMap(-30); else if (e.key === 'e' || e.key === 'E') turnMap(30);
+});
 
 // ---- index ----
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -221,7 +242,7 @@ const known = store.mode, resume = () => { if (known && !entered) enter(known ==
 if (!known) intro.showModal(); else if (!world) resume();
 
 if (world) {
-  world.onFrame = () => { layoutLabels(); blow(); };
+  world.onFrame = () => { layoutLabels(); blow(); needle.style.transform = `rotate(${(-(world!.camera.view.roll ?? 0)).toFixed(1)}deg)`; };
   world.load().then(() => { showSound(); document.body.classList.add('ready'); resume(); }).catch((err) => { console.error(err); document.body.classList.add('no-webgl'); world = null; if (entered) toggleIndex(true); else resume(); });
 }
 if (import.meta.env.DEV || asked || new URLSearchParams(location.search).has('debug')) Object.assign(window, { bw: { get world() { return world; }, select, MOON, sound, Synth } });
