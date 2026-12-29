@@ -124,8 +124,8 @@ test('the about dialog lists its links and Escape closes only it', async ({ page
 test('the tools bar stays inside a 360px screen', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await enter(page);
-  const boxes = await page.locator('.tools button:visible').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, height: r.height })));
-  expect(boxes).toHaveLength(11);
+  const boxes = await page.locator(':is(.tools, #travel) button:visible').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, height: r.height })));
+  expect(boxes).toHaveLength(12);
   for (const b of boxes) { expect(b.left).toBeGreaterThanOrEqual(0); expect(b.right).toBeLessThanOrEqual(360); expect(b.height).toBeGreaterThanOrEqual(44); }
   await page.setViewportSize({ width: 360, height: 480 });
   await page.click('#btn-about');
@@ -135,6 +135,15 @@ test('the tools bar stays inside a 360px screen', async ({ page }) => {
   expect(close!.y).toBeGreaterThanOrEqual(0); expect(close!.y + close!.height).toBeLessThanOrEqual(480);
   await page.click('#about .close');
   await expect(page.locator('#about')).toBeHidden();
+});
+
+test('only the map can be left on screen, and everything comes back', async ({ page }) => {
+  await enter(page); await page.evaluate((k) => (window as any).bw.select(k), 19); await expect(page.locator('#sheet')).toBeVisible();
+  const rest = ['.masthead', '#calendar', '#travel', '#btn-index', '#btn-sound', '#sheet'], all = async (seen: boolean) => { for (const s of rest) await expect(page.locator(s)).toBeVisible({ visible: seen }); };
+  await page.click('#btn-bare'); await all(false); await expect(page.locator('#btn-bare')).toBeVisible(); await expect(page.locator('#btn-bare')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#labels > *:visible')).toHaveCount(0);
+  await page.click('#btn-bare'); await all(true); await expect(page.locator('#sheet h2')).toHaveText('Doomstadt');
+  await page.keyboard.press('h'); await all(false); await page.keyboard.press('Escape'); await all(true);
 });
 
 test('arrows walk from one domain to the next and back', async ({ page }) => {

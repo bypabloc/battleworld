@@ -318,9 +318,62 @@ function beacon(b: Block) {
 /** Heat ray hanging one unit down from the muzzle. */
 const ray = (b: Block) => { b.add(limb([0, 0, 0], [0, 0, -1], 0.014, 0.026), 0.014, lit('#ff4a24', 1, { rig: 9, pulse: 1 })); };
 
-const MODELS: Record<string, (b: Block) => void> = { ultron, skull, sentinel, devourer, armour, thinker, egg, spire, gauntlet, beetle, jet, hammer, biplane, rex, drake, pub, plume, knowhere, heart, beacon, tumbleweed };
+/** Hose with raised rings along its whole length; points are [x, y, z, radius]. */
+function hose(p: number[][], gap = 0.045, k = 0.02): Form {
+  const run = [0]; p.slice(1).forEach((q, i) => run.push(run[i] + hypot(q[0] - p[i][0], q[1] - p[i][1], q[2] - p[i][2])));
+  return relief(tube(p, k), (x, y, z) => {
+    let best = 9, s = 0, r = 0; for (let i = 0; i < p.length - 1; i++) { const [a, c] = [p[i], p[i + 1]], d = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], L = run[i + 1] - run[i], h = clamp(((x - a[0]) * d[0] + (y - a[1]) * d[1] + (z - a[2]) * d[2]) / (L * L)), e = hypot(x - a[0] - d[0] * h, y - a[1] - d[1] * h, z - a[2] - d[2] * h); if (e < best) { best = e; s = run[i] + L * h; r = a[3] + (c[3] - a[3]) * h; } }
+    return r * 0.2 * smooth(0.25, 0.75, 0.5 + 0.5 * sin((s / gap) * 2 * PI));
+  });
+}
+const SHELL = '#1f5a62', RIM = '#8fc4c6', DUCT = '#cdb78c', GORE = '#5a1440';
+/** Thick hood drawn out to a point behind, with a mouth cut in its front; `rim` is near 0 along the lip. */
+function hood(c: V3, r: V3, tip: V3, tilt: number, mouth: V3, up = -0.1): { form: Form; rim: Form } {
+  const T = 0.05, hull = (g: number) => join(r[0] * 0.5, ell([0, 0, 0], r.map((v) => v - g) as V3), limb([0, r[1] * 0.1, r[2] * 0.45], tip, r[0] * 0.5 - g * 0.8, 0.02)), out = hull(0), t: V3 = [tilt, 0, 0], y = -r[1];
+  const cut = join(0.05, ell([0, y, r[2] * up], [mouth[0], mouth[1], mouth[2]]), limb([0, y, r[2] * up], [0, y * 0.95, r[2] * up + mouth[2] * 1.35], mouth[0] * 0.55, 0.012));
+  return { form: at(carve(0.012, meet(0.014, carve(0, out, ell([0, 0, 0], r.map((v) => v - T) as V3)), (_x, _y, z) => -z - r[2] * 0.75), cut), c, t), rim: at(cut, c, t) };
+}
+const plated = (rims: Form[]): Look => ({ mat: MAT.porcelain, color: (x, y, z) => { let e = 1; for (const f of rims) e = min(e, abs(f(x, y, z))); return mixed(mixHex(smooth(0.0, 0.5, z) * 0.75 + 0.25 + 0.2 * wave(x * 5, y * 5, z * 4)), RIM, 0.9 * smooth(0.034, 0.018, e)); } });
+const mixHex = (t: number) => `#${mixed('#0b252d', SHELL, t).map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`;
+/** Living fortress of the tyrant: hoods stacked to a spike over a mass of ringed hoses, an eye on its brow, ribs that run down its back. */
+function citadel(b: Block) {
+  const side = (s: number, c: V3, r: V3, tip: V3, turn: V3, m: V3) => { const h = hood([0, 0, 0], r, tip, 0, m), put = (f: Form) => at(f, [c[0] * s, c[1], c[2]], [turn[0], turn[1] * s, turn[2] * s]); return { form: put(h.form), rim: put(h.rim) }; };
+  const hoods = [hood([0, 0.1, 0.34], [0.62, 0.56, 0.68], [0, 0.46, 0.9], 0, [0.2, 0.3, 0.44], -0.1), hood([0, 0.06, 0.98], [0.42, 0.4, 0.54], [0, 0.36, 0.86], 0, [0.12, 0.24, 0.32], -0.1), hood([0, 0.04, 1.5], [0.29, 0.28, 0.38], [0, 0.2, 0.9], 0, [0.15, 0.2, 0.17], 0.05), side(-1, [0.58, -0.14, 0.12], [0.36, 0.38, 0.42], [0, 0.2, 0.78], [0, 0.24, 0.45], [0.17, 0.2, 0.24]), side(-1, [0.4, 0.12, 0.8], [0.22, 0.26, 0.36], [0, 0.12, 0.8], [0, 0.34, 1.0], [0.08, 0.16, 0.2]), side(1, [0.54, 0.02, 0.5], [0.29, 0.31, 0.62], [0, 0.16, 1.14], [0, 0.1, 0.55], [0.11, 0.2, 0.4])];
+  const lines = (x: number, y: number, z: number) => 0.008 * max(seam(hypot(x, y - 0.1) - z * 0.35, 0.24, 0.006), seam(atan2(y - 0.1, x) + z * 0.4, 0.62, 0.012)) + 0.002 * wave(x * 12, y * 12, z * 9);
+  b.add(relief(join(0.012, ...hoods.map((h) => h.form)), lines), 0.0165, plated(hoods.map((h) => h.rim)));
+  // Ribs that leave the crown, hug the shells and dig into the ground; none stands before the mouths.
+  b.add(join(0.012, ...[-0.5, -0.12, 0.42, 1.05, 2.09, 2.72, 3.26, 3.64].map((a, i) => tube([[1.12, -0.06, 0.035], [0.98, 0.14, 0.07], [0.78, 0.56, 0.062], [0.5, 1.06, 0.05], [0.3, 1.5 + (i % 2) * 0.12, 0.016]].map(([r, z, w]) => [cos(a) * r, sin(a) * r * 0.88 + 0.08, z, w]), 0.05))), 0.0165, { mat: MAT.porcelain, color: (x, y, z) => mixed('#0a2028', RIM, 0.6 * smooth(0.8, 1.6, z) + 0.12 + 0.12 * wave(x * 8, y * 8, z * 5)) });
+  // The gut: dark flesh with lit creases behind hoses that pour out of every mouth.
+  const crease = (x: number, y: number, z: number) => smooth(0.8, 0.98, sin((z + 0.05 * sin(x * 14) + 0.03 * sin(y * 17)) * 46));
+  b.add(relief(join(0.1, ell([0, 0.1, 0.3], [0.6, 0.48, 0.54]), ell([0, 0.06, 0.95], [0.36, 0.32, 0.38]), ell([0, 0.04, 1.5], [0.2, 0.2, 0.28]), ell([0.54, 0.02, 0.5], [0.23, 0.25, 0.54])), (x, y, z) => 0.02 * crease(x, y, z) + 0.008 * wave(x * 12, y * 12, z * 8), 0.03), 0.018, { mat: MAT.hide, color: (x, y, z) => { const v = crease(x, y, z); return [...mixed(GORE, '#ff4aa8', v), 0.75 * v]; } });
+  const pour = (n: number, z: number, w: number, y: number, r: number, drop: number) => range(n).map((i) => { const u = (i / (n - 1)) * 2 - 1, j = sin(i * 7.3 + z * 9); return hose([[u * w * 0.6, y + 0.22, z + 0.16 * (1 - u * u) + 0.03 * j, r], [u * w * 0.85, y + 0.02 - 0.03 * j, z + 0.05 + 0.04 * j, r], [u * w, y - 0.05 - 0.03 * j, z - drop * 0.5, r * 1.05], [u * w * 1.1, y + 0.03, z - drop, r]], r * 1.4, 0.03); });
+  b.add(join(0, ...pour(6, 1.04, 0.11, -0.33, 0.023, 0.5), ...pour(5, 1.4, 0.1, -0.22, 0.018, 0.2), ...pour(5, 0.6, 0.17, -0.44, 0.032, 0.4), ...[-1].flatMap((s) => range(4).map((i) => hose([[s * 0.68, -0.2, 0.42 - i * 0.02, 0.034], [s * (0.72 + i * 0.05), -0.5, 0.36 - i * 0.06, 0.036], [s * (0.76 + i * 0.09), -0.66 + i * 0.05, 0.14, 0.038], [s * (0.78 + i * 0.12), -0.72 + i * 0.08, -0.06, 0.042]], 0.05, 0.04))), ...range(3).map((i) => hose([[0.6 + i * 0.05, -0.12, 0.86 - i * 0.05, 0.028], [0.68 + i * 0.06, -0.3, 0.8 - i * 0.05, 0.03], [0.74 + i * 0.07, -0.38, 0.45, 0.032], [0.76 + i * 0.09, -0.46 + i * 0.05, -0.06, 0.036]], 0.045, 0.04))), 0.0115, steel((x, y, z) => mixed(DUCT, '#6d5a3c', 0.3 + 0.5 * wave(x * 9, y * 9, z * 6))));
+  // Great ducts with flanges that arch over the shoulders into the ground.
+  const left = (f: Form) => at(f, [0, 0, 0], [0, 0, 0.35]);
+  b.add(join(0, left(hose([[-0.2, 0.1, 1.24, 0.05], [-0.52, 0.06, 1.44, 0.052], [-0.84, 0.02, 1.16, 0.055], [-0.98, 0.0, 0.55, 0.06], [-1.08, -0.02, -0.06, 0.066]], 0.07, 0.05)), hose([[0.14, 0.16, 1.62, 0.03], [0.44, 0.2, 1.9, 0.032], [0.78, 0.26, 1.7, 0.034], [0.98, 0.34, 0.9, 0.038], [1.08, 0.42, -0.06, 0.042]], 0.045, 0.05), hose([[0.7, -0.3, 0.2, 0.085], [0.94, -0.5, 0.22, 0.085], [1.12, -0.62, 0.1, 0.09], [1.2, -0.68, -0.1, 0.09]], 0.08, 0.05)), 0.0125, steel((x, y, z) => mixed(DUCT, '#7d6846', 0.25 + 0.4 * wave(x * 7, y * 7, z * 6))));
+  b.add(join(0, left(join(0, at(drum([0, 0, -0.03], [0, 0, 0.03], 0.092), [-1.03, -0.01, 0.28], [0, 0.16, 0]), at(drum([0, 0, -0.025], [0, 0, 0.025], 0.082), [-0.52, 0.06, 1.44], [0, PI / 2, 0]))), at(drum([0, 0, -0.03], [0, 0, 0.03], 0.115), [0.94, -0.5, 0.22], [0.9, 0.9, 0]), at(drum([0, 0, -0.022], [0, 0, 0.022], 0.058), [1.02, 0.37, 0.6], [0, -0.1, 0])), 0.0125, steel('#8a7450'));
+  b.add(join(0.008, tube([[-0.1, 0.04, 1.7, 0.05], [-0.4, -0.1, 1.96, 0.032], [-0.74, -0.24, 2.1, 0.024], [-0.92, -0.32, 2.08, 0.02]], 0.02), tube([[-0.92, -0.32, 2.08, 0.022], [-1.04, -0.4, 1.94, 0.012], [-1.03, -0.42, 1.8, 0.003]]), at(box([0, 0, 0], [0.09, 0.035, 0.04], 0.012), [-0.72, -0.235, 2.1], [0, 0.05, 0.4]), at(hoop([0, 0, 0], 0.04, 0.012, 0), [-0.46, -0.13, 1.99], [0, 0.4, 0.4])), 0.009, { mat: MAT.porcelain, color: (x) => mixed(SHELL, RIM, smooth(-0.1, -0.7, x)) }); b.add(ell([-0.9, -0.33, 2.035], [0.03, 0.03, 0.03]), 0.0075, lit('#ff4aa8', 1, { pulse: 1 }));
+  // Gate: a lit throat inside two nested pointed arches.
+  const arch = (w: number, h: number, y: number, r: number) => mirror(tube([[w * 1.12, y, -0.05, r], [w, y - 0.02, h * 0.45, r], [w * 0.62, y - 0.03, h * 0.82, r * 0.85], [0, y - 0.05, h * 1.08, r * 0.55]], 0.03));
+  b.add(join(0.01, arch(0.19, 0.5, -0.5, 0.036), arch(0.135, 0.4, -0.55, 0.024)), 0.0105, { mat: MAT.porcelain, color: (_x, _y, z) => mixed(SHELL, RIM, smooth(0.1, 0.45, z)) }); b.add(meet(0.01, ell([0, -0.44, 0.04], [0.12, 0.04, 0.32]), (_x, _y, z) => -z - 0.05), 0.012, { mat: MAT.plaster, color: (x, _y, z) => [...mixed('#ff7ac0', '#7a0c46', smooth(0.0, 0.12, hypot(x, (z - 0.1) * 0.6))), 0.7], glow: 1, pulse: 1 });
+  // Brow plate with the eye, hanging from the crown like a visor.
+  const brow = carve(0.008, join(0.03, at(box([0, 0, 0], [0.115, 0.03, 0.15], 0.025, 0.3), [0, -0.285, 1.6], [-0.1, 0, 0]), at(facet(4, 0.085, 0.4), [0, -0.23, 1.84], [-0.22, 0, 0]), at(facet(4, 0.055, 0.2), [0, -0.3, 1.45], [0.1, 0, 0])), ell([0, -0.34, 1.6], [0.068, 0.045, 0.068]));
+  b.add(brow, 0.0095, { mat: MAT.porcelain, color: (_x, _y, z) => mixed('#47848c', RIM, smooth(1.7, 2.1, z)) }); b.add(hoop([0, -0.325, 1.6], 0.074, 0.015, 1), 0.0075, steel('#e8d6a8')); b.add(ell([0, -0.305, 1.6], [0.06, 0.034, 0.06]), 0.0085, { mat: MAT.plaster, color: (x, _y, z) => { const r = hypot(x, z - 1.6); return r < 0.018 ? [0.1, 0, 0.06, 0] : [...mixed('#ffb0da', '#e0187c', smooth(0.017, 0.045, r)), 1]; }, glow: 1, pulse: 1 });
+  b.add(join(0.02, tube([[-0.2, 0.02, 1.5, 0.06], [-0.34, 0.06, 1.72, 0.045], [-0.4, 0.05, 2.0, 0.026], [-0.35, 0.0, 2.2, 0.004]], 0.03), tube([[0.2, 0.06, 1.56, 0.066], [0.36, 0.06, 1.8, 0.05], [0.42, 0.03, 2.16, 0.03], [0.34, -0.04, 2.5, 0.004]], 0.03), tube([[-0.7, 0.0, 0.42, 0.07], [-0.9, -0.06, 0.62, 0.05], [-0.96, -0.12, 0.86, 0.026], [-0.89, -0.2, 1.06, 0.004]], 0.03)), 0.0125, { mat: MAT.porcelain, color: (x, _y, z) => mixed(SHELL, RIM, x < -0.6 ? smooth(0.6, 1, z) : smooth(1.7, 2.3, z)) });
+}
+/** Claw that feeds the fortress: curved horn split open over its hoses, a lit gland near the tip and a hose bowing towards -y. */
+function pylon(b: Block) {
+  const spine = [[0, 0.1, -0.06, 0.17], [0, 0.17, 0.28, 0.14], [0, 0.15, 0.66, 0.11], [0, 0.02, 1.0, 0.07], [0, -0.2, 1.24, 0.006]], horn = tube(spine, 0.08), slit = tube([[0, -0.09, 0.02, 0.09], [0, 0.0, 0.3, 0.085], [0, 0.0, 0.64, 0.065], [0, -0.09, 0.88, 0.02]], 0.05), lip: Form = Object.assign((x: number, y: number, z: number) => max(abs(horn(x, y, z)), abs(slit(x, y, z))), { lo: horn.lo, hi: horn.hi });
+  b.add(relief(carve(0.012, horn, slit), (x, y, z) => 0.008 * seam(z + y * 0.6, 0.15, 0.007) + 0.003 * wave(x * 14, y * 14, z * 10)), 0.0125, plated([lip]));
+  b.add(join(0, ...[-1, 0, 1].map((i) => hose([[i * 0.05, 0.0, -0.05, 0.03], [i * 0.045, 0.06, 0.3, 0.028], [i * 0.035, 0.05, 0.62, 0.024], [i * 0.015, -0.03, 0.88, 0.018]], 0.04, 0.03))), 0.0095, steel(DUCT));
+  b.add(join(0.02, ...range(5).map((i) => { const a = i * 1.257 + 0.94; return tube([[cos(a) * 0.1, 0.1 + sin(a) * 0.1, 0.3, 0.03], [cos(a) * 0.21, 0.1 + sin(a) * 0.21, 0.12, 0.045], [cos(a) * 0.32, 0.1 + sin(a) * 0.32, -0.05, 0.018]], 0.04); })), 0.0125, steel((_x, _y, z) => mixed(dark(SHELL, 0.6), SHELL, smooth(0, 0.3, z))));
+  b.add(ell([0, -0.085, 0.93], [0.045, 0.045, 0.065]), 0.009, lit('#ff4aa8', 1, { pulse: 1 })); b.add(join(0, at(hoop([0, 0, 0], 0.052, 0.012), [0, -0.075, 0.875], [0.4, 0, 0]), at(hoop([0, 0, 0], 0.05, 0.011), [0, -0.1, 0.985], [0.4, 0, 0])), 0.0075, steel(RIM));
+  b.add(hose([[0, 0.06, 0.72, 0.03], [0, -0.16, 0.7, 0.032], [0, -0.4, 0.46, 0.034], [0, -0.62, 0.18, 0.036], [0, -0.82, -0.05, 0.04]], 0.05, 0.05), 0.0105, steel(dark(DUCT, 0.85)));
+}
+
+const MODELS: Record<string, (b: Block) => void> = { ultron, skull, sentinel, devourer, armour, thinker, egg, spire, gauntlet, beetle, jet, hammer, biplane, rex, drake, pub, plume, knowhere, heart, beacon, tumbleweed, citadel, pylon };
 /** Dearest first, so the workers finish together. */
-export const NAMES = ['knowhere', 'pub', 'spire', 'thinker', 'rex', 'devourer', 'armour', 'sentinel', 'drake', 'ultron', 'egg', 'biplane', 'skull', 'gauntlet', 'tripod', 'jet', 'plume', 'hammer', 'beetle', 'beacon', 'tumbleweed', 'heart'];
+export const NAMES = ['knowhere', 'citadel', 'pub', 'spire', 'thinker', 'rex', 'devourer', 'armour', 'sentinel', 'drake', 'ultron', 'egg', 'biplane', 'skull', 'gauntlet', 'tripod', 'jet', 'plume', 'pylon', 'hammer', 'beetle', 'beacon', 'tumbleweed', 'heart'];
 export function carveModel(name: string, coarse: number): Carved {
   const make = (f: (b: Block) => void) => { const b = new Block(coarse); f(b); return b.bake(); };
   if (name === 'tumbleweed') { const ball = make(tumbleweed); return fuse([1, 2, 3].flatMap((i) => ball.map((p) => ({ ...p, rig: new Uint8Array(p.ao.length * 3).map((_, q) => (q % 3 ? 0 : i)) })))); }

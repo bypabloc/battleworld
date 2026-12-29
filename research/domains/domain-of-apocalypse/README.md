@@ -21,6 +21,14 @@ El dominio está cerrado por orden de Doom. El guionista contó a CBR que el enc
 - **Ruinas de la mansión Xavier**: Restos de la residencia del fundador, vistos en el número 2.
 - **Savage Land**: Zona de selva y árboles muertos donde empieza la persecución de Cypher.
 
+- **Ciudadela de Apocalypse** (saga de 1995): fortaleza que domina las ruinas de Manhattan. uncannyxmen.net cita el Collector's Preview: el horizonte parece "cerillas quemadas" y encima se alza la ciudadela del tirano. (tercero, [fuente](https://uncannyxmen.net/story-arc/x-title-crossovers/age-of-apocalypse/page/0/4))
+
+### Referencia para el mapa (consultado el 2026/12/29)
+
+La viñeta de la fortaleza guardada en images/ muestra una torre curva y lisa de color verde azulado, terminada en punta, con tubos y brazos mecánicos en la base y la ciudad en ruinas delante. De ahí salen la silueta, el color, los tubos y las torres quemadas del mapa.
+
+Invención propia, no tomada de una fuente: el ojo, la puerta iluminada y las seis garras que rodean la ciudadela. Por confirmar: el aspecto de la sede en la serie de 2015.
+
 ## Gobierno
 
 Apocalypse es el barón. Lo sostienen sus Jinetes (en la serie aparecen Holocaust, Sinister, Creed y Abyss) y la Elite Mutant Force, encabezada por Cyclops y Havok. Al final queda sin barón conocido.
@@ -92,7 +100,7 @@ No encontré una versión de este dominio en el UCM.
 ## Dudas
 
 - Wikipedia cita un dominio sin número, Old Town, cerca de este; Secret Wars Journal #3 muestra allí a gente que huyó de Apocalypse.
-- Las sedes de Apocalypse no aparecen descritas en las reseñas consultadas.
+- Las reseñas de la serie de 2015 no describen la sede de Apocalypse; el mapa usa la ciudadela de 1995.
 - El orden entre la muerte de Apocalypse en su serie y su participación en Secret Wars #6-8 no queda claro. (por confirmar, [fuente](https://mightyavengers.net/comics/issue/secret-wars-7))
 - Secret Wars #2 presenta a los Jinetes como antiguos barones con reino propio; la serie los trata como ascendidos dentro del dominio. (por confirmar, [fuente](https://chronologyproject.com/phpbb2/viewtopic.php?t=13132))
 - El texto base llama "Virus del Legado" al arma; las reseñas consultadas la describen como un virus creado por Nemesis. (por confirmar, [fuente](https://graphicpolicy.com/2015/09/06/review-age-of-apocalypse-3/))
@@ -111,4 +119,5 @@ No encontré una versión de este dominio en el UCM.
 - [Wikipedia: Battleworld](https://en.wikipedia.org/wiki/Battleworld)
 - [Mighty Avengers: Secret Wars #6](https://mightyavengers.net/comics/issue/secret-wars-6)
 - [Mighty Avengers: Secret Wars #7](https://mightyavengers.net/comics/issue/secret-wars-7)
+- [uncannyxmen.net: Age of Apocalypse, New World Order](https://uncannyxmen.net/story-arc/x-title-crossovers/age-of-apocalypse/page/0/4)
 - [Multiverse Atlas](https://multiverseatlas.app/territories/domain-of-apocalypse/)

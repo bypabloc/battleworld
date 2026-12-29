@@ -10,4 +10,5 @@ Tareas sin área propia. Cuando un tema junte 3 o más tareas, se crea su archiv
 - [ ] T-010 · Pulir rostros que aún se ven toscos de cerca: Domino, Boom Boom y Colossus (37), Thorlief (14), Ruby Summers y Maestro (2), Tony y Arno Stark (5); y el brazo del Juggernaut zombi que atraviesa a otro (38) · src/web/ · desde 2026/12/29
 - [ ] T-013 · Dar más detalle a los objetos principales que siguen simples: The Regency (8), 2099 (27) y Bar Sinister (36) · src/web/ · desde 2026/12/29
 - [ ] T-017 · Shang-Chi: faltan dos usos de los anillos, impulsarse sobre ellos y encadenar a un rival a distancia · src/web/ · desde 2026/12/29
-- [ ] T-045 · Publicar la versión ligera del mapa cuando el usuario la apruebe: commit, push y publicación · src/web/ · desde 2026/12/29
+- [ ] T-046 · Aprobar o ajustar la propuesta de botones de navegación (un solo panel abajo a la derecha), ya montada en local · src/web/ · desde 2026/12/29
+- [ ] T-047 · Publicar «Solo el mapa», el panel de navegación y la nueva ciudadela de Apocalypse cuando el usuario lo pida · src/web/ · desde 2026/12/29

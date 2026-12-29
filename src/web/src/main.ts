@@ -35,7 +35,7 @@ const store = {
   set broken(v: number[]) { write('bw:broken', JSON.stringify(v)); },
 };
 const broken = new Set(store.broken);
-let all = store.all, safe = false, entered = false, selected = 0, lastFocus: HTMLElement | null = null;
+let bare = false, all = store.all, safe = false, entered = false, selected = 0, lastFocus: HTMLElement | null = null;
 
 const isOpen = (n: number) => all || isDue(n, now) || broken.has(n);
 const openSet = () => new Set(DOMAINS.filter((d) => isOpen(d.n)).map((d) => d.n));
@@ -49,11 +49,13 @@ try { world = new World(stage, () => mq.matches, () => {}); } catch { document.b
 // ---- selection ----
 function insets() {
   if (!world) return;
-  const c = world.camera.inset, open = !sheet.hidden, idx = !index.hidden, small = narrow.matches;
+  const c = world.camera.inset, open = !sheet.hidden && !bare, idx = !index.hidden, small = narrow.matches;
   c.right = open && !small ? sheet.offsetWidth + 24 : 0;
   c.left = idx && !small ? index.offsetWidth + 24 : 0;
   c.bottom = open && small ? innerHeight * 0.52 : calendar.offsetHeight + (small ? 0 : 8);
   c.top = small ? 90 : 20;
+  if (bare) c.bottom = c.top = 0;
+  document.body.style.setProperty('--calendar', `${calendar.offsetHeight}px`);
 }
 function select(n: number, o: { fly?: boolean; focus?: boolean; hash?: boolean } = {}) {
   const d = byN.get(n); if (!d) return;
@@ -98,8 +100,18 @@ addEventListener('keydown', (e) => {
   const at = document.activeElement as HTMLElement, dir = ({ ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down', ArrowLeft: 'left' } as Record<string, Dir>)[e.key];
   if (!entered || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || document.querySelector('dialog[open]') || at.closest('input, #index')) return;
   if (dir && !(sheet.contains(at) && (dir === 'up' || dir === 'down'))) { e.preventDefault(); travel(dir); } // up and down still scroll the sheet being read
-  else if (e.key === 'q' || e.key === 'Q') turnMap(-30); else if (e.key === 'e' || e.key === 'E') turnMap(30);
+  else if (e.key === 'h' || e.key === 'H') setBare(!bare); else if (e.key === 'q' || e.key === 'Q') turnMap(-30); else if (e.key === 'e' || e.key === 'E') turnMap(30);
 });
+
+/** Leaves only the map on screen; the chosen domain stays chosen and its sheet comes back with the rest. */
+function setBare(on: boolean) {
+  if (!entered || !world || on === bare) return;
+  if (on && !index.hidden) toggleIndex(false);
+  bare = on; document.body.classList.toggle('bare', on); sound.ui(on ? 'close' : 'open'); insets();
+  const b = $('btn-bare'); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Mostrar los controles (H)' : 'Dejar solo el mapa (H)'; b.focus({ preventScroll: true });
+  say(on ? 'Solo queda el mapa. Pulsa H o Escape para volver a ver los controles.' : 'Los controles están de vuelta.');
+}
+$('btn-bare').addEventListener('click', () => setBare(!bare));
 
 // ---- index ----
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -171,7 +183,7 @@ function layoutCast(boxes: number[][]) {
   for (let i = cast.length; i < names.length; i++) names[i].classList.remove('on');
 }
 function layoutLabels() {
-  if (!world) return;
+  if (!world || bare) return;
   const z = world.camera.view.zoom, open = world.opened, boxes: number[][] = []; layoutCast(boxes); const castShown = boxes.length > 0;
   const rank = (n: number) => (n === selected ? 9 : 0) + (n === world!.hovered ? 8 : 0) + (open.has(n) ? 2 : 0) + anchorOf(n).radius;
   const order = DOMAINS.map((d) => [rank(d.n), d.n]).sort((a, b) => b[0] - a[0]);
@@ -209,7 +221,7 @@ $('btn-guide').addEventListener('click', () => { sound.ui('open'); guide.showMod
 guide.addEventListener('close', () => sound.ui('close'));
 guide.querySelector('.close')!.addEventListener('click', () => guide.close());
 guide.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-zone]'); if (b) { guide.close(); select(+b.dataset.zone!); } });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !intro.open && !about.open && !guide.open) { if (selected) close(); else if (!index.hidden) { toggleIndex(false); $('btn-index').focus(); } } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !intro.open && !about.open && !guide.open) { if (bare) setBare(false); else if (selected) close(); else if (!index.hidden) { toggleIndex(false); $('btn-index').focus(); } } });
 addEventListener('resize', () => { size.clear(); insets(); });
 const fromHash = () => { const d = DOMAINS.find((x) => `#/${x.slug}` === location.hash); if (d) select(d.n, { hash: false }); };
 addEventListener('hashchange', () => { if (entered) fromHash(); });
