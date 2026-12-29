@@ -6,10 +6,10 @@
 Probar el sitio publicado en un teléfono real (T-003).
 
 ## Última sesión
-2026/12/29: los Thors de Doomgard vuelan sobre las nubes, publicado. [Sesión 11](sessions/2026-12-29-11-thors-above-clouds.md).
+2026/12/29: rayos de los Thors y entrada guardada en el navegador, publicado. [Sesión 12](sessions/2026-12-29-12-thor-lightning-saved-entry.md).
 
 ## En progreso
-Nada a medias.
+T-041 a T-044: cabeza de Limbo, flechas entre dominios, The Shield vigilado y movimiento libre del mapa.
 
 ## Siguiente paso
 1. Prueba en un teléfono real (T-003): el mayor riesgo; no se ha medido fuera de la computadora.
@@ -21,7 +21,7 @@ Ninguno por código. T-003 necesita un teléfono real.
 
 ## Publicación
 - Repositorio: https://github.com/bypabloc/battleworld (público, rama main; D-0011).
-- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), versión c10b241d, commit ec3d014.
+- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), versión 7bf89af0, commit 7d9597e.
 - Para actualizar, primero commit y push (las fichas muestran el commit) y luego, en src/web/: `& "C:\Program Files\Git\bin\bash.exe" scripts/deploy.sh`; después, `node tests/live.mjs <url> <captura>`.
 - No tocar otro recurso de Cloudflare (D-0008). El planeta no cambia (D-0019).
 
