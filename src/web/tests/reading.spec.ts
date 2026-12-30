@@ -25,7 +25,7 @@ test('the toolbar stays clear of both panels', async ({ page }) => {
   await expect(async () => {
     const index = (await page.locator('#index').boundingBox())!, sheet = (await page.locator('#sheet').boundingBox())!;
     expect(index.x).toBeGreaterThanOrEqual(-1); expect(sheet.x + sheet.width).toBeLessThanOrEqual(1441);
-    const buttons = await page.locator('.tools button, #travel button').all(); expect(buttons).toHaveLength(16);
+    const buttons = await page.locator(':is(.tools, #travel) button:visible').all(); expect(buttons).toHaveLength(17);
     for (const b of buttons) { const q = (await b.boundingBox())!; expect(q.x).toBeGreaterThanOrEqual(index.x + index.width); expect(q.x + q.width).toBeLessThanOrEqual(sheet.x); }
   }).toPass({ timeout: 60_000 });
   await page.screenshot({ path: 'test-results/toolbar.png' });

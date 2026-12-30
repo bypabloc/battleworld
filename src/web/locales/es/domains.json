@@ -1,0 +1,667 @@
+{
+  "zones": {
+    "2099": {
+      "earth": "Tierra-23291",
+      "based": "Marvel 2099",
+      "baron": "Miguel Stone",
+      "who": [
+        "Miguel Stone",
+        "Captain America 2099",
+        "Black Widow 2099",
+        "Hercules 2099"
+      ],
+      "series": "Secret Wars 2099",
+      "text": "Alchemax es dueña del gobierno, de la policía y de los superhéroes. Sus Avengers corporativos chocan con unos Defenders sin licencia, hasta que un enemigo mayor los une.",
+      "scene": "Los Avengers de Alchemax chocan con los Defenders sin licencia."
+    },
+    "greenland": {
+      "earth": "Tierra-71612",
+      "based": "Planet Hulk (2006-2007)",
+      "baron": "Red King; tras su caída, nadie",
+      "who": [
+        "Steve Rogers",
+        "Devil Dinosaur",
+        "Doc Green",
+        "Red King",
+        "Bucky Barnes"
+      ],
+      "series": "Planet Hulk",
+      "text": "Una tierra salvaje empapada de radiación gamma donde casi todo lo que respira es un Hulk. Doom envía aquí al gladiador Steve Rogers, con Devil Dinosaur a su lado, para matar al Red King.",
+      "scene": "Steve Rogers y Doc Green rodean al Red King.",
+      "cinema": {
+        "name": "Tierra Salvaje",
+        "text": "Reed Richards nombra a los «demonios rojos» de la Tierra Salvaje, y la escena postcréditos muestra un ejército de Red Hulks sobre dinosaurios. Joe Russo confirmó que ese lugar es la Tierra Salvaje.",
+        "theory": "Que se funda con Greenland, o que un Red Hulk ocupe el lugar del Red King, es teoría."
+      }
+    },
+    "dystopia": {
+      "alias": "Distopía",
+      "earth": "Tierra-69413",
+      "based": "Hulk: Future Imperfect (1992-1993)",
+      "baron": "Maestro, hasta quedar atrapado en una ilusión del Destructor",
+      "who": [
+        "Maestro",
+        "Thunderbolt Ross",
+        "Ruby Summers",
+        "Rick Jones"
+      ],
+      "series": "Future Imperfect",
+      "text": "Un Hulk viejo y cruel reina entre los trofeos de héroes muertos. Mientras la resistencia lo acecha, él busca la armadura del Destructor para retar a Doom.",
+      "scene": "La resistencia desafía a Maestro frente a su trono."
+    },
+    "domain-of-apocalypse": {
+      "alias": "Dominio de Apocalipsis",
+      "earth": "Tierra-51518",
+      "based": "Age of Apocalypse (1995, Tierra-295)",
+      "baron": "Apocalypse, hasta su muerte",
+      "who": [
+        "Apocalypse",
+        "Cypher",
+        "Magneto",
+        "Mister Sinister",
+        "Jean Grey"
+      ],
+      "series": "Age of Apocalypse",
+      "text": "Sin Xavier ni X-Men que lo frenaran, Apocalypse conquistó el continente. Un virus termina con él, y Jean Grey, como Phoenix, borra el gen mutante de todo el dominio.",
+      "doubt": "No está confirmado que ese virus sea el Virus del Legado.",
+      "scene": "Magneto contiene a Holocaust mientras Jean Grey enfrenta a Apocalypse."
+    },
+    "egyptia": {
+      "alias": "Egipcia",
+      "earth": "Tierra-51910",
+      "based": "Forever Yesterday, New Warriors #11-13 (1991)",
+      "baron": "Khonshu",
+      "who": [
+        "Khonshu",
+        "Bast",
+        "Moon Knights",
+        "Maximus, el Profeta"
+      ],
+      "series": "Secret Wars Journal",
+      "text": "Khonshu, deidad de la luna con cráneo de ave, reina con sus Moon Knights, que aquí son hombres lobo, mientras mutantes esclavizados levantan sus monumentos. El Profeta alza a los oprimidos y marcha contra Doom.",
+      "doubt": "No está claro que Khonshu comparta el gobierno con Bast.",
+      "scene": "Los rebeldes de Marc Spector asaltan el templo de Khonshu."
+    },
+    "technopolis": {
+      "alias": "Tecnópolis",
+      "earth": "Tierra-12311",
+      "based": "Armor Wars, Iron Man #225-231 (1987-1988)",
+      "baron": "Tony Stark; después, Kiri Oshiro",
+      "who": [
+        "Tony Stark",
+        "Arno Stark",
+        "James Rhodes",
+        "Kiri Oshiro",
+        "Spyder-Man"
+      ],
+      "series": "Armor Wars",
+      "text": "Una enfermedad del aire obliga a vivir dentro de una armadura, y los hermanos Stark controlan el negocio. Rhodes investiga un asesinato y muere antes de cerrar el caso: el culpable es Tony.",
+      "scene": "Kiri Oshiro reta a Tony Stark; Rhodes frena a Arno Stark.",
+      "cinema": {
+        "name": "La ciudad de las armaduras",
+        "text": "Cerca del final se ve una ciudad futurista con vehículos voladores y gente con armadura. La película no dice su nombre: la prensa la identifica como Technopolis.",
+        "theory": "Podría ser el hogar del Tony Stark variante. Otra lectura la atribuye a Ultron."
+      }
+    },
+    "valley-of-doom": {
+      "alias": "Valle de Doom",
+      "earth": "Tierra-51920",
+      "based": "El Viejo Oeste de Marvel, reimaginado para 2015",
+      "baron": "Gobernador Roxxon; en el pueblo manda el alcalde Fisk",
+      "who": [
+        "Steve Rogers",
+        "Red Wolf",
+        "Wilson Fisk",
+        "Tony Stark",
+        "Bruce Banner"
+      ],
+      "series": "1872",
+      "text": "El pueblo de Timely se muere de sed porque Roxxon represó el río. El sheriff Rogers salva a Red Wolf de la horca y con eso le declara la guerra al alcalde Fisk.",
+      "scene": "Red Wolf y la armadura de vapor de Stark enfrentan a Fisk y a Bullseye."
+    },
+    "spider-island": {
+      "alias": "Isla Araña",
+      "earth": "Tierra-19919",
+      "based": "Spider-Island (2011)",
+      "baron": "Spider Queen; después, Peter Parker",
+      "who": [
+        "Agent Venom",
+        "Peter Parker",
+        "Spider Queen",
+        "Tony Stark",
+        "Stegron"
+      ],
+      "series": "Spider-Island",
+      "text": "Aquí la infección arácnida ganó y Manhattan entero sirve a la Reina. Flash Thompson encabeza la resistencia y da la vida para vencerla.",
+      "scene": "Agent Venom y Spider-Woman resisten a los infectados de la Reina."
+    },
+    "the-regency": {
+      "alias": "La Regencia",
+      "earth": "Tierra-18119",
+      "based": "One More Day (2007-2008)",
+      "baron": "Regent; tras su caída, nadie",
+      "who": [
+        "Peter Parker",
+        "Mary Jane Watson",
+        "Annie May Parker",
+        "Regent"
+      ],
+      "series": "Amazing Spider-Man: Renew Your Vows",
+      "text": "Regent eliminó a casi todos los héroes para absorber sus poderes. Peter Parker, retirado y con familia, vuelve a ponerse la máscara por su hija.",
+      "scene": "Peter, Annie May y Mary Jane se enfrentan juntos a Regent."
+    },
+    "king-james-england": {
+      "alias": "Inglaterra del rey Jacobo",
+      "earth": "Tierra-311",
+      "based": "Marvel 1602 (2003-2004)",
+      "baron": "Rey James; después, Carlos Javier",
+      "who": [
+        "Angela",
+        "Serah",
+        "Rey James",
+        "Enchantress",
+        "Carlos Javier"
+      ],
+      "series": "1602: Witch Hunter Angela",
+      "text": "Una Inglaterra detenida en 1602 que persigue a los mutantes como «witchbreed», estirpe de brujas. Angela y Serah cazan a quienes pactaron con la Encantadora.",
+      "scene": "Angela y Serah cercan a la Encantadora en el claro."
+    },
+    "weirdworld": {
+      "alias": "Mundo Extraño",
+      "based": "Weirdworld, Marvel Super Action #1 (1976)",
+      "baron": "Morgan le Fay",
+      "who": [
+        "Arkon",
+        "Morgan le Fay",
+        "Warbow",
+        "Skull the Slayer"
+      ],
+      "series": "Weirdworld",
+      "text": "Una isla flotante cosida con retazos de muchos reinos mágicos. Arkon la cruza de punta a punta buscando Polemachus, el hogar que perdió.",
+      "doubt": "No procede de un solo universo, así que no tiene designación única.",
+      "scene": "Arkon carga contra Morgan le Fay; Warbow detiene a Skull the Slayer."
+    },
+    "kun-lun": {
+      "earth": "Tierra-15513",
+      "based": "Master of Kung Fu y Iron Fist",
+      "baron": "Emperador Zheng Zu; después, Shang-Chi",
+      "who": [
+        "Shang-Chi",
+        "Zheng Zu",
+        "Iron Fist",
+        "Red Sai"
+      ],
+      "series": "Master of Kung Fu",
+      "text": "Cada trece años el trono se disputa a golpes en las Trece Cámaras. Shang-Chi, oculto en los barrios pobres, vuelve a pelear para quitárselo a su propio padre.",
+      "scene": "Shang-Chi pelea por el trono contra Zheng Zu; Red Sai y Rand-K’ai miden sus artes."
+    },
+    "utopolis": {
+      "alias": "Utópolis",
+      "earth": "Tierra-21195",
+      "based": "Squadron Sinister, Avengers #69 (1969)",
+      "baron": "Hyperion, hasta que Nighthawk lo mata",
+      "who": [
+        "Hyperion",
+        "Nighthawk",
+        "Whizzer",
+        "Doctor Spectrum",
+        "Warrior Woman"
+      ],
+      "series": "Squadron Sinister",
+      "text": "El Escuadrón Siniestro anexa a los vecinos, mata a sus campeones y cobra tributo. Nighthawk trama que el equipo se destruya desde adentro.",
+      "scene": "Nighthawk desafía a Hyperion; Warrior Woman choca con Doctor Spectrum."
+    },
+    "new-mars": {
+      "alias": "Nuevo Marte",
+      "earth": "Tierra-691",
+      "based": "Killraven, Amazing Adventures vol. 2 #18 (1973)",
+      "baron": "Sin identificar",
+      "who": [],
+      "series": "Inhumans: Attilan Rising #3",
+      "text": "Restos de un futuro en el que los marcianos invadieron la Tierra. No tuvo serie propia: se ve apenas en un número de Inhumans, como un páramo rojo.",
+      "doubt": "Los trípodes del mapa son un homenaje a la obra de 1973; no aparecen en los cómics de 2015.",
+      "scene": "Medusa le tiende una emboscada a Black Bolt en el páramo."
+    },
+    "doomgard": {
+      "based": "Creado para Secret Wars (2015)",
+      "baron": "Los Thors, bajo Doom",
+      "who": [
+        "Thorlief",
+        "Beta Ray Bill",
+        "Storm",
+        "Throg",
+        "Jane Foster"
+      ],
+      "series": "Thors",
+      "text": "Fortaleza voladora entre nubes, cuartel de los Thors, la policía de Battleworld. Una serie de asesinatos los lleva a sospechar del dios al que obedecen.",
+      "scene": "Los Thors discuten el caso de los asesinatos, en vuelo sobre las nubes, y entre turnos juegan con los rayos."
+    },
+    "higher-avalon": {
+      "alias": "Alto Avalon",
+      "earth": "Tierra-81518",
+      "based": "Captain Britain (1976)",
+      "baron": "Jamie Braddock; después, Brian Braddock",
+      "who": [
+        "Brian Braddock",
+        "Jamie Braddock",
+        "Mister Sinister"
+      ],
+      "series": "Secret Wars",
+      "text": "Tierra de castillos y caballeros de la casa Braddock. Acusan a Brian de traición y Jamie ocupa su lugar en el castigo: lo destierran a las Deadlands.",
+      "doubt": "Las fuentes no aclaran si Brian era culpable.",
+      "scene": "Jamie Braddock entrena con su espada de energía contra su hermano Brian; Meggan se suma con su magia.",
+      "cinema": {
+        "name": "Avalon",
+        "text": "Reed Richards la nombra en su sermón: de allí viene la «estirpe de brujas». Solo se menciona; ninguna fuente describe el lugar en pantalla.",
+        "theory": "Wanda Maximoff, las brujas de Latveria o Captain Britain son las apuestas de los fans y de la prensa. Ninguna está confirmada."
+      }
+    },
+    "arachnia": {
+      "alias": "Aracnia",
+      "earth": "Tierra-22191",
+      "based": "Spider-Verse (2014-2015)",
+      "baron": "Alcalde Norman Osborn; tras su caída, nadie",
+      "who": [
+        "Spider-Gwen",
+        "Spider-Ham",
+        "Spider-Man Noir",
+        "Spider-UK",
+        "Norman Osborn"
+      ],
+      "series": "Spider-Verse",
+      "text": "Una Nueva York que perdió a Gwen Stacy y cree perdido a Peter Parker, que vive oculto y sin poderes. Arácnidos de varios mundos despiertan en ella sin saber por qué, y Osborn los quiere bajo control.",
+      "scene": "Los arácnidos persiguen al alcalde Osborn, que huye en su planeador."
+    },
+    "marville": {
+      "earth": "Tierra-71912",
+      "based": "A-Babies vs. X-Babies (2012)",
+      "baron": "Sin identificar",
+      "who": [
+        "Little Avengers",
+        "Little X-Men"
+      ],
+      "series": "Giant-Size Little Marvel: AvX",
+      "text": "Un vecindario donde los Avengers y los X-Men son niños de cuadras rivales. La llegada de unos gemelos desata la guerra por ficharlos. Es lo más cercano a un dominio de Avengers vs. X-Men.",
+      "scene": "Los pequeños Avengers y X-Men se disputan la cuadra."
+    },
+    "eye-of-agamotto": {
+      "alias": "El Ojo de Agamotto",
+      "based": "Doctor Strange",
+      "baron": "Sheriff Strange; después, abandonada",
+      "who": [
+        "Stephen Strange",
+        "Miles Morales",
+        "Reed Richards",
+        "T'Challa",
+        "Namor"
+      ],
+      "series": "Secret Wars",
+      "text": "La isla secreta de Strange: allí guarda la balsa de la Tierra-616, con los últimos sobrevivientes de ese universo, y el Guantelete del Infinito.",
+      "doubt": "No está probado que el terreno provenga de la Tierra-616. Otras fuentes la llaman Isle of Agamotto.",
+      "scene": "Strange les explica a los sobrevivientes qué pasó con su universo."
+    },
+    "doomstadt": {
+      "based": "Creada para Secret Wars (2015), a partir de Latveria",
+      "baron": "Dios Emperador Doom",
+      "who": [
+        "Doom",
+        "Susan Storm",
+        "Valeria",
+        "Franklin",
+        "Stephen Strange"
+      ],
+      "series": "Secret Wars, Runaways y Ghost Racers",
+      "text": "La capital. El trono de Doom crece del Árbol del Mundo, y bajo el castillo se esconde el Hombre Molécula, la fuente de su poder. En las afueras ruge el Killiseum, la arena que dirige Arcade.",
+      "scene": "Doom recibe a su corte ante las puertas del castillo.",
+      "cinema": {
+        "name": "El salón del trono y los pozos de Helios",
+        "text": "Doom aparece en un salón del trono blanco junto a Reed, Sue, Ben y Johnny. Reed nombra también los «pozos de combate de Helios», y Steve Rogers se prepara para pelear como gladiador.",
+        "theory": "Helios no existe en los cómics. Lo ubicamos aquí porque lo más parecido es el Killiseum; que Steve pelee en Helios es una inferencia de la prensa."
+      }
+    },
+    "manhattan": {
+      "alias": "Reino de Manhattan",
+      "earth": "Tierra-616 y Tierra-1610",
+      "based": "El universo Marvel clásico y el universo Ultimate",
+      "baron": "Medusa; tras el reinicio de Doom, Black Bolt",
+      "who": [
+        "Black Bolt",
+        "Medusa",
+        "Miles Morales",
+        "Shiklah",
+        "Dracula"
+      ],
+      "series": "Ultimate End, Inhumans: Attilan Rising y Mrs. Deadpool and the Howling Commandos",
+      "text": "Doom fundió, calle por calle, los Manhattan de los dos últimos universos. Arriba se alza Attilan; abajo late Monster Metropolis; en medio, nadie entiende por qué hay dos de cada uno.",
+      "scene": "Miles Morales detiene a Drácula; Kamala Khan le hace frente a Shiklah."
+    },
+    "the-city": {
+      "alias": "La Ciudad",
+      "earth": "Tierra-25315 y Tierra-32134",
+      "based": "The Korvac Saga, Avengers #167-177 (1978)",
+      "baron": "Uno por distrito: Korvac, Wonder Man, Ho Yinsen y Boss Hill",
+      "who": [
+        "Michael Korvac",
+        "Wonder Man",
+        "Guardians 3000",
+        "Faiza Hussain",
+        "Ho Yinsen"
+      ],
+      "series": "Korvac Saga y Captain Britain and the Mighty Defenders",
+      "text": "Holy Wood, Forest Hills, Yinsen City y Mondo City: vecinos con gobiernos opuestos. Algunos habitantes enloquecen al entrever cómo era el universo antes de Doom.",
+      "doubt": "Las dos designaciones corresponden solo a Yinsen City y Mondo City.",
+      "scene": "Faiza Hussain alza Excalibur contra Boss Hill; Korvac y Wonder Man ajustan cuentas."
+    },
+    "the-warzone": {
+      "alias": "La Zona de Guerra",
+      "earth": "Tierra-32323",
+      "based": "Civil War (2006-2007)",
+      "baron": "Tony Stark y Steve Rogers; después, Jennifer Walters y Peter Parker",
+      "who": [
+        "Tony Stark",
+        "Steve Rogers",
+        "Jennifer Walters",
+        "Peter Parker"
+      ],
+      "series": "Civil War",
+      "text": "La guerra civil nunca terminó: The Iron al este, The Blue al oeste y una grieta en medio. Eran los Skrulls quienes la mantenían viva.",
+      "scene": "Stark y Rogers siguen su guerra junto a la grieta; She-Hulk y Spider-Man toman partido."
+    },
+    "new-quack-city": {
+      "alias": "Nueva Ciudad Cuac",
+      "earth": "Tierra-82081",
+      "based": "Howard the Duck (1973)",
+      "baron": "Sin identificar",
+      "who": [
+        "Howard the Human"
+      ],
+      "series": "Howard the Human",
+      "text": "Una ciudad de cine negro habitada por animales que hablan. Su único humano, un detective, tiene doce horas para hallar al culpable de una muerte que nunca ocurrió.",
+      "scene": "Howard corre: Toomes viene a cobrar y Cat Lady no perdona."
+    },
+    "the-far-east": {
+      "alias": "El Lejano Oriente",
+      "earth": "Tierra-200100",
+      "based": "Phantom Eagle, el aviador de Marvel",
+      "baron": "Sin identificar",
+      "who": [
+        "Karl Kaufmann",
+        "Clementine Franklin-Cox"
+      ],
+      "series": "Where Monsters Dwell",
+      "text": "De aquí despega el biplano de Karl Kaufmann con una pasajera que oculta más de lo que dice. Una tormenta los arrastra hasta el Valle de la Llama.",
+      "doubt": "Su designación podría estar cruzada con la de Valley of Flame.",
+      "scene": "Karl presume de sus hazañas; Clemmie y la Princesa no le creen."
+    },
+    "valley-of-flame": {
+      "alias": "Valle de la Llama",
+      "earth": "Tierra-200111",
+      "based": "Devil Dinosaur (1978)",
+      "baron": "Sin identificar",
+      "who": [
+        "Moon Boy",
+        "Devil Dinosaur",
+        "Karl Kaufmann",
+        "Clementine Franklin-Cox"
+      ],
+      "series": "Where Monsters Dwell",
+      "text": "Volcanes, helechos gigantes y dientes. Es el hogar de Moon Boy y Devil Dinosaur, y aquí se estrella un piloto cobarde cuya pasajera resulta más capaz que él.",
+      "doubt": "Su designación podría estar cruzada con la de The Far East.",
+      "scene": "Karl huye de Devil Dinosaur y de Moon Boy; Clemmie va detrás, sin apuro."
+    },
+    "hydra-empire": {
+      "alias": "El Imperio de Hydra",
+      "earth": "Tierra-85826",
+      "based": "Hydra, sin saga concreta",
+      "baron": "Hydra; de hecho, Arnim Zola",
+      "who": [
+        "Ian Rogers",
+        "Ellie Rogers",
+        "Arnim Zola",
+        "Steve Rogers"
+      ],
+      "series": "Hail Hydra",
+      "text": "Una Nueva York en la que Hydra ganó del todo. Ian Rogers cae desde otro mundo y se une a los pocos que resisten.",
+      "scene": "Nomad y Ellie Rogers contra Captain Hydra e Hydra-Venom."
+    },
+    "hala-field": {
+      "alias": "Campo Hala",
+      "earth": "Tierra-31333",
+      "based": "Captain Marvel",
+      "baron": "Jacqueline Cochran",
+      "who": [
+        "Carol Danvers",
+        "Banshee Squadron",
+        "Jacqueline Cochran",
+        "James Rhodes"
+      ],
+      "series": "Captain Marvel and the Carol Corps",
+      "text": "Una base aérea de mujeres piloto al servicio de Doom. Carol y su escuadrón desobedecen para averiguar qué hay más arriba del cielo.",
+      "scene": "Carol Danvers pasa revista al Banshee Squadron."
+    },
+    "monarchy-of-m": {
+      "alias": "La Monarquía de M",
+      "earth": "Tierra-58163",
+      "based": "House of M (2005)",
+      "baron": "Rey Erik Magnus",
+      "who": [
+        "Magneto",
+        "Quicksilver",
+        "Scarlet Witch",
+        "Namor"
+      ],
+      "series": "House of M",
+      "text": "La casa de Magnus reina y los humanos son la minoría sometida. Quicksilver pacta con Namor para quitarle la corona a su padre, pero el golpe fracasa.",
+      "scene": "Los suyos se acercan uno a uno y el rey Magnus los bendice; Quicksilver disimula."
+    },
+    "sentinel-territories": {
+      "alias": "Territorios Centinela",
+      "earth": "Tierra-25158",
+      "based": "Days of Future Past, Uncanny X-Men #141-142 (1981)",
+      "baron": "Presidente Robert Kelly",
+      "who": [
+        "Christina Pryde",
+        "Kitty Pryde",
+        "Colossus",
+        "Wolverine"
+      ],
+      "series": "Years of Future Past",
+      "text": "Los Centinelas ganaron. Los mutantes que quedan viven marcados en campos, y Christina Pryde escapa para desmentir al régimen.",
+      "scene": "Christina Pryde y los suyos derriban a un Doom Sentinel."
+    },
+    "the-wastelands": {
+      "alias": "Los Páramos",
+      "earth": "Tierra-21923",
+      "based": "Old Man Logan (2008)",
+      "baron": "Sin identificar",
+      "who": [
+        "Old Man Logan",
+        "Bebé Hulk",
+        "Danielle Cage",
+        "Emma Frost"
+      ],
+      "series": "Old Man Logan",
+      "text": "Los villanos vencieron hace décadas y solo queda polvo. Cuando la cabeza de un Ultron cae del cielo, Logan cruza la frontera para saber de dónde vino.",
+      "scene": "Logan y Danielle Cage se abren paso entre las pandillas."
+    },
+    "mutopia": {
+      "earth": "Tierra-55133",
+      "based": "E Is for Extinction, New X-Men #114-116 (2001)",
+      "baron": "Sin identificar",
+      "who": [
+        "Magneto",
+        "Cyclops",
+        "Emma Frost",
+        "Wolverine",
+        "Jean Grey"
+      ],
+      "series": "E Is for Extinction",
+      "text": "Ser mutante está de moda y todos quieren parecerlo. Los X-Men veteranos se infiltran en su antigua escuela, que dirige Magneto hasta que muere.",
+      "scene": "La vieja guardia vuelve a la escuela: Cyclops contra Magneto, Emma contra Quentin Quire."
+    },
+    "westchester": {
+      "earth": "Tierra-92131",
+      "based": "X-Men: The Animated Series",
+      "baron": "Robert Kelly",
+      "who": [
+        "Cyclops",
+        "Jean Grey",
+        "Wolverine",
+        "Cassandra Nova"
+      ],
+      "series": "X-Men '92",
+      "text": "Los X-Men tal como los dibujó la televisión de los noventa. Kelly los envía a Clear Mountain, donde Cassandra Nova llega a controlar a varios.",
+      "doubt": "Las fuentes no coinciden en su designación: 92131 o 15730.",
+      "scene": "Los X-Men se resisten al control de Cassandra Nova."
+    },
+    "killville": {
+      "earth": "Tierra-11131",
+      "based": "M.O.D.O.K., reimaginado para 2015",
+      "baron": "Karl Mordo; su sucesor no está claro",
+      "who": [
+        "M.O.D.O.K.",
+        "Angela",
+        "Baron Mordo"
+      ],
+      "series": "M.O.D.O.K.: Assassin",
+      "text": "Una ciudad sin héroes donde matar es un oficio. M.O.D.O.K. se enamora de Angela, una Thor, y se enfrenta a todos por ella.",
+      "scene": "M.O.D.O.K. y Angela arruinan los planes del Barón Mordo."
+    },
+    "arcadia": {
+      "earth": "Tierra-16191",
+      "based": "A-Force, concepto nuevo de 2015",
+      "baron": "Jennifer Walters",
+      "who": [
+        "She-Hulk",
+        "Singularity",
+        "Nico Minoru",
+        "America Chavez",
+        "Medusa"
+      ],
+      "series": "A-Force",
+      "text": "Una nación isleña protegida por un equipo de heroínas. El destierro de America Chavez y la llegada de Singularity destapan a una traidora: Loki.",
+      "scene": "A-Force descubre a la traidora y rodea a Loki."
+    },
+    "bar-sinister": {
+      "earth": "Tierra-21919",
+      "based": "Uncanny X-Men de Kieron Gillen (2011)",
+      "baron": "Mister Sinister",
+      "who": [
+        "Mister Sinister",
+        "Clones de Essex"
+      ],
+      "series": "Secret Wars",
+      "text": "Un reino de clones donde Sinister es a la vez soberano y súbdito. Su isla parece hecha de cristal rojo.",
+      "doubt": "No está confirmado que reaparezca en la Tierra-616 cuando todo termina.",
+      "scene": "Los clones de Sinister se inclinan ante sí mismos."
+    },
+    "limbo": {
+      "earth": "Tierra-91240",
+      "based": "Inferno (1988-1989)",
+      "baron": "Scott Summers; luego Darkchilde y, al final, Madelyne Pryor",
+      "who": [
+        "Colossus",
+        "Illyana Rasputin",
+        "Madelyne Pryor",
+        "Scott Summers"
+      ],
+      "series": "Inferno",
+      "text": "Los demonios se quedaron con Manhattan, sellada por un campo de fuerza. Una vez al año, Colossus entra a buscar a su hermana Illyana.",
+      "scene": "Colossus intenta rescatar a su hermana, que ya es Darkchilde."
+    },
+    "the-deadlands": {
+      "alias": "Las Tierras Muertas",
+      "earth": "Tierra-2149",
+      "based": "Marvel Zombies (2005-2006)",
+      "baron": "Nadie: queda fuera de la ley de Doom",
+      "who": [
+        "Elsa Bloodstone",
+        "Black Panther",
+        "Namor"
+      ],
+      "series": "Marvel Zombies, Age of Ultron vs. Marvel Zombies y Red Skull",
+      "text": "Al sur del muro solo hay zombis, y ser enviado allí es la pena de muerte de Doom. Black Panther levanta con ellos un ejército contra él.",
+      "scene": "Elsa Bloodstone protege a la niña de una marea de zombis."
+    },
+    "perfection": {
+      "alias": "Perfección",
+      "earth": "Tierra-21261",
+      "based": "Age of Ultron (2013)",
+      "baron": "Ultron, de hecho",
+      "who": [
+        "Ultron",
+        "Hank Pym"
+      ],
+      "series": "Age of Ultron vs. Marvel Zombies",
+      "text": "Ultron borró toda vida orgánica y llamó Perfección al resultado. Vive en guerra con los zombis vecinos, hasta que ambos bandos empiezan a fundirse.",
+      "scene": "Hank Pym y Jim Hammond contra los Ultrons."
+    },
+    "new-xandar": {
+      "alias": "Nuevo Xandar",
+      "earth": "Tierra-94241",
+      "based": "The Infinity Gauntlet (1991) y Annihilation (2006)",
+      "baron": "Sin identificar",
+      "who": [
+        "Anwen Bakian",
+        "Thanos",
+        "Nova Corps"
+      ],
+      "series": "Infinity Gauntlet",
+      "text": "La Ola de Aniquilación arrasó este mundo tras vencer a los Nova Corps. Anwen y su familia resisten mientras Thanos busca las gemas, y no todos salen ilesos.",
+      "scene": "Los Bakian, con perro incluido, plantan cara a Thanos."
+    },
+    "the-shield": {
+      "alias": "El Escudo",
+      "based": "S.H.I.E.L.D. y S.W.O.R.D.",
+      "baron": "Comandante Abigail Brand",
+      "who": [
+        "Abigail Brand",
+        "Ben Grimm",
+        "Kate Bishop",
+        "Leah",
+        "Thanos"
+      ],
+      "series": "Siege",
+      "text": "La muralla que contiene a zombis, robots y la Aniquilación, defendida por desterrados. El cuerpo de Ben Grimm forma la mayor parte, y cae el día que él se pone de pie.",
+      "scene": "La comandante Brand recorre el muro con sus defensores."
+    },
+    "knowhere": {
+      "alias": "La única luna",
+      "based": "Nova vol. 4 #8 (2007)",
+      "baron": "Sin identificar",
+      "who": [
+        "Gamora",
+        "Drax",
+        "Rocket",
+        "Mantis",
+        "Angela",
+        "Yotat"
+      ],
+      "series": "Guardians of Knowhere",
+      "text": "No hay otra luna ni otra estrella: solo la cabeza cortada de un Celestial, con una ciudad adentro, girando sobre el mundo de Doom.",
+      "doubt": "No figura entre los 41 números del mapa de 2015.",
+      "scene": "Los Guardianes intentan frenar a Yotat en el muelle."
+    }
+  },
+  "cast": {
+    "God Emperor Doom": "Dios Emperador Doom",
+    "Moon Knight Wolf": "Moon Knight lobo",
+    "The Enchantress": "La Encantadora",
+    "Captain America": "Capitán América",
+    "Dracula": "Drácula",
+    "The Princess": "La Princesa",
+    "Baron Mordo": "Barón Mordo",
+    "Zombie Juggernaut": "Juggernaut zombi",
+    "Leah of Hel": "Leah de Hel",
+    "Zombie 1": "Zombi 1",
+    "Zombie 2": "Zombi 2",
+    "Zombie 3": "Zombi 3",
+    "Infected 1": "Infectado 1",
+    "Infected 2": "Infectado 2",
+    "Infected 3": "Infectado 3",
+    "Clone 1": "Clon 1",
+    "Clone 2": "Clon 2",
+    "Clone 3": "Clon 3",
+    "Clone 4": "Clon 4"
+  }
+}

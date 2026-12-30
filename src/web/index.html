@@ -3,89 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Battleworld: mapa interactivo de Secret Wars</title>
-<meta name="description" content="Explora en 3D los dominios de Battleworld y descubre en qué universo de Marvel se basa cada uno. Se abren territorios nuevos cada mes hasta Avengers: Secret Wars.">
+<title data-i18n="meta.title"></title>
+<meta name="description" data-i18n-attr="content:meta.description">
 <meta name="theme-color" content="#16261f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="x-default" href="https://battleworld.the-full-stack.com/">
+<link rel="alternate" hreflang="es" href="https://battleworld.the-full-stack.com/?lang=es">
+<link rel="alternate" hreflang="en" href="https://battleworld.the-full-stack.com/?lang=en">
+<link rel="alternate" hreflang="pt" href="https://battleworld.the-full-stack.com/?lang=pt">
 <link rel="preload" href="/geo/terrain.bin" as="fetch" crossorigin>
 </head>
 <body>
 <header class="masthead">
   <h1>Battleworld</h1>
-  <p id="tagline">Un planeta roto, unido con oro por Doom.</p>
+  <p id="tagline" data-i18n="meta.tagline"></p>
 </header>
 <main>
-  <div id="stage" tabindex="0" role="application" aria-label="Mapa 3D de Battleworld. Flechas para ir de un dominio a otro, Mayús y flechas para mover el mapa, Q y E para girarlo, más y menos para acercarte, H para dejar solo el mapa. Todos los dominios están también en el índice."></div>
+  <div id="stage" tabindex="0" role="application" data-i18n-attr="aria-label:meta.stage"></div>
   <div id="labels" aria-hidden="true"></div>
 </main>
-<div class="tools" role="group" aria-label="Controles del mapa">
-  <button id="btn-index" type="button" aria-expanded="false" aria-controls="index">Índice</button>
-  <button id="btn-guide" type="button" aria-haspopup="dialog">Qué leer</button>
-  <button id="btn-flat" type="button" aria-pressed="false">Ver plano</button>
-  <button id="btn-all" type="button" aria-pressed="false">Romper los sellos</button>
-  <button id="btn-about" type="button" aria-haspopup="dialog">Acerca de</button>
-  <button id="btn-sound" type="button" aria-pressed="false" aria-label="Sonido" title="Activar el sonido"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z" fill="currentColor"/><path class="waves" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="mute" d="m16.2 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button>
-  <button id="btn-bare" type="button" aria-pressed="false" aria-label="Solo el mapa" title="Dejar solo el mapa (H)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="slash" d="M4 20 20 4"/></svg><span>Solo el mapa</span></button>
+<div class="tools" role="group" data-i18n-attr="aria-label:tools.group">
+  <button id="btn-index" type="button" aria-expanded="false" aria-controls="index" data-i18n="tools.index"></button>
+  <button id="btn-guide" type="button" aria-haspopup="dialog" data-i18n="tools.guide"></button>
+  <button id="btn-flat" type="button" aria-pressed="false" data-i18n="tools.flat"></button>
+  <button id="btn-all" type="button" aria-pressed="false" data-i18n="tools.breakAll"></button>
+  <button id="btn-about" type="button" aria-haspopup="dialog" data-i18n="tools.about"></button>
+  <div id="pick-lang"><button id="btn-lang" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu" data-i18n-attr="title:tools.language"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5.5-5 12.500 0 18M12 3c5 5.500 5 12.500 0 18"/></svg><span></span><svg class="chevron" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l4 4 4-4"/></svg></button><div id="lang-menu" role="menu" data-i18n-attr="aria-label:tools.language" hidden></div></div>
+  <button id="btn-sound" type="button" aria-pressed="false" data-i18n-attr="aria-label:tools.sound title:tools.soundOn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z" fill="currentColor"/><path class="waves" d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="mute" d="m16.2 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg></button>
+  <button id="btn-bare" type="button" aria-pressed="false" data-i18n-attr="aria-label:tools.bare title:tools.bareOn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path class="slash" d="M4 20 20 4"/></svg><span data-i18n="tools.bare"></span></button>
 </div>
-<div id="travel" role="group" aria-label="Moverse entre dominios, girar y acercar el mapa">
-  <button type="button" class="spin" data-turn="-30" aria-label="Girar el mapa a la izquierda" title="Girar a la izquierda (Q)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14"/></svg></button>
-  <button type="button" data-dir="up" aria-label="Dominio de arriba" title="Dominio de arriba (↑)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
-  <button type="button" class="spin" data-turn="30" aria-label="Girar el mapa a la derecha" title="Girar a la derecha (E)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v5h-5m4.4 0A8 8 0 1 0 20 14"/></svg></button>
-  <button type="button" data-dir="left" aria-label="Dominio a la izquierda" title="Dominio a la izquierda (←)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
-  <button id="btn-north" type="button" aria-label="Poner el norte arriba" title="Poner el norte arriba"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 2.5 16 12H8z" fill="#e2a63f"/><path d="M12 21.5 8 12h8z" fill="currentColor" opacity=".55"/></svg></button>
-  <button type="button" data-dir="right" aria-label="Dominio a la derecha" title="Dominio a la derecha (→)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-  <button type="button" id="zoom-out" class="zoom" aria-label="Alejar" title="Alejar (−)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button>
-  <button type="button" data-dir="down" aria-label="Dominio de abajo" title="Dominio de abajo (↓)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button>
-  <button type="button" id="zoom-in" class="zoom" aria-label="Acercar" title="Acercar (+)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button>
+<div id="travel" role="group" data-i18n-attr="aria-label:travel.group">
+  <button type="button" class="spin" data-turn="-30" data-i18n-attr="aria-label:travel.turnLeft title:travel.turnLeftKey"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14"/></svg></button>
+  <button type="button" data-dir="up" data-i18n-attr="aria-label:travel.up title:travel.upKey"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+  <button type="button" class="spin" data-turn="30" data-i18n-attr="aria-label:travel.turnRight title:travel.turnRightKey"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v5h-5m4.4 0A8 8 0 1 0 20 14"/></svg></button>
+  <button type="button" data-dir="left" data-i18n-attr="aria-label:travel.left title:travel.leftKey"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+  <button id="btn-north" type="button" data-i18n-attr="aria-label:travel.north title:travel.north"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 2.5 16 12H8z" fill="#e2a63f"/><path d="M12 21.5 8 12h8z" fill="currentColor" opacity=".55"/></svg></button>
+  <button type="button" data-dir="right" data-i18n-attr="aria-label:travel.right title:travel.rightKey"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+  <button type="button" id="zoom-out" class="zoom" data-i18n-attr="aria-label:travel.zoomOut title:travel.zoomOutKey"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button>
+  <button type="button" data-dir="down" data-i18n-attr="aria-label:travel.down title:travel.downKey"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button>
+  <button type="button" id="zoom-in" class="zoom" data-i18n-attr="aria-label:travel.zoomIn title:travel.zoomInKey"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button>
 </div>
-<aside id="index" class="panel" aria-label="Índice de dominios" hidden></aside>
-<aside id="sheet" class="panel" aria-label="Ficha del dominio" hidden></aside>
-<nav id="calendar" aria-label="Calendario de aperturas"></nav>
+<aside id="index" class="panel" data-i18n-attr="aria-label:index.label" hidden></aside>
+<aside id="sheet" class="panel" data-i18n-attr="aria-label:sheet.label" hidden></aside>
+<nav id="calendar" data-i18n-attr="aria-label:calendar.label"></nav>
 <p id="live" class="visually-hidden" role="status"></p>
 <dialog id="intro" aria-labelledby="intro-title">
-  <h2 id="intro-title">Antes de entrar</h2>
-  <p>Este mapa cuenta el final de <cite>Avengers: Doomsday</cite>. Si aún no la has visto, puedes recorrerlo solo con los cómics de 2015.</p>
+  <div class="langs" role="group" data-i18n-attr="aria-label:tools.language"></div>
+  <h2 id="intro-title" data-i18n="intro.title"></h2>
+  <p data-i18n="intro.text"></p>
   <div class="choices">
-    <button id="enter-all" type="button" class="primary">Ya la vi, entrar</button>
-    <button id="enter-safe" type="button">Entrar sin spoilers</button>
+    <button id="enter-all" type="button" class="primary" autofocus data-i18n="intro.all"></button>
+    <button id="enter-safe" type="button" data-i18n="intro.safe"></button>
   </div>
-  <p class="fine">Los primeros dominios ya están abiertos. El resto sigue en porcelana y se abre el día 1 de cada mes de 2027, hasta el estreno de <cite>Avengers: Secret Wars</cite>. Proyecto de fans, sin relación con Marvel ni Disney.</p>
+  <p class="fine" data-i18n="intro.fine"></p>
 </dialog>
 <dialog id="about" aria-labelledby="about-title" closedby="any">
-  <div class="panel-head"><h2 id="about-title">Sobre este mapa</h2><button type="button" class="close" aria-label="Cerrar">×</button></div>
-  <p>Lo hace Pablo Contreras, fan de los cómics. No tiene relación con Marvel ni Disney.</p>
-  <h3>Spoilers de la película</h3>
-  <p><span id="mode-now"></span> Tu elección y las zonas que revelas se guardan solo en este navegador.</p>
-  <p class="choices"><button id="btn-mode" type="button">Cambiar mi elección</button></p>
-  <h3>Apoya el proyecto</h3>
-  <p>El mapa es gratis y está completo. Tu aporte es voluntario y no desbloquea nada.</p>
+  <div class="panel-head"><h2 id="about-title" data-i18n="about.title"></h2><button type="button" class="close" data-i18n-attr="aria-label:tools.close">×</button></div>
+  <p data-i18n="about.text"></p>
+  <h3 data-i18n="about.spoilers"></h3>
+  <p><span id="mode-now"></span> <span data-i18n="about.stored"></span></p>
+  <p class="choices"><button id="btn-mode" type="button" data-i18n="about.change"></button></p>
+  <h3 data-i18n="about.support"></h3>
+  <p data-i18n="about.supportText"></p>
   <ul role="list" class="links">
-    <li><a class="primary" href="https://ko-fi.com/bypabloc" target="_blank" rel="noopener noreferrer">Ko-fi<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
-    <li><a class="primary" href="https://buymeacoffee.com/bypablo" target="_blank" rel="noopener noreferrer">Buy Me a Coffee<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+    <li><a class="primary" href="https://ko-fi.com/bypabloc" target="_blank" rel="noopener noreferrer">Ko-fi<span class="visually-hidden" data-i18n="meta.newTab"></span></a></li>
+    <li><a class="primary" href="https://buymeacoffee.com/bypablo" target="_blank" rel="noopener noreferrer">Buy Me a Coffee<span class="visually-hidden" data-i18n="meta.newTab"></span></a></li>
   </ul>
-  <h3>Sígueme</h3>
+  <h3 data-i18n="about.follow"></h3>
   <ul role="list" class="links">
-    <li><a href="https://www.instagram.com/bypabloc/" target="_blank" rel="noopener noreferrer">Instagram<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
-    <li><a href="https://github.com/bypabloc" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+    <li><a href="https://www.instagram.com/bypabloc/" target="_blank" rel="noopener noreferrer">Instagram<span class="visually-hidden" data-i18n="meta.newTab"></span></a></li>
+    <li><a href="https://github.com/bypabloc" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden" data-i18n="meta.newTab"></span></a></li>
   </ul>
-  <h3>Código</h3>
+  <h3 data-i18n="about.code"></h3>
   <ul role="list" class="links">
-    <li><a href="https://github.com/bypabloc/battleworld" target="_blank" rel="noopener noreferrer">Ver el repositorio<span class="visually-hidden"> (se abre en otra pestaña)</span></a></li>
+    <li><a href="https://github.com/bypabloc/battleworld" target="_blank" rel="noopener noreferrer"><span data-i18n="about.repo"></span><span class="visually-hidden" data-i18n="meta.newTab"></span></a></li>
   </ul>
 </dialog>
 <dialog id="guide" aria-labelledby="guide-title" closedby="any">
-  <div class="panel-head"><h2 id="guide-title">Por dónde empezar</h2><button type="button" class="close" aria-label="Cerrar">×</button></div>
-  <p>No hace falta haber leído cómics. En 2015, <cite>Secret Wars</cite> juntó restos de muchos universos en un solo planeta. Lee primero la historia central y después salta a la zona que más te llame.</p>
-  <p class="by">El símbolo # es el número de la revista: «#1-5» son cinco entregas. Un tomo las reúne en un libro.</p>
-  <h3>La historia central, en orden</h3>
-  <p>Con poco tiempo, lee solo el paso 3: son 9 revistas y se entienden sin lo anterior. Con un fin de semana, lee los tres: son 32.</p>
+  <div class="panel-head"><h2 id="guide-title" data-i18n="guide.title"></h2><button type="button" class="close" data-i18n-attr="aria-label:tools.close">×</button></div>
+  <p data-i18n="guide.text"></p>
+  <p class="by" data-i18n="guide.number"></p>
+  <h3 data-i18n="guide.main"></h3>
+  <p data-i18n="guide.mainText"></p>
   <ol id="route" role="list"></ol>
-  <h3>Después, elige por gusto</h3>
-  <p>Son historias cortas e independientes. Las elegimos entre las mejor ubicadas en tres listas de lectores y reseñistas.</p>
+  <h3 data-i18n="guide.taste"></h3>
+  <p data-i18n="guide.tasteText"></p>
   <ul id="favorites" role="list"></ul>
-  <p>Toca cualquier otra zona del mapa para ver sus cómics.</p>
+  <p data-i18n="guide.other"></p>
 </dialog>
-<noscript><p style="padding:2rem">El mapa necesita JavaScript.</p></noscript>
+<noscript><p style="padding:2rem" data-i18n="meta.noscript"></p></noscript>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

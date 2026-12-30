@@ -20,9 +20,10 @@ npm run dev
 | `npm run build` | Revisa los tipos y genera `dist/` |
 | `npm run preview` | Sirve `dist/` en http://localhost:4173 |
 | `npm run test:e2e` | Pruebas con Playwright (requiere un `build` previo) |
-| `npm run research` | Copia las fichas de `research/domains/` al sitio |
+| `npm run research` | Lleva las fichas de `research/domains/` al sitio en cada idioma; se detiene si falta una traducción o quedó vieja |
+| `npm run i18n:lock` | Acepta las traducciones actuales como revisadas |
 
-Con `?fecha=2027-06-15` en la URL se ve el mapa como estará ese día.
+Con `?fecha=2027-06-15` en la URL se ve el mapa como estará ese día, y con `?lang=en`, en ese idioma (`es`, `en` o `pt`). Los textos están en [src/web/locales/](src/web/locales/).
 
 ## Carpetas
 

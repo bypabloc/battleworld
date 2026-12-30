@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 /** Last commit of each zone's research; zones with unsaved changes are left out, since no commit holds them yet. */
 function commits() {
@@ -20,7 +20,18 @@ function commits() {
 /** The security policy of the live site, so that the preview and its tests fail wherever the site would. */
 const policy = /Content-Security-Policy: (.+)/.exec(readFileSync(new URL('./public/_headers', import.meta.url), 'utf8'))![1].trim();
 
+/** Writes the Spanish texts into index.html, for the first paint and for readers without JavaScript; src/i18n/ swaps them later. */
+function pageTexts(): Plugin {
+  return { name: 'page-texts', transformIndexHtml: { order: 'pre', handler(html) {
+    const ui = JSON.parse(readFileSync(new URL('./locales/es/ui.json', import.meta.url), 'utf8'));
+    const text = (key: string): string => { const v = key.split('.').reduce((o, k) => o?.[k], ui); if (typeof v !== 'string') throw new Error(`index.html: no text for ${key}`); return v; };
+    return html.replace(/( data-i18n="([^"]+)"[^>]*>)(?=<\/)/g, (_, tag, key) => tag + text(key))
+      .replace(/ data-i18n-attr="([^"]+)"/g, (all, pairs: string) => all + pairs.split(' ').map((p) => { const [name, key] = p.split(':'); return ` ${name}="${text(key).replaceAll('"', '&quot;')}"`; }).join(''));
+  } } };
+}
+
 export default defineConfig({
+  plugins: [pageTexts()],
   preview: { headers: { 'Content-Security-Policy': policy } },
   base: './',
   define: { __COMMITS__: JSON.stringify(commits()) },

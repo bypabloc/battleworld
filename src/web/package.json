@@ -10,11 +10,13 @@
     "preview": "vite preview --port 4173",
     "test:e2e": "playwright test",
     "deploy": "bash scripts/deploy.sh",
-    "research": "node scripts/sync-research.ts"
+    "research": "node scripts/sync-research.ts",
+    "i18n:lock": "node scripts/sync-research.ts --lock"
   },
   "dependencies": {
     "@fontsource-variable/grenze-gotisch": "^6.0.0",
     "@fontsource/alegreya-sans": "^6.0.0",
+    "i18next": "^27.2.17",
     "three": "^0.188.0"
   },
   "devDependencies": {
