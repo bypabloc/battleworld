@@ -14,6 +14,7 @@ Solo investigación. Las tareas accionables van en TODO/. Las celdas apuntan a l
 | 3. Battleworld en el cine | done, se revisa con cada noticia |
 | 4. Cómics para empezar por zona | done, con créditos según terceros |
 | 5. Rendimiento en celulares | done, falta teléfono real |
+| 6. Perfil de cada personaje (historia, carácter y humor) | pending, espera la orden de construir |
 
 ## Registro
 

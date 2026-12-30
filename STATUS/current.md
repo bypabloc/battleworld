@@ -3,19 +3,20 @@
 **Actualizado:** 2026/12/30 (Lima)
 
 ## Objetivo ahora
-Medir la carga en celulares reales y decidir el spec de shaders.
+Construir los personajes que conversan, cuando el usuario lo ordene.
 
 ## Última sesión
-2026/12/30: publicadas la carga más rápida y las páginas por zona. [Sesión 23](sessions/2026-12-30-23-publish-phone-and-pages.md).
+2026/12/30: plan detallado de personajes que conversan, con tono y protagonistas aprobados. [Sesión 24](sessions/2026-12-30-24-talking-characters-spec.md).
 
 ## En progreso
-Nada a medias. No publicar cambios nuevos sin permiso.
+Otra sesión construye los shaders más ligeros (D-0052). De los personajes que conversan solo existe el plan. No publicar cambios nuevos sin permiso.
 
 ## Siguiente paso
-1. El usuario abre `?logs=1` en su celular y envía el texto de «Copiar logs»; también revisa un enlace en WhatsApp (T-061).
-2. Publicar el 2027/01/01 para que los buscadores vean las zonas nuevas, y luego el día 1 de cada mes (T-055).
-3. Aprobar o rechazar el spec de shaders (docs/specs/shader-performance/, T-056 a T-059).
-4. Detallar The Regency (8) y el resto de Bar Sinister (36) (T-013).
+1. Con la orden del usuario, construir docs/specs/talking-characters/ en una rama nueva, empezando por la fase 2 (T-063).
+2. El usuario abre `?logs=1` en su celular y envía el texto de «Copiar logs»; también revisa un enlace en WhatsApp (T-061).
+3. Publicar el 2027/01/01 para que los buscadores vean las zonas nuevas, y luego el día 1 de cada mes (T-055).
+4. Terminar los shaders más ligeros (docs/specs/shader-performance/, T-056 a T-059).
+5. Detallar The Regency (8) y el resto de Bar Sinister (36) (T-013).
 
 ## Bloqueos
 Ninguno por código. El usuario no tiene un celular de gama media (T-003).
