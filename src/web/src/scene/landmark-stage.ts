@@ -39,8 +39,13 @@ export class LandmarkStage {
   readonly group = new THREE.Group();
   private props: Prop[] = []; private models = new Map<string, Model>(); private free: Worker[] = []; private busy = 0; private broken = false;
 
-  constructor(placements: Placement[], private shared: Shared, public fine: boolean, private moon: THREE.Mesh) {
-    const blank = new THREE.BufferGeometry(), frag = solidFrag(true), grain = { value: FREQ };
+  private blank = new THREE.BufferGeometry(); private frag = solidFrag(true); private grain = { value: FREQ };
+  constructor(private shared: Shared, public fine: boolean, private moon: THREE.Mesh) {
+    this.models.set('knowhere', { levels: [null, null], asked: -1, far: 9 }); this.pool();
+  }
+  /** Adds the landmarks of one zone, as its scenery arrives; they stand as soon as their models are carved. */
+  add(placements: Placement[]) {
+    const { blank, frag, grain, shared } = this;
     for (const at of placements) {
       const parts = Array.from({ length: PARTS }, () => new THREE.Matrix4()), born = { value: 0 }, base = new THREE.Matrix4().compose(new THREE.Vector3(at.x, at.y, at.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(at.rx, at.ry, at.rz, 'ZYX')), new THREE.Vector3().setScalar(at.s));
       const uniforms = { ...shared, uAt: { value: new THREE.Vector4(at.lon, at.lat, at.h, at.k) }, uId: { value: at.n }, uBase: { value: base }, uPart: { value: parts }, uBorn: born, uFaulty: { value: at.faulty && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0 }, uGrain: grain };
@@ -48,8 +53,11 @@ export class LandmarkStage {
       mesh.onBeforeRender = () => draw(mesh.geometry, allowed(mesh.boundingSphere) / at.s); mesh.visible = false; this.group.add(mesh); const c = Math.cos(at.lat);
       this.props.push({ at, mesh, parts, born, up: new THREE.Vector3(c * Math.sin(at.lon), Math.sin(at.lat), c * Math.cos(at.lon)) }); if (!this.models.has(at.name)) this.models.set(at.name, { levels: [null, null], asked: -1, far: 9 });
     }
-    this.models.set('knowhere', { levels: [null, null], asked: -1, far: 9 });
-    for (let i = Math.max(1, Math.min(fine ? 4 : 2, (navigator.hardwareConcurrency || 4) - 2)); i > 0; i--) {
+  }
+  /** Stand-in with the landmark material and no triangles, so that its program is compiled before the first landmark arrives. */
+  probe() { const m = new Bounded(this.blank, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: this.shared, vertexShader: VERT, fragmentShader: this.frag })); m.userData.depth = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: this.shared, vertexShader: VERT, fragmentShader: 'void main() { gl_FragColor = vec4(1.); }' }); return m; }
+  private pool() {
+    for (let i = Math.max(1, Math.min(this.fine ? 4 : 2, (navigator.hardwareConcurrency || 4) - 2)); i > 0; i--) {
       const w = new Worker(new URL('./landmarks.worker.ts', import.meta.url), { type: 'module' }); this.free.push(w);
       w.onmessage = (e: MessageEvent<Landmark>) => { const { name, level, carved } = e.data, m = this.models.get(name)!; this.busy--; this.free.push(w); m.asked = -1; m.levels[level] = geometry(carved); };
       w.onerror = (e) => { this.broken = true; this.busy = 0; console.error('landmark worker', e.message); };

@@ -3,12 +3,13 @@ import geo from '../data/geo.json';
 import { DOMAINS } from '../data/domains';
 import { Actors, clearings, planStages } from './actors';
 import { MapCamera, place } from './camera';
-import { lens, type Tiles } from './detail';
+import { lens, type Measure, type Tiles } from './detail';
 import { STATE_W } from './glsl';
 import { GROUND } from './ground';
 import { paintMaterials } from './materials';
 import { LandmarkStage } from './landmark-stage';
-import { createMonuments, createMoon, MOON_SCALE } from './monuments';
+import { buildScenery, createMoon, createScenery, MOON_SCALE, type Clearing, type SceneryPart } from './monuments';
+import type { SceneryMessage, SceneryRequest } from './scenery.worker';
 import { createShell, SHELL } from './moon-shell';
 import { Pipeline, type Quality } from './pipeline';
 import type { SceneCue } from '../sound/synth';
@@ -23,6 +24,8 @@ const REVEAL = 1.3;
 const GLINT = 2;
 /** Milliseconds without a touch or a camera move after which the map draws 30 frames a second instead of all it can. */
 const REST = 2500;
+/** Lets the page answer touches between two long pieces of work. */
+const breathe = () => new Promise<void>((go) => setTimeout(go));
 const MOON_AT = { lon: 47, lat: 50, r: 1.4 };
 const G = geo.domains as Record<string, { lon: number; lat: number; inner: number; radius: number; neighbors: number[] }>;
 
@@ -38,8 +41,8 @@ export class World {
   private stateTex: THREE.DataTexture;
   private shared: Shared;
   private field!: Field;
-  private moonYaw = -0.45; private moonTurn = 0; /** 0 while Knowhere is sealed in its shell, 1 once it is out. */ private hatch = 0; private shell!: THREE.Mesh; private moon!: THREE.Mesh; private moonDeck = new THREE.Matrix4(); private actors!: Actors; private landmarks!: LandmarkStage; private tiles: Tiles[] = [];
-  private delay = new Float32Array(STATE_W);
+  private moonYaw = -0.45; private moonTurn = 0; /** 0 while Knowhere is sealed in its shell, 1 once it is out. */ private hatch = 0; private shell!: THREE.Mesh; private moon!: THREE.Mesh; private moonDeck = new THREE.Matrix4(); private actors!: Actors; private landmarks!: LandmarkStage; private scenery!: Tiles; private tiles: Tiles[] = [];
+  private delay = new Float32Array(STATE_W); /** How far the scenery of each zone has grown since it arrived, 0 to 1; -1 while it is on its way. */ private born = new Float32Array(STATE_W).fill(-1); private grown = new Float32Array(STATE_W);
   opened = new Set<number>();
   selected = 0; hovered = 0;
   /** 1 = shards scattered before the world is forged, 0 = assembled. */
@@ -65,7 +68,7 @@ export class World {
     this.pipe = new Pipeline(this.renderer, this.shared); if (this.quality !== 2) this.pipe.setQuality(this.quality);
   }
 
-  async load(stage?: (name: LoadStage) => void) {
+  async load(stage?: (name: LoadStage) => void, arrived?: (what: 'first' | 'last') => void) {
     const t0 = performance.now(), log = (s: string) => console.debug(s, Math.round(performance.now() - t0));
     stage?.('map');
     const [paint, field, relief] = await Promise.all([
@@ -77,19 +80,40 @@ export class World {
     relief.wrapS = THREE.RepeatWrapping; relief.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     this.shared.uField.value = fieldTexture(field);
     log('materials and map'); stage?.('scene'); this.shared.uMatA.value = paint.a; this.shared.uMatB.value = paint.b;
-    const planet = createPlanet(field, relief, this.shared); this.sea = planet.sea; this.chips = this.stars();
-    const stages = planStages(field); this.actors = new Actors(field, this.shared, stages, this.quality === 2);
-    const built = createMonuments(field, this.shared, this.quality === 2 ? 1 : 0.55, clearings(stages)); this.moon = createMoon(this.shared); this.shell = createShell(this.shared); this.landmarks = new LandmarkStage(built.models, this.shared, this.quality === 2, this.moon);
-    this.tiles = [planet.land, built.tiles];
-    this.scene.add(this.pipe.sky, planet.group, built.tiles.group, this.landmarks.group, this.actors.group, this.moon, this.shell, this.chips);
-    log('scene'); stage?.('programs');
-    const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host); this.resize(); await this.pipe.warm(this.scene, this.camera.cam); log('programs'); stage?.('ready');
+    const stages = planStages(field); this.scenery = createScenery(this.shared, this.grown); this.moon = createMoon(this.shared); this.shell = createShell(this.shared); this.landmarks = new LandmarkStage(this.shared, this.quality === 2, this.moon);
+    this.feed(field, this.quality === 2 ? 1 : 0.55, clearings(stages), arrived); await breathe();
+    const planet = createPlanet(field, relief, this.shared); this.sea = planet.sea; await breathe();
+    this.chips = this.stars(); this.actors = new Actors(field, this.shared, stages, this.quality === 2);
+    this.tiles = [planet.land, this.scenery];
+    this.scene.add(this.pipe.sky, planet.group, this.scenery.group, this.landmarks.group, this.actors.group, this.moon, this.shell, this.chips);
+    log('scene'); stage?.('programs'); await breathe();
+    const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host); this.resize();
+    // Scenery and landmark programs are compiled now, while no zone is in yet, so the first one does not stall the frame.
+    const probes = [this.scenery.probe(), this.landmarks.probe()]; this.scene.add(...probes); await this.pipe.warm(this.scene, this.camera.cam); this.scene.remove(...probes); await breathe();
+    log('programs'); stage?.('ready');
     document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.start()));
     for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove']) addEventListener(e, () => this.wake(), { passive: true, capture: true });
     this.start(); for (const t of this.tiles) t.lighten();
   }
 
-  /** True while workers still owe a landmark; the captures wait for it. */
+  /**
+   * Builds the scenery in a worker, one zone at a time. If the worker cannot run, the zones not yet received are built here.
+   * The planet does not wait for any of it: each zone stands as soon as it arrives.
+   */
+  private feed(field: Field, density: number, clear: Clearing[], arrived?: (what: 'first' | 'last') => void) {
+    let got = 0;
+    const give = (p: SceneryPart, measured: Measure | null) => { if (!got++) arrived?.('first'); if (p.mesh) this.scenery.add(p.n, p.mesh.data, p.mesh.idx, measured ?? undefined); this.landmarks.add(p.models); if (this.born[p.n] < 0) this.born[p.n] = 0; };
+    const end = () => { this.scenery.finish(); arrived?.('last'); };
+    const local = () => { try { let i = 0; const had = got; for (const p of buildScenery(field, density, clear)) if (i++ >= had) give(p, null); } catch (e) { console.error('scenery', e); } end(); };
+    let w: Worker;
+    try { w = new Worker(new URL('./scenery.worker.ts', import.meta.url), { type: 'module' }); } catch { return local(); }
+    w.onmessage = ({ data: m }: MessageEvent<SceneryMessage>) => { if ('end' in m) { w.terminate(); end(); } else give(m.part, m.measured); };
+    w.onerror = (e) => { console.error('scenery worker', e.message); w.terminate(); local(); };
+    const copy = { ids: field.ids.slice(), dist: field.dist.slice(), coast: field.coast.slice(), height: field.height.slice() };
+    w.postMessage({ ...copy, density, clear } satisfies SceneryRequest, Object.values(copy).map((a) => a.buffer));
+  }
+
+  /** True while workers still owe a landmark or a piece of scenery; the captures wait for them. */
   get sculpting() { return this.landmarks.carving || this.tiles.some((t) => t.busy); }
 
   private stars() {
@@ -133,6 +157,7 @@ export class World {
       if (this.delay[d.n] > 0) this.delay[d.n] -= real;
       else this.state[i + 1] = on ? (still ? 1 : Math.min(1, this.state[i + 1] + real / REVEAL)) : still ? 0 : Math.max(0, this.state[i + 1] - dt / 0.7);
       this.state[i + 2] += ((this.hovered === d.n || this.selected === d.n ? 1 : 0) - this.state[i + 2]) * k;
+      if (this.born[d.n] >= 0) this.born[d.n] = still ? 1 : Math.min(1, this.born[d.n] + dt * 1.6); this.grown[d.n] = Math.max(0, this.born[d.n]);
       this.state[i + 3] += ((this.selected && this.selected !== d.n ? 0.55 : 0) - this.state[i + 3]) * k;
     }
     this.stateTex.needsUpdate = true;

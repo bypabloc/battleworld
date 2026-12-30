@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import geo from '../data/geo.json';
 import { wallLatitude } from './wall';
 import { cut, Tiles } from './detail';
-import { LIGHT, NOISE, PLACE } from './glsl';
+import { LIGHT, NOISE, PLACE, STATE_W } from './glsl';
 import { MAT, MATERIAL } from './materials';
 import { PARTS } from './parts';
 import { REL, type Field, type Shared } from './planet';
@@ -93,6 +93,8 @@ export class Kit {
   private mover: Mover | null = null; private gait = 0;
   /** Everything draw adds moves in the given way; phase is 0-15. */
   moving(kind: keyof typeof MOVE, phase: number, by: Mover, draw: () => void) { this.mover = by; this.gait = MOVE[kind] < 0 ? (MOVE[kind] + 1) * 16 - 1 - phase : MOVE[kind] * 16 + phase; draw(); this.mover = null; this.gait = 0; }
+  /** Empties the vertex and triangle lists, so the next zone starts again at index zero. */
+  reset() { this.index = []; this.pos = []; this.nor = []; this.col = []; this.geo = []; this.h = []; this.id = []; this.uv = []; this.mat = []; this.move = []; }
   private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private e = new THREE.Euler();
   private seed = 1; private parts = 0; n = 0; lon = 0; lat = 0; s = 0.05;
   /** Parts of one structure share an origin so they stay rigid on the curved ground. */
@@ -526,8 +528,21 @@ function toGeometry(d: Record<string, Bytes[string]['a']>): THREE.BufferGeometry
 const FLAG = 0.05;
 /** Clear ground the characters need: centre in degrees, radius in radians. */
 export interface Clearing { n: number; lon: number; lat: number; r: number }
-export function createMonuments(field: Field, shared: Shared, density = 1, clear: Clearing[] = []): { tiles: Tiles; models: Placement[] } {
+/** One zone (or one stretch of the wall) as plain arrays, with the placements it adds. `mesh` is null when it has no triangles. */
+export interface SceneryPart { n: number; mesh: { data: Bytes; idx: Uint32Array } | null; models: Placement[] }
+/**
+ * Builds the scenery as data only, zone by zone in drawing order, so a worker can hand each zone over as soon as it is ready.
+ * @author Pablo Contreras
+ * @date 2026/12/30
+ */
+export function* buildScenery(field: Field, density = 1, clear: Clearing[] = []): Generator<SceneryPart> {
   const k = new Kit(field, density === 1), D = 180 / Math.PI;
+  let known = 0;
+  /** Takes the triangles and placements made since the last call, then empties the Kit: vertex indices restart at zero, while parts and models keep counting. */
+  const flush = (n: number): SceneryPart => {
+    const c = [...cut(packed(k), k.index, () => 0).values()][0], models = k.models.slice(known); known = k.models.length; k.reset();
+    return { n, mesh: c ? { data: c.data as Bytes, idx: c.idx } : null, models };
+  };
   for (const [key, g] of Object.entries(geo.domains)) {
     const n = +key, s = Math.min(0.12, Math.max(0.038, g.inner * 0.47));
     if (n === 41) continue;
@@ -541,6 +556,7 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
       if (n === 17) { if (spots.some(([x, y]) => Math.hypot((lon - x) * Math.cos(lat / D), lat - y) / D < 0.034)) continue; spots.push([lon, lat]); }
       k.lon = lon; k.lat = lat; k.s = k.range(0.022, 0.034); cover[Math.floor(k.rnd() * cover.length)](k, i); placed++;
     }
+    yield flush(n);
   }
   for (let lon = -178, i = 0; lon < 180; lon += 4, i++) {
     k.begin(41, lon, wallLatitude(lon), 0.05, i); const st = { mat: MAT.masonry }, sand = i % 3 ? '#d9b07a' : '#c99a62';
@@ -557,12 +573,18 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
       k.add('cyl', 0, -0.1, 1.47, 0.11, 0.11, 0.1, dark, level); k.add('blob', 0, -0.2, 1.42, 0.09, 0.05, 0.09, '#ff3a22', { glow: 1 });
     });
   }
+  const all = packed(k), lon = all.aGeo.a, wall = [...cut(all, k.index, (v) => 100 + Math.floor(((lon[v * 2] + Math.PI) / (2 * Math.PI)) * 11.999)).values()];
+  for (const { data, idx } of wall) yield { n: 41, mesh: { data, idx }, models: [] };
+}
+
+/** Materials and meshes of the scenery: its parts arrive one by one and are added with `Tiles.add`. `born` holds how far each zone has grown since it arrived, 0 to 1. */
+export function createScenery(shared: Shared, born: Float32Array): Tiles {
   const vertexShader = /* glsl */ `
-    ${PLACE} attribute vec4 aColor; attribute vec2 aGeo, aUv; attribute float aH, aId, aMat; attribute vec4 aMove; uniform float uTime; ${VARY} ${LINEAR}
+    ${PLACE} attribute vec4 aColor; attribute vec2 aGeo, aUv; attribute float aH, aId, aMat; attribute vec4 aMove; uniform float uTime, uBorn[${STATE_W}]; ${VARY} ${LINEAR}
     float rand(float x) { return fract(sin(x * 12.9898) * 43758.5453); }
     void main() {
       vec4 s = stateOf(aId, 0.);
-      float t = clamp((s.y - .5) / .5, 0., 1.), grow = t * (1. + sin(t * PI) * .22);
+      float t = clamp((s.y - .5) / .5, 0., 1.) * uBorn[int(aId + .5)], grow = t * (1. + sin(t * PI) * .22);
       mat3 F; vec3 p = place(aGeo, 1. + (mix(.25 + (aH - .25) * .22, aH, s.y) - .25) * ${REL} + s.x, F);
       vec3 q = position, m = normal; vec4 c = aColor; float far = floor(aMat / 16.);
       if (far > .5) { // a wave runs from the pole to the tip; at uTime = 0 the flag keeps its modelled fold
@@ -600,9 +622,9 @@ export function createMonuments(field: Field, shared: Shared, density = 1, clear
       vP = p + F * (q * grow); vN = F * m; vC = lin(c); vDim = s.w; vL = position; vUv2 = aUv; vMat = aMat - far * 16.;
       gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.);
     }`;
-  const look = (fragmentShader: string) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: shared, vertexShader, fragmentShader }), tiles = new Tiles(toGeometry, look(solidFrag()), look('void main() { gl_FragColor = vec4(1.); }'), REACH, REL, true);
-  const all = packed(k), lon = all.aGeo.a; tiles.group.name = 'monuments'; for (const { data, idx } of cut(all, k.index, (v) => (k.id[v] === 41 ? 100 + Math.floor(((lon[v * 2] + Math.PI) / (2 * Math.PI)) * 11.999) : k.id[v])).values()) tiles.add(data.aId.a[0], data, idx);
-  return { tiles, models: k.models };
+  const uniforms = { ...shared, uBorn: { value: born } }, look = (fragmentShader: string) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms, vertexShader, fragmentShader }), tiles = new Tiles(toGeometry, look(solidFrag()), look('void main() { gl_FragColor = vec4(1.); }'), REACH, REL, true);
+  tiles.group.name = 'monuments';
+  return tiles;
 }
 
 /** Knowhere, 1 unit = half a head. Its geometry arrives from the carving workers; x right, y back, z up. */

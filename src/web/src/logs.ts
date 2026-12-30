@@ -18,7 +18,7 @@ interface Load {
   url: string; version: string; ua: string; screen: string; cores: number | null; memory: number | null; gpu: string | null;
   quality: [number, number][];
   stages: [LoadStage, number, number | null][];
-  ready: number | null; pause: number | null;
+  ready: number | null; pause: number | null; scenery?: { first: number | null; last: number | null };
   files: Record<string, [number, number | null]>;
   fps: { frames: number; secs: number; low: number | null };
   errors: string[];
@@ -57,6 +57,7 @@ function describe(l: Load, now: number) {
     `${t('logs.screen')}: ${show(l.screen)} · ${t('logs.cores')}: ${show(l.cores)} · ${t('logs.memory')}: ${l.memory == null ? t('logs.none') : `${l.memory} GB`} · ${t('logs.gpu')}: ${show(l.gpu)}`,
     `${t('logs.stages')}:`, ...stages,
     `${t('logs.ready')}: ${ms(l.ready)} · ${t('logs.pause')}: ${ms(l.pause)}`,
+    `${t('logs.zoneFirst')}: ${ms(l.scenery?.first)}, ${t('logs.zoneLast')}: ${ms(l.scenery?.last)}`,
     `${t('logs.files')}:`, ...files,
     `${t('logs.quality')}: ${quality}`,
     `${t('logs.fps')}: ${fps}`,
@@ -70,7 +71,7 @@ export function startLog() {
     page: pageId, at: Date.now(), seen: Date.now(), done: null, left: false, url: location.href, version: __VERSION__, ua: navigator.userAgent,
     screen: `${screen.width}x${screen.height} @${devicePixelRatio}`, cores: navigator.hardwareConcurrency ?? null,
     memory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? null, gpu: null,
-    quality: [], stages: [], ready: null, pause: null, files: {}, fps: { frames: 0, secs: 0, low: null }, errors: [],
+    quality: [], stages: [], ready: null, pause: null, scenery: { first: null, last: null }, files: {}, fps: { frames: 0, secs: 0, low: null }, errors: [],
   };
   let frames = 0;
 
@@ -175,6 +176,7 @@ export function startLog() {
       w.onQuality = safe((q: number) => { cur.quality.push([performance.now(), q]); save(); }) as (q: number) => void;
       save();
     }),
+    scenery: safe((what: 'first' | 'last') => { cur.scenery = { first: null, last: null, ...cur.scenery, [what]: performance.now() }; save(); }),
     done: safe(() => finish('ready')),
     fail: safe((err: unknown) => { if (leaving) return; note(String(err)); finish('failed'); }),
   };

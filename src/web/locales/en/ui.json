@@ -20,6 +20,8 @@
     "gpu": "GPU",
     "stages": "Stages (start → end)",
     "ready": "Planet ready",
+    "zoneFirst": "First scenery zone",
+    "zoneLast": "Last scenery zone",
     "pause": "Longest pause",
     "files": "Files",
     "quality": "Quality",

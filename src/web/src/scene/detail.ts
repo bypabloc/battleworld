@@ -32,45 +32,56 @@ const OCCLUDER = 0.965, ground = (n: number) => Math.acos(Math.min(1, OCCLUDER /
 
 /** Scenery or ground cut into tiles, so that whatever is out of sight costs nothing. */
 export class Tiles {
-  readonly group = new THREE.Group(); private tiles: Tile[] = []; private workers = new Set<Worker>(); private queue: Tile[] = [];
+  readonly group = new THREE.Group(); private tiles: Tile[] = []; private workers = new Set<Worker>(); private queue: Tile[] = []; private idle: Worker[] = [];
+  /** Tiles may still arrive until `finish` is called; `lit` is set once lightening has started. */
+  private complete = false; private lit = false; private failed = false;
   /** `sealed` tiles have no size until their domain opens. */
   constructor(private make: (data: Record<string, Patch['data'][string]['a']>, count: number) => THREE.BufferGeometry, private material: THREE.Material, private depth: THREE.Material, private reach: number, private rise: number, private sealed: boolean) {}
 
-  add(n: number, data: Arrays, idx: Uint32Array) {
-    const geo = data.aGeo.a, h = data.aH.a, pos = this.sealed ? data.position.a : null, N = geo.length / 2, dir = new THREE.Vector3(), v = new THREE.Vector3(), lo = [9, 9], hi = [-9, -9]; let wide = 0, top = 1, last = '', flatTop = 0;
-    const at = (i: number) => { const c = Math.cos(geo[i * 2 + 1]); return v.set(c * Math.sin(geo[i * 2]), Math.sin(geo[i * 2 + 1]), c * Math.cos(geo[i * 2])); };
-    for (let i = 0; i < N; i++) dir.add(at(i)); dir.normalize();
-    for (let i = 0; i < N; i++) {
-      const x = pos ? pos[i * 3] : 0, y = pos ? pos[i * 3 + 1] : 0, z = pos ? pos[i * 3 + 2] : 0, r = Math.hypot(x, y); wide = Math.max(wide, Math.acos(Math.min(1, at(i).dot(dir))) + r); top = Math.max(top, 1 + (h[i] / 255 - 0.25) * this.rise + z);
-      const key = `${geo[i * 2]},${geo[i * 2 + 1]}`; if (key !== last) { last = key; const D = 180 / Math.PI, p = place(geo[i * 2] * D, geo[i * 2 + 1] * D, 1, 1).p; at2[0] = p.x; at2[1] = p.y; } for (let j = 0; j < 2; j++) { lo[j] = Math.min(lo[j], at2[j] - r); hi[j] = Math.max(hi[j], at2[j] + r); }
-    }
-    flatTop = top - 1; wide += 0.006; top += 0.01; // flags, clouds and orbs move a little beyond their modelled shape
-    const mesh = new Bounded(this.build(Object.fromEntries(Object.entries(data).map(([k, a]) => [k, a.a])), idx, [{ e: 0, start: 0, count: idx.length }]), this.material), flat = new THREE.Sphere(new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, 0), Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) / 2 + flatTop + 0.06);
-    const tile: Tile = { id: this.tiles.length, n, mesh, dir, wide, top, flat, data, idx, light: null }; mesh.userData.depth = this.depth; mesh.onBeforeRender = () => draw(mesh.geometry, allowed(mesh.boundingSphere, this.above(tile)));
-    this.tiles.push(tile); this.group.add(mesh);
+  /** `m` is measured in advance by a worker when the tile comes from one; otherwise it is measured here. */
+  add(n: number, data: Arrays, idx: Uint32Array, m: Measure = measure(data, this.sealed, this.rise)) {
+    const mesh = new Bounded(this.build(Object.fromEntries(Object.entries(data).map(([k, a]) => [k, a.a])), idx, [{ e: 0, start: 0, count: idx.length }]), this.material);
+    const dir = new THREE.Vector3(...m.dir), flat = new THREE.Sphere(new THREE.Vector3(m.flat[0], m.flat[1], 0), m.flat[2]);
+    const tile: Tile = { id: this.tiles.length, n, mesh, dir, wide: m.wide, top: m.top, flat, data, idx, light: null }; mesh.userData.depth = this.depth; mesh.onBeforeRender = () => draw(mesh.geometry, allowed(mesh.boundingSphere, this.above(tile)));
+    this.tiles.push(tile); this.group.add(mesh); if (this.lit) { this.queue.push(tile); this.feed(); }
   }
+  /** Says that no more tiles will be added; the lightened tiles are joined once the last one comes back. */
+  finish() { this.complete = true; this.feed(); }
+  /** A stand-in with the same material and no triangles, so that a program can be compiled before any tile exists. */
+  probe() { const m = new Bounded(new THREE.BufferGeometry(), this.material); m.userData.depth = this.depth; return m; }
   private flatness = 0;
   private above(t: Tile) { return this.flatness > 0.5 ? lens.eye.z - (t.top - 1) : this.flatness > 0 ? 0 : lens.eye.length() - t.top; }
   private build(data: Record<string, Patch['data'][string]['a']>, idx: Uint32Array, levels: Level[]) { const g = this.make(data, idx.length); g.setIndex(indexOf(idx, data.aGeo.length / 2)); g.userData.levels = levels; return g; }
 
   /** Sends every tile to the workers that lighten it, those in sight first; until they answer, the tile is drawn whole. */
   lighten() {
-    this.queue = [...this.tiles]; const crew = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 3)), score = (t: Tile) => (t.mesh.visible ? 0 : 100) + (t.n === lens.focus ? -50 : 0) + t.mesh.boundingSphere.center.distanceTo(lens.eye);
-    let failed = false; const leave = (w: Worker) => { w.terminate(); this.workers.delete(w); if (!this.workers.size && !failed) this.join(); };
+    if (this.lit) return; this.lit = true; this.queue = [...this.tiles]; const crew = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 3));
     for (let i = 0; i < crew; i++) {
-      const w = new Worker(new URL('./patches.worker.ts', import.meta.url), { type: 'module' }); this.workers.add(w);
-      const next = () => { if (!this.queue.length) return leave(w); let k = 0, best = Infinity; this.queue.forEach((t, q) => { const x = score(t); if (x < best) { best = x; k = q; } }); const [t] = this.queue.splice(k, 1); w.postMessage({ id: t.id, data: t.data!, idx: t.idx, reach: this.reach } satisfies Patch); };
-      w.onmessage = ({ data: d }: MessageEvent<Lightened>) => { const t = this.tiles[d.id], old = t.mesh.geometry; t.mesh.geometry = this.build(d.data, d.idx, d.levels); old.dispose(); t.data = null; t.idx = EMPTY; t.light = d; next(); };
-      w.onerror = (e) => { console.error('patch worker', e.message); failed = true; leave(w); }; next();
+      const w = new Worker(new URL('./patches.worker.ts', import.meta.url), { type: 'module' }); this.workers.add(w); this.idle.push(w);
+      w.onmessage = ({ data: d }: MessageEvent<Lightened>) => { const t = this.tiles[d.id], old = t.mesh.geometry; t.mesh.geometry = this.build(d.data, d.idx, d.levels); old.dispose(); t.data = null; t.idx = EMPTY; t.light = d; this.idle.push(w); this.feed(); };
+      w.onerror = (e) => { console.error('patch worker', e.message); this.failed = true; this.idle = this.idle.filter((x) => x !== w); this.leave(w); };
     }
+    this.feed();
   }
-  get busy() { return this.workers.size > 0; }
+  /** Hands queued tiles to idle workers, nearest and in sight first; once no tile is coming, the idle workers leave. */
+  private feed() {
+    const score = (t: Tile) => (t.mesh.visible ? 0 : 100) + (t.n === lens.focus ? -50 : 0) + t.mesh.boundingSphere.center.distanceTo(lens.eye);
+    while (this.idle.length && this.queue.length) {
+      let k = 0, best = Infinity; this.queue.forEach((t, q) => { const x = score(t); if (x < best) { best = x; k = q; } });
+      const [t] = this.queue.splice(k, 1), w = this.idle.pop()!; w.postMessage({ id: t.id, data: t.data!, idx: t.idx, reach: this.reach } satisfies Patch);
+    }
+    if (this.complete && !this.queue.length) while (this.idle.length) this.leave(this.idle.pop()!);
+  }
+  private leave(w: Worker) { w.terminate(); this.workers.delete(w); if (!this.workers.size && !this.failed && this.complete) this.join(); }
+  /** Busy until every tile is in and lightened; with the tiles in, a worker that is still out keeps it busy. */
+  get busy() { return !this.complete || this.workers.size > 0; }
 
   /** Puts the lightened tiles in one buffer, so that all those in sight go out in a single call instead of one each. */
   private join() {
+    if (!this.tiles.length) return;
     const lights = this.tiles.map((t) => t.light!), data: Lightened['data'] = {}, count = lights.map((l) => l.data.aGeo.length / 2), N = count.reduce((s, x) => s + x, 0), idx = new Uint32Array(lights.reduce((s, l) => s + l.idx.length, 0));
     for (const [k, a] of Object.entries(lights[0].data)) { const n = a.length / count[0], all = new (a.constructor as new (n: number) => typeof a)(N * n); let o = 0; for (const l of lights) { all.set(l.data[k], o); o += l.data[k].length; } data[k] = all; }
-    let v = 0, o = 0; const levels = lights.map((l, i) => { const own = l.levels.map((q) => ({ ...q, start: q.start + o })); for (const x of l.idx) idx[o++] = x + v; v += count[i]; return own; });
+    let v = 0, o = 0; const levels = lights.map((l, i) => { const own = l.levels.map((q) => ({ ...q, start: q.start + o })); for (let j = 0; j < l.idx.length; j++) idx[o++] = l.idx[j] + v; v += count[i]; return own; });
     const mesh = new THREE.Mesh(this.build(data, idx, []), this.material), starts = new Int32Array(this.tiles.length), counts = new Int32Array(this.tiles.length), view = new THREE.Frustum(), m = new THREE.Matrix4(), far = new Float32Array(this.tiles.length); let seen = 0;
     mesh.frustumCulled = false; mesh.userData.depth = this.depth;
     mesh.onBeforeRender = (_r, _s, cam) => {
@@ -101,6 +112,19 @@ export class Tiles {
       s.center.copy(t.dir); s.radius = 2 * Math.sin(Math.min(Math.PI, t.wide) / 2) + Math.max(t.top - 1, 0.055) + lift; t.mesh.visible = open && Math.acos(Math.max(-1, Math.min(1, t.dir.dot(eye) / d))) < t.wide + horizon + ground(t.top + lift);
     }
   }
+}
+/** Where a tile sits, from its corners: the direction of its middle, its angular and height reach, and its flat footprint (centre and radius). Plain numbers, so a worker can measure. */
+export interface Measure { dir: [number, number, number]; wide: number; top: number; flat: [number, number, number] }
+export function measure(data: Arrays, sealed: boolean, rise: number): Measure {
+  const geo = data.aGeo.a, h = data.aH.a, pos = sealed ? data.position.a : null, N = geo.length / 2, dir = new THREE.Vector3(), v = new THREE.Vector3(), lo = [9, 9], hi = [-9, -9]; let wide = 0, top = 1, last = '';
+  const at = (i: number) => { const c = Math.cos(geo[i * 2 + 1]); return v.set(c * Math.sin(geo[i * 2]), Math.sin(geo[i * 2 + 1]), c * Math.cos(geo[i * 2])); };
+  for (let i = 0; i < N; i++) dir.add(at(i)); dir.normalize();
+  for (let i = 0; i < N; i++) {
+    const x = pos ? pos[i * 3] : 0, y = pos ? pos[i * 3 + 1] : 0, z = pos ? pos[i * 3 + 2] : 0, r = Math.hypot(x, y); wide = Math.max(wide, Math.acos(Math.min(1, at(i).dot(dir))) + r); top = Math.max(top, 1 + (h[i] / 255 - 0.25) * rise + z);
+    const key = `${geo[i * 2]},${geo[i * 2 + 1]}`; if (key !== last) { last = key; const D = 180 / Math.PI, p = place(geo[i * 2] * D, geo[i * 2 + 1] * D, 1, 1).p; at2[0] = p.x; at2[1] = p.y; } for (let j = 0; j < 2; j++) { lo[j] = Math.min(lo[j], at2[j] - r); hi[j] = Math.max(hi[j], at2[j] + r); }
+  }
+  const flatTop = top - 1; wide += 0.006; top += 0.01; // flags, clouds and orbs move a little beyond their modelled shape
+  return { dir: dir.toArray() as [number, number, number], wide, top, flat: [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) / 2 + flatTop + 0.06] };
 }
 const at2 = [0, 0], EMPTY = new Uint32Array();
 

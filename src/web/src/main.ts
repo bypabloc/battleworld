@@ -309,6 +309,6 @@ if (!known) intro.showModal(); else if (!world) resume();
 
 if (world) {
   world.onFrame = () => { layoutLabels(); blow(); logging?.frame(); needle.style.transform = `rotate(${(-(world!.camera.view.roll ?? 0)).toFixed(1)}deg)`; };
-  world.load(logging?.stage).then(() => { logging?.done(); showSound(); document.body.classList.add('ready'); resume(); }).catch((err) => { console.error(err); logging?.fail(err); document.body.classList.add('no-webgl'); world = null; if (entered) toggleIndex(true); else resume(); });
+  world.load(logging?.stage, logging?.scenery).then(() => { logging?.done(); showSound(); document.body.classList.add('ready'); resume(); }).catch((err) => { console.error(err); logging?.fail(err); document.body.classList.add('no-webgl'); world = null; if (entered) toggleIndex(true); else resume(); });
 }
 if (import.meta.env.DEV || asked || new URLSearchParams(location.search).has('debug')) Object.assign(window, { bw: { get world() { return world; }, select, MOON, sound, Synth } });

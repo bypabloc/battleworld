@@ -32,6 +32,11 @@ export async function loadField(url: string): Promise<Field> {
   const raw = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const N = FW * FH;
   const ids = raw.subarray(0, N), dist = raw.subarray(N, 2 * N), coast = raw.subarray(2 * N, 3 * N), height = raw.subarray(3 * N); for (const c of [dist, coast, height]) unfilter(c, FW);
+  return fieldOf(ids, dist, coast, height);
+}
+
+/** Lookups over the unpacked terrain; the worker builds the same field from copies of its arrays. */
+export function fieldOf(ids: Uint8Array, dist: Uint8Array, coast: Uint8Array, height: Uint8Array): Field {
   const index = (lon: number, lat: number) => {
     const x = Math.floor((((lon + 180) / 360) % 1 + 1) % 1 * FW);
     const y = Math.min(FH - 1, Math.max(0, Math.floor(((90 - lat) / 180) * FH)));
@@ -193,6 +198,7 @@ export function createPlanet(field: Field, relief: THREE.Texture, shared: Shared
   });
   const land = new Tiles((d) => { const g = new THREE.BufferGeometry(); for (const [k, n] of [['aGeo', 2], ['aH', 1], ['aSide', 1], ['aN', 2], ['aId', 1]] as const) g.setAttribute(k, new THREE.BufferAttribute(d[k], n, k === 'aH' || k === 'aN')); return g; }, ground, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: ground.uniforms, vertexShader: ground.vertexShader, fragmentShader: 'void main() { gl_FragColor = vec4(1.); }' }), REL, REL, false);
   for (const { data, idx } of buildShards(field).values()) land.add(data.aId.a[0], data, idx);
+  land.finish();
 
   // Inner sphere: molten gold under land, lacquered sea elsewhere.
   const grid = new THREE.BufferGeometry();
