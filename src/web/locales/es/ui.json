@@ -10,7 +10,12 @@
     "interrupted": "no terminó",
     "lastStage": "última etapa",
     "running": "en curso",
-    "stage": { "map": "materiales y mapa", "scene": "escena", "programs": "programas", "ready": "planeta listo" },
+    "stage": {
+      "map": "materiales y mapa",
+      "scene": "escena",
+      "programs": "programas",
+      "ready": "planeta listo"
+    },
     "url": "Dirección",
     "version": "Versión publicada",
     "browser": "Navegador",
@@ -209,5 +214,24 @@
     "data": "Datos: {{list}}.",
     "checked": "consultado el {{date}}",
     "commit": "commit {{id}} del {{date}}"
+  },
+  "zone": {
+    "listTitle": "Zonas de Battleworld por mes",
+    "listIntro": "Cada mes se abren zonas nuevas hasta el estreno. Las que siguen selladas muestran solo su nombre y su fecha.",
+    "sealedOn": "Sellada. Se abre el {{date}}.",
+    "openedOn": "Abierta desde el {{date}}.",
+    "metaOpen": "{{name}}: qué es esta zona de Battleworld, de dónde sale y qué leer.",
+    "metaSealed": "{{name}}. Se abre el {{date}}.",
+    "seeOnMap": "Ver en el mapa",
+    "openPage": "Ver la página de esta zona",
+    "filmNotice": "La parte sobre la película no aparece en esta página. Está en el mapa, donde tú eliges si quieres ver spoilers.",
+    "needsJs": "Para romper el sello necesitas JavaScript. Mientras tanto puedes verla en el mapa.",
+    "opened": "Sello roto: la zona está abierta.",
+    "loadError": "No pudimos cargar el texto. Revisa tu conexión y vuelve a intentarlo.",
+    "allZones": "Todas las zonas por mes",
+    "languages": "Otros idiomas",
+    "map": "Ir al mapa",
+    "notFoundTitle": "No encontramos esta página",
+    "notFoundText": "Quizá cambió de dirección. Puedes volver al mapa o elegir una zona en la lista."
   }
 }

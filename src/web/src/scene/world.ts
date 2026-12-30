@@ -30,7 +30,6 @@ const MOON_AT = { lon: 47, lat: 50, r: 1.4 };
 const G = geo.domains as Record<string, { lon: number; lat: number; inner: number; radius: number; neighbors: number[] }>;
 
 export const anchorOf = (n: number) => (n === MOON ? { ...MOON_AT, radius: 0.13 } : { lon: G[n].lon, lat: G[n].lat, r: 1.03, radius: G[n].radius });
-export const neighborsOf = (n: number) => G[n]?.neighbors ?? [];
 
 /** Owns the renderer and the per-domain state that the shaders read. */
 export class World {

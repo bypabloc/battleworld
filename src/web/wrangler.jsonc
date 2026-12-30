@@ -6,6 +6,6 @@
   "send_metrics": false,
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "directory": "./dist", "not_found_handling": "none" },
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
   "routes": [{ "pattern": "battleworld.the-full-stack.com", "custom_domain": true }]
 }

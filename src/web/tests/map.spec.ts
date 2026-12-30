@@ -114,7 +114,8 @@ test('the about dialog lists its links and Escape closes only it', async ({ page
     await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(a).toHaveAttribute('target', '_blank');
   }
-  await expect(page.locator('#about .links a')).toHaveCount(5);
+  await expect(page.locator('#about .links a', { hasText: 'Todas las zonas por mes' })).toHaveAttribute('href', '/es/');
+  await expect(page.locator('#about .links a')).toHaveCount(6);
   await page.keyboard.press('Escape');
   await expect(page.locator('#about')).toBeHidden();
   await expect(page.locator('#sheet')).toBeVisible();

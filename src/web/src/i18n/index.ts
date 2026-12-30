@@ -1,5 +1,6 @@
 import i18next, { type TOptions } from 'i18next';
 import type { Domain } from '../data/domains';
+import { type DomainText, type Ui } from '../data/zone-text';
 import type esDomains from '../../locales/es/domains.json';
 import { LANG_INFO, LANGS, type Lang } from './langs';
 
@@ -8,22 +9,7 @@ import { LANG_INFO, LANGS, type Lang } from './langs';
  * @author Pablo Contreras
  * @date 2026/12/30
  */
-export interface DomainText {
-  /** The name of the zone in this language, when it differs from the English one. */
-  alias?: string;
-  earth?: string;
-  based: string;
-  baron: string;
-  who: string[];
-  series?: string;
-  text: string;
-  /** Known gap or conflict between sources. */
-  doubt?: string;
-  /** What the cast is doing on the map. */
-  scene: string;
-  /** Name used on screen or by the press, what is known, and what is only theory. */
-  cinema?: { name: string; text: string; theory?: string };
-}
+export type { DomainText };
 interface Domains { zones: Record<keyof (typeof esDomains)['zones'], DomainText>; cast: Record<string, string> }
 
 const KEY = 'bw:lang';
@@ -63,10 +49,13 @@ export const monthOf = format({ month: 'long' });
 export const longDate = format({ day: 'numeric', month: 'long', year: 'numeric' });
 /** Reads the YYYY/MM/DD dates of the research. */
 export const shortDate = (s: string) => { const [y, m, d] = s.split('/').map(Number); return d ? format({ day: 'numeric', month: 'short', year: 'numeric' })(new Date(y, m - 1, d)) : s; };
+/** What the shared zone text needs from the language in use. */
+export const ui = (): Ui => ({ t, date: longDate, shortDate });
 
 /** Fills data-i18n="key" (content) and data-i18n-attr="attribute:key ..." in index.html; vite.config.ts does the same in Spanish at build time. */
 function translatePage() {
   document.documentElement.lang = LANG_INFO[current].tag;
+  document.getElementById('link-list')?.setAttribute('href', `/${current}/`);
   for (const el of document.querySelectorAll<HTMLElement>('[data-i18n]')) el.innerHTML = t(el.dataset.i18n!);
   for (const el of document.querySelectorAll<HTMLElement>('[data-i18n-attr]')) for (const p of el.dataset.i18nAttr!.split(' ')) { const [name, key] = p.split(':'); el.setAttribute(name, t(key)); }
 }

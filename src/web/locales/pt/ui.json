@@ -10,7 +10,12 @@
     "interrupted": "não terminou",
     "lastStage": "última etapa",
     "running": "em curso",
-    "stage": { "map": "materiais e mapa", "scene": "cena", "programs": "programas", "ready": "planeta pronto" },
+    "stage": {
+      "map": "materiais e mapa",
+      "scene": "cena",
+      "programs": "programas",
+      "ready": "planeta pronto"
+    },
     "url": "Endereço",
     "version": "Versão publicada",
     "browser": "Navegador",
@@ -209,5 +214,24 @@
     "data": "Dados: {{list}}.",
     "checked": "consultado em {{date}}",
     "commit": "commit {{id}} de {{date}}"
+  },
+  "zone": {
+    "listTitle": "Zonas de Battleworld por mês",
+    "listIntro": "Todo mês abrem zonas novas até a estreia. As que ainda estão seladas mostram só o nome e a data.",
+    "sealedOn": "Selada. Abre em {{date}}.",
+    "openedOn": "Aberta desde {{date}}.",
+    "metaOpen": "{{name}}: o que é esta zona de Battleworld, de onde vem e o que ler.",
+    "metaSealed": "{{name}}. Abre em {{date}}.",
+    "seeOnMap": "Ver no mapa",
+    "openPage": "Abrir a página desta zona",
+    "filmNotice": "A parte sobre o filme não aparece nesta página. Está no mapa, onde você escolhe se quer ver spoilers.",
+    "needsJs": "Para romper o selo você precisa de JavaScript. Enquanto isso, pode vê-la no mapa.",
+    "opened": "Selo rompido: a zona está aberta.",
+    "loadError": "Não conseguimos carregar o texto. Verifique sua conexão e tente de novo.",
+    "allZones": "Todas as zonas por mês",
+    "languages": "Outros idiomas",
+    "map": "Ir ao mapa",
+    "notFoundTitle": "Não encontramos esta página",
+    "notFoundText": "Talvez tenha mudado de endereço. Você pode voltar ao mapa ou escolher uma zona na lista."
   }
 }

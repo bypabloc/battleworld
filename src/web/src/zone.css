@@ -1,0 +1,67 @@
+@import '@fontsource-variable/grenze-gotisch/wght.css';
+@import '@fontsource/alegreya-sans/400.css';
+@import '@fontsource/alegreya-sans/700.css';
+
+:root {
+  --ink: #15231d; --night: #16261f; --moss: #2c4438; --porcelain: #ece5d6; --bisque: #ddd3bf; --gold: #d9a441; --gold-ink: #7a5310; --muted: #55625a;
+  --display: 'Grenze Gotisch Variable', 'Times New Roman', serif;
+  --body: 'Alegreya Sans', 'Segoe UI', sans-serif;
+  color-scheme: dark; font: 400 1.0625rem/1.5 var(--body); color: var(--porcelain); background: var(--night);
+}
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100vh; padding: 1.25rem 1rem 2rem; background: radial-gradient(70vmax 60vmax at 50% 46%, #48665a 0%, #2c4438 38%, #16261f 78%); background-attachment: fixed; }
+h1 { font: 600 2.25rem/1.1 var(--display); }
+a { color: var(--gold); text-decoration-color: var(--gold); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 3px; }
+[hidden] { display: none !important; }
+
+.masthead, #zone, #zone-list, .site-foot { max-width: 40rem; margin: 0 auto; }
+.masthead { padding-bottom: 1rem; }
+.masthead p { color: var(--porcelain); }
+.crumbs { font-size: .95rem; }
+.masthead a, .site-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+
+#zone, #zone-list { padding: 1.25rem; background: var(--porcelain); color: var(--ink); border-radius: 4px; }
+#zone :focus-visible, #zone-list :focus-visible { outline-color: var(--gold-ink); }
+#zone a, #zone-list a { color: var(--gold-ink); }
+.masthead h1:focus-visible { outline-color: var(--gold); }
+.date { font-weight: 700; color: var(--moss); margin-bottom: .75rem; }
+.origin { margin-bottom: .5rem; }
+.origin span { color: var(--muted); }
+.lead { font-size: 1.1rem; margin: .5rem 0 1rem; }
+h3 { font: 700 1.3rem/1.2 var(--display); margin: 1.25rem 0 .4rem; }
+h4 { font-weight: 700; margin: .75rem 0 .25rem; }
+p + p, ul, ol, dl { margin-top: .5rem; }
+.plot b { display: block; }
+ul, ol { padding-left: 1.25rem; }
+li { margin: .35rem 0; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; }
+dt { font-weight: 700; }
+dd { margin: 0; }
+cite { font-style: normal; font-weight: 700; }
+.by, .src, .tag { color: var(--muted); font-size: .95rem; }
+.reading .first { padding: 1rem; background: #faf6ec; border: 1px solid #b5a888; border-radius: 3px; margin: .5rem 0; }
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips li { margin: 0; }
+.chips a { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem .75rem; border: 1px solid var(--bisque); border-radius: 3px; color: var(--ink); text-decoration: none; }
+.chips a:hover { background: var(--bisque); }
+.zones { list-style: none; padding: 0; }
+.zones li { min-height: 44px; display: flex; align-items: center; }
+.zones li { justify-content: space-between; gap: 1rem; }
+#zone-list .zones a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 700; }
+.zones span { color: var(--muted); font-size: .95rem; text-align: right; }
+details { margin-top: .75rem; }
+summary { padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--moss); }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.button, #break { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .55rem 1rem; border-radius: 3px; font: 700 1rem var(--body); text-decoration: none; cursor: pointer; }
+.button { color: var(--ink); background: var(--bisque); border: 1px solid var(--moss); }
+#break { color: var(--ink); background: var(--gold); border: 1px solid var(--gold-ink); }
+.status { color: var(--moss); font-weight: 700; }
+.notice { font-size: .9rem; color: var(--muted); border-top: 1px solid var(--bisque); padding-top: .75rem; margin-top: 1.25rem; }
+#zone-list section { margin-top: 1.25rem; }
+#zone-list h2 { font: 700 1.4rem/1.2 var(--display); color: var(--moss); border-bottom: 1px solid var(--bisque); padding-bottom: .25rem; }
+.langs { list-style: none; padding: 0; }
+.langs a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-foot { margin-top: 1.5rem; font-size: .95rem; color: var(--porcelain); }
+.site-foot p + p { margin-top: .5rem; }
+.site-foot a { display: inline; min-height: 0; }

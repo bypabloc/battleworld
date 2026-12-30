@@ -10,7 +10,12 @@
     "interrupted": "did not finish",
     "lastStage": "last stage",
     "running": "running",
-    "stage": { "map": "materials and map", "scene": "scene", "programs": "programs", "ready": "planet ready" },
+    "stage": {
+      "map": "materials and map",
+      "scene": "scene",
+      "programs": "programs",
+      "ready": "planet ready"
+    },
     "url": "Address",
     "version": "Published version",
     "browser": "Browser",
@@ -207,5 +212,24 @@
     "data": "Data: {{list}}.",
     "checked": "checked on {{date}}",
     "commit": "commit {{id}} from {{date}}"
+  },
+  "zone": {
+    "listTitle": "Battleworld zones by month",
+    "listIntro": "New zones open every month until the release. Zones still sealed show only their name and date.",
+    "sealedOn": "Sealed. It opens on {{date}}.",
+    "openedOn": "Open since {{date}}.",
+    "metaOpen": "{{name}}: what this Battleworld zone is, where it comes from and what to read.",
+    "metaSealed": "{{name}}. It opens on {{date}}.",
+    "seeOnMap": "See it on the map",
+    "openPage": "Open this zone's page",
+    "filmNotice": "The part about the film is not on this page. It is on the map, where you choose whether to see spoilers.",
+    "needsJs": "To break the seal you need JavaScript. Meanwhile you can see it on the map.",
+    "opened": "Seal broken: the zone is open.",
+    "loadError": "We could not load the text. Check your connection and try again.",
+    "allZones": "All zones by month",
+    "languages": "Other languages",
+    "map": "Go to the map",
+    "notFoundTitle": "We could not find this page",
+    "notFoundText": "It may have moved. You can go back to the map or pick a zone from the list."
   }
 }

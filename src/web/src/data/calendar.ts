@@ -23,6 +23,8 @@ export const BATCHES: Batch[] = [
 export const opensOn = (b: Batch) => { const [y, m] = b.ym.split('-').map(Number); return new Date(y, m - 1, 1); };
 export const batchOf = new Map(BATCHES.flatMap((b) => b.ids.map((n) => [n, b] as const)));
 export const isDue = (n: number, now: Date) => opensOn(batchOf.get(n)!) <= now;
+/** The day the site acts on: today, or the ?fecha=YYYY-MM-DD of the address. The map, the zone pages and the build all read it this way. */
+export const dateFrom = (asked: string | null) => (asked && !Number.isNaN(Date.parse(asked)) ? new Date(`${asked}T12:00:00`) : new Date());
 
 export const yearOf = (b: Batch) => b.ym.slice(0, 4);
 export const daysLeft = (now: Date) =>

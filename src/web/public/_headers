@@ -11,3 +11,9 @@
 
 /geo/*
   Cache-Control: public, max-age=86400
+
+/zone-text/*
+  X-Robots-Tag: noindex
+
+/details/*
+  X-Robots-Tag: noindex

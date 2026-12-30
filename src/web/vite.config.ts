@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 
 /** Last commit of each zone's research; zones with unsaved changes are left out, since no commit holds them yet. */
@@ -39,7 +40,7 @@ function pageTexts(): Plugin {
 export default defineConfig({
   plugins: [pageTexts()],
   preview: { headers: { 'Content-Security-Policy': policy } },
-  base: './',
+  base: '/',
   define: { __COMMITS__: JSON.stringify(commits()), __VERSION__: JSON.stringify(version()) },
-  build: { target: 'es2022', chunkSizeWarningLimit: 900 },
+  build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: { main: fileURLToPath(new URL('index.html', import.meta.url)), zone: fileURLToPath(new URL('zone.html', import.meta.url)) } } },
 });

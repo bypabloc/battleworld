@@ -4,7 +4,7 @@ import '@fontsource/alegreya-sans/400-italic.css';
 import '@fontsource/alegreya-sans/500.css';
 import '@fontsource/alegreya-sans/700.css';
 import './style.css';
-import { batchOf, BATCHES, daysLeft, isDue, opensOn, yearOf, type Batch } from './data/calendar';
+import { batchOf, BATCHES, dateFrom, daysLeft, isDue, opensOn, yearOf, type Batch } from './data/calendar';
 import { byN, DOMAINS } from './data/domains';
 import { castName, lang, monthOf, saveLang, setLang, startI18n, t, textOf } from './i18n';
 import { LANG_INFO, LANGS, type Lang } from './i18n/langs';
@@ -23,7 +23,7 @@ const mq = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('
 
 // ?fecha=2027-06-15 previews the map as it will look on that day.
 const asked = new URLSearchParams(location.search).get('fecha');
-const now = asked && !Number.isNaN(Date.parse(asked)) ? new Date(`${asked}T12:00:00`) : new Date();
+const now = dateFrom(asked);
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private mode */ } };
