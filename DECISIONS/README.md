@@ -2,7 +2,7 @@
 
 Registro solo de agregar. Nunca se reescribe ni se borra una entrada: un cambio es una entrada nueva que termina en `· reemplaza D-NNNN`, y gana la más reciente sobre un tema.
 
-**Siguiente ID libre:** D-0036
+**Siguiente ID libre:** D-0039
 
 Formato: `- D-NNNN · YYYY/MM/DD · [área] · decisión · motivo · carpeta relacionada`
 
@@ -29,7 +29,7 @@ Máx. 15 líneas: lo que todo chat debe saber. Actualizar al agregar o reemplaza
 ## Archivos
 | Archivo | IDs | Fechas | Áreas principales |
 |---|---|---|---|
-| [001-2026-12-27.md](001-2026-12-27.md) | D-0001 – D-0035 | 2026/12/27 – | proceso, diseño, producto, contenido, stack, hosting, gráficos, repo |
+| [001-2026-12-27.md](001-2026-12-27.md) | D-0001 – D-0038 | 2026/12/27 – | proceso, diseño, producto, contenido, stack, hosting, gráficos, repo |
 
 ## Archivo histórico
 - [archive/](archive/): (vacío)

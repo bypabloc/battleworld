@@ -7,7 +7,6 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [archive/](archive/): una línea por sesión rotada, un archivo por mes `YYYY-MM.md`.
 
 ## Sesiones vivas
-- [sessions/2026-12-29-09-guide-rings-model-fixes.md](sessions/2026-12-29-09-guide-rings-model-fixes.md): guía de lectura, anillos, banderas y ocho correcciones de modelos.
 - [sessions/2026-12-29-10-moving-scenery.md](sessions/2026-12-29-10-moving-scenery.md): movimiento en diez zonas y árboles de Marville.
 - [sessions/2026-12-29-11-thors-above-clouds.md](sessions/2026-12-29-11-thors-above-clouds.md): los Thors de Doomgard vuelan sobre las nubes.
 - [sessions/2026-12-29-12-thor-lightning-saved-entry.md](sessions/2026-12-29-12-thor-lightning-saved-entry.md): rayos de los Thors y entrada guardada.
@@ -17,6 +16,7 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [sessions/2026-12-29-16-publish-map-only.md](sessions/2026-12-29-16-publish-map-only.md): publicación de la sesión 15.
 - [sessions/2026-12-29-17-sealed-knowhere.md](sessions/2026-12-29-17-sealed-knowhere.md): Knowhere sellada en porcelana y oro, y su giro.
 - [sessions/2026-12-29-18-punk-2099-creatures.md](sessions/2026-12-29-18-punk-2099-creatures.md): 2099 punk, criaturas de Limbo, araña, ojo y Magneto.
+- [sessions/2026-12-29-19-blue-red-2099-magneto.md](sessions/2026-12-29-19-blue-red-2099-magneto.md): 2099 azul y rojo, Magneto y versión ligera en línea.
 
 ## Archivo
-- [archive/2026-12.md](archive/2026-12.md): sesiones 01 a 08.
+- [archive/2026-12.md](archive/2026-12.md): sesiones 01 a 09.

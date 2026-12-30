@@ -13,7 +13,8 @@
 ## Resumen ejecutivo
 | Técnica | Estado | Resultado |
 |---|---|---|
-| Versiones ligeras según distancia y omitir lo oculto | aplicada | 4 a 6 veces menos triángulos en celular simulado |
+| Versiones ligeras según distancia y omitir lo oculto | aplicada | 4 a 6 veces menos triángulos en celular simulado; en línea recién desde el commit 1cba9b6, porque la política de seguridad la bloqueaba |
+| Copias más livianas en las zonas vecinas a la elegida, y 2099 con menos piezas | aplicada | 2099: de 0.85 a 0.70 millones de triángulos en celular simulado, sin cambio claro en cuadros por segundo |
 | Unir teselas en una llamada | aplicada | de 56–88 a 38–59 llamadas por cuadro |
 | Sombras y reflejos por turnos | aplicada | sin medir por separado |
 | 30 cuadros por segundo en reposo | aplicada | ahorro de batería por confirmar |

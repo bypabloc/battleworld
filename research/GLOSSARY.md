@@ -16,3 +16,4 @@ Definiciones en lenguaje simple, con un ejemplo cuando aplica. Máx. 80 término
 - **Llamada de dibujo:** cada orden que el procesador envía a la tarjeta gráfica. Ejemplo: 212 órdenes por cuadro frenan más a un teléfono que 50, aunque dibujen lo mismo.
 - **Light Byte:** tela ficticia muy ligera de la capa de Spider-Man 2099. Ejemplo: le permite planear de una torre a otra cercana, no volar.
 - **Moléculas inestables:** tela ficticia que resiste los poderes de quien la usa. Ejemplo: las garras de Miguel O'Hara la atraviesan 100 veces sin romperla.
+- **WebAssembly:** código compacto que el navegador ejecuta casi tan rápido como un programa instalado. Ejemplo: aquí genera las copias ligeras; sin él, 2099 dibujaba 1.86 millones de triángulos en vez de 0.69.
