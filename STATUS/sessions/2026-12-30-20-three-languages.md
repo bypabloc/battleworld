@@ -2,7 +2,7 @@
 
 **Objetivo:** ofrecer el sitio en español, inglés y portugués, con los textos centralizados.
 
-## Hecho (en local, sin commit ni publicación)
+## Hecho (publicado, commit 2a17195, versión e6f77e59)
 - i18next con todos los textos en src/web/locales/, una carpeta por idioma. El código solo guarda claves y códigos internos.
 - Traducidas la interfaz, los resúmenes de los 42 lugares y las 42 fichas largas, en inglés y portugués de Brasil.
 - Selector de idioma en la entrada y siempre visible en la barra de botones, con un menú propio que también se maneja con teclado. El primer idioma sale del navegador; también sirve `?lang=en`. Cambiarlo no recarga el mapa.
@@ -18,6 +18,6 @@
 - D-0039 y D-0040
 
 ## Quedó abierto
-- Commit y publicación, con permiso del usuario.
+- Cloudflare agrega un script de estadísticas (static.cloudflareinsights.com) que la política de seguridad del sitio bloquea; el mapa funciona igual.
 - T-049: ninguna persona nativa ha revisado las traducciones.
 - AGENTS.md aún dice «Spanish-language website»; cambiarlo solo si el usuario lo pide.
