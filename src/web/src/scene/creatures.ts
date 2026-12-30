@@ -87,10 +87,14 @@ export function moths(b: Block) { for (const i of range(8)) { b.add(ell([0, 0, 0
 /** Rooftop courier of 2099, an original acrobat on a power line: cable (1, one unit up), torso (2), legs (3, 4), free arm (5), scarf (6). */
 export const COURIER = { hand: [0.035, 0, 0.2] as V3, hips: [[-0.022, 0, -0.055], [0.022, 0, -0.055]] as V3[], shoulder: [-0.045, 0, 0.055] as V3, nape: [0, 0.03, 0.07] as V3 };
 export function courier(b: Block) {
-  const jacket: Look = { mat: MAT.hide, color: (x, _y, z) => mixed('#e8a51e', '#1d1b22', max(smooth(0.012, 0.006, abs(x)), smooth(-0.02, -0.03, z))) }, dark: Look = { mat: MAT.hide, color: '#2b2833' };
-  b.add(limb([0, 0, 0], [0, 0, 1], 0.006), 0.0055, lit('#7dffcf', 1));
-  b.add(join(0.014, ell([0, 0, 0.03], [0.046, 0.032, 0.05]), ell([0, 0, -0.04], [0.034, 0.027, 0.03]), tube([[0.043, 0, 0.055, 0.018], [0.056, -0.01, 0.125, 0.014], [0.035, 0, 0.2, 0.012]], 0.01)), 0.0058, { ...jacket, rig: 2 });
-  b.add(ell([0, -0.004, 0.115], [0.032, 0.036, 0.036]), 0.0055, { mat: MAT.metal, color: '#f2efe6', rig: 2 }); b.add(meet(0.003, ell([0, -0.012, 0.115], [0.031, 0.033, 0.031]), (_x, y, z) => max(y + 0.018, abs(z - 0.115) - 0.012)), 0.0042, lit('#ff3fae', 2)); b.add(box([0, 0.042, 0.03], [0.026, 0.016, 0.034], 0.008), 0.0055, { mat: MAT.metal, color: '#5a5f6e', rig: 2 });
-  for (const i of [0, 1]) { b.add(tube([[0, 0, 0, 0.022], [0, -0.022, -0.075, 0.017], [0, 0.012, -0.15, 0.013]], 0.012), 0.0056, { ...dark, rig: i + 3 }); b.add(box([0, 0.0, -0.162], [0.015, 0.03, 0.013], 0.007), 0.005, { mat: MAT.hide, color: '#ff5a2e', rig: i + 3 }); }
-  b.add(tube([[0, 0, 0, 0.017], [-0.03, 0.01, -0.055, 0.013], [-0.045, -0.02, -0.11, 0.012]], 0.01), 0.0055, { ...jacket, color: '#e8a51e', rig: 5 }); b.add(tube([[0, 0, 0, 0.013], [0.01, 0.07, 0.006, 0.011], [-0.012, 0.15, -0.004, 0.006]], 0.012), 0.0055, { mat: MAT.hide, color: '#ff5a2e', rig: 6 });
+  const RED = '#ff2233', NIGHT = '#1b2a78', suit = (red: (x: number, y: number, z: number) => number): Look => ({ mat: MAT.hide, color: (x, y, z) => mixed(NIGHT, RED, red(x, y, z)) });
+  b.add(limb([0, 0, 0], [0, 0, 1], 0.006), 0.0055, lit(RED, 1));
+  // Red yoke over the shoulders and two darts down the front.
+  b.add(join(0.014, ell([0, 0, 0.03], [0.048, 0.032, 0.05]), ell([0, 0, -0.04], [0.032, 0.026, 0.03]), tube([[0.043, 0, 0.055, 0.018], [0.056, -0.01, 0.125, 0.014], [0.035, 0, 0.2, 0.012]], 0.01)), 0.0052, { ...suit((x, y, z) => max(smooth(0.04, 0.05, z - max(0, 0.022 - abs(x))) * smooth(0.125, 0.11, z), y < 0 ? smooth(0.0065, 0.003, abs(abs(x) - 0.008 - max(0, 0.05 - z) * 0.16)) * smooth(-0.05, -0.03, z) : 0)), rig: 2 });
+  b.add(ell([0, -0.004, 0.115], [0.029, 0.033, 0.036]), 0.005, { ...suit((x, y, z) => (y < 0 ? smooth(0.006, 0.003, abs(abs(x) - 0.007 - max(0, z - 0.1) * 0.12)) * smooth(0.118, 0.11, z) : 0)), rig: 2 });
+  b.add(mirror(at(ell([0, 0, 0], [0.0125, 0.012, 0.0062]), [0.0135, -0.03, 0.121], [0, -0.5, 0.35])), 0.0036, lit(RED, 2));
+  b.add(at(ell([0, 0, 0], [0.004, 0.011, 0.046]), [0.066, 0.012, 0.128], [0.3, 0.35, 0]), 0.004, lit(RED, 2));
+  for (const i of [0, 1]) { b.add(tube([[0, 0, 0, 0.022], [0, -0.022, -0.075, 0.017], [0, 0.012, -0.15, 0.012]], 0.012), 0.005, { ...suit((x, y, z) => (y < -0.015 ? smooth(0.006, 0.003, abs(z + 0.078 - abs(x) * 1.4)) : 0)), rig: i + 3 }); b.add(box([0, -0.004, -0.162], [0.013, 0.028, 0.012], 0.007), 0.005, { mat: MAT.hide, color: (_x, _y, z) => mixed(RED, NIGHT, smooth(-0.169, -0.165, z)), rig: i + 3 }); }
+  b.add(tube([[0, 0, 0, 0.017], [-0.03, 0.01, -0.055, 0.013], [-0.045, -0.02, -0.11, 0.012]], 0.01), 0.005, { ...suit((_x, _y, z) => smooth(-0.03, -0.018, z)), rig: 5 }); b.add(at(ell([0, 0, 0], [0.004, 0.011, 0.046]), [-0.058, 0.012, -0.05], [-0.25, 0.3, 0]), 0.004, lit(RED, 5));
+  b.add(tube([[0, 0, 0, 0.012], [0.01, 0.07, 0.006, 0.01], [-0.012, 0.15, -0.004, 0.005]], 0.012), 0.0055, { mat: MAT.hide, color: RED, rig: 6 });
 }

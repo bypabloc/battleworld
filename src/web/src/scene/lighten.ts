@@ -1,5 +1,6 @@
 import { MeshoptSimplifier as M } from 'three/addons/libs/meshopt_simplifier.module.js';
 import type { Carved } from './carving';
+import { BONES } from './figures';
 import type { Baked } from './sculpt';
 
 /**
@@ -44,8 +45,8 @@ export async function lightenCarved(c: Carved, errors: number[]): Promise<Carved
 }
 /** Figures: one unit tall. The share of each bone counts, so joints keep enough rings to bend. */
 export async function lightenBaked(b: Baked, errors: number[]): Promise<Baked & { levels: Level[] }> {
-  const N = b.pos.length / 3, bones = new Float32Array(N * 12); for (let i = 0; i < N; i++) { const s = b.wei[i * 4] + b.wei[i * 4 + 1] + b.wei[i * 4 + 2] || 1; for (let j = 0; j < 3; j++) bones[i * 12 + b.bone[i * 4 + j]] += b.wei[i * 4 + j] / s; }
-  const { idx, levels } = await lighten(b.pos, b.idx, [{ a: b.nor, n: 4, w: [0.03, 0.03, 0.03, 0], scale: 127 }, { a: b.col, n: 4, w: [0.1, 0.1, 0.1, 0.2], scale: 255 }, { a: b.par, n: 4, w: [0.03 / 255, 0.03 / 255, 0.05 / 255, 1] }, { a: bones, n: 12, w: near(12, 0.06) }], errors);
+  const N = b.pos.length / 3, bones = new Float32Array(N * BONES); for (let i = 0; i < N; i++) { const s = b.wei[i * 4] + b.wei[i * 4 + 1] + b.wei[i * 4 + 2] || 1; for (let j = 0; j < 3; j++) bones[i * BONES + b.bone[i * 4 + j]] += b.wei[i * 4 + j] / s; }
+  const { idx, levels } = await lighten(b.pos, b.idx, [{ a: b.nor, n: 4, w: [0.03, 0.03, 0.03, 0], scale: 127 }, { a: b.col, n: 4, w: [0.1, 0.1, 0.1, 0.2], scale: 255 }, { a: b.par, n: 4, w: [0.03 / 255, 0.03 / 255, 0.05 / 255, 1] }, { a: bones, n: BONES, w: near(BONES, 0.06) }], errors);
   return { ...compact(idx, { pos: { a: b.pos, n: 3 }, nor: { a: b.nor, n: 4 }, col: { a: b.col, n: 4 }, par: { a: b.par, n: 4 }, bone: { a: b.bone, n: 4 }, wei: { a: b.wei, n: 4 } }), idx, levels } as Baked & { levels: Level[] };
 }
 

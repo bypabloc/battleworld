@@ -195,30 +195,28 @@ export class Kit {
     else for (const s of [-1, 1]) { this.add('box', e + s * W * 0.46, n, top - 0.01, 0.014, D, 0.035, light, trim); this.add('box', e, n + s * D * 0.46, top - 0.01, W, 0.014, 0.035, light, trim); }
     return true;
   }
-  /** The city of 2099: riveted towers with rust and neon round a ring of masts, wired together above a tin-roofed low town. */
+  /** The city of 2099: midnight-blue towers edged in red light round a ring of masts, above a tin-roofed low town. */
   punk() {
-    const metal = { mat: MAT.metal }, NEON = ['#ff3fae', '#38f0dc', '#b8ff3a', '#ff7a2e'], y0 = 0.45, steel = ['#38465c', '#4a4058', '#2f5560', '#5c4a44'];
+    const metal = { mat: MAT.metal }, RED = '#ff2233', NEON = [RED, '#3fc8ff', RED, '#ff4a7a'], y0 = 0.45, steel = ['#25367e', '#1c2558', '#2f479c', '#2a2350'];
     const tower = (e: number, n: number, w: number, h: number, i: number) => this.rigid(e, n, () => {
-      const c = steel[i % 4], neon = NEON[i % 4], other = NEON[(i + 1) % 4], f = -w * 0.5; if (!this.add('box', e, n, 0, w, w, h, c, { mat: MAT.facade })) return;
-      this.add('box', e, n, 0, w * 1.24, w * 1.24, h * 0.13, '#5a4238', metal); this.add('box', e, n, h * 0.52, w * 1.13, w * 1.13, 0.05, '#6b4a3a', metal); this.add('box', e, n, h - 0.01, w * 1.16, w * 1.16, 0.05, '#3a3640', metal); this.add('box', e + w * 0.12, n, h, w * 0.6, w * 0.66, h * 0.2, c, { mat: MAT.facade });
-      for (const s of [-1, 1]) { this.add('box', e + s * w * 0.51, n + f * 1.08, h * 0.13, 0.022, 0.022, h * 0.86, neon, { glow: 0.85 }); this.add('cyl', e + s * w * 0.56, n + w * 0.2, 0, 0.035, 0.035, h * 0.8, '#7a5442', metal); }
+      const c = steel[i % 4], neon = NEON[i % 4], f = -w * 0.5; if (!this.add('box', e, n, 0, w, w, h, c, { mat: MAT.facade })) return;
+      this.add('box', e, n, 0, w * 1.2, w * 1.2, h * 0.1, '#1b1d30', metal); this.add('box', e, n, h - 0.01, w * 1.14, w * 1.14, 0.045, '#171a2c', metal); this.add('box', e + w * 0.12, n, h, w * 0.6, w * 0.66, h * 0.2, c, { mat: MAT.facade });
+      for (const s of [-1, 1]) this.add('box', e + s * w * 0.51, n + f * 1.06, h * 0.1, 0.02, 0.02, h * 0.9, neon, { glow: 0.85 });
       if (!this.fine) return;
-      // A crest of raked spikes, a hanging sign and one tall slashed panel.
-      for (let j = 0; j < 5; j++) this.add('cone', e + w * 0.12, n + (j - 2) * w * 0.15, h * 1.19, 0.035, 0.035, 0.12 + 0.05 * (2 - Math.abs(j - 2)), i % 2 ? neon : '#8a8f9c', { mat: MAT.metal, rx: (j - 2) * -0.22, glow: i % 2 ? 0.5 : 0 });
-      const u = h * (0.6 + (i % 3) * 0.07); this.add('box', e - w * 0.72, n + f * 0.6, u, 0.035, 0.12, h * 0.24, '#1d1b24', metal); for (let j = 0; j < 4; j++) this.moving('flicker', (i * 3 + j) % 16, () => [0, 0, 0], () => this.add('box', e - w * 0.72, n + f * 0.6, u + h * (0.02 + j * 0.055), 0.045, 0.075, h * 0.032, j % 2 ? other : neon, { glow: 0.95 }));
-      this.add('box', e, n + f * 1.05, h * 0.2, w * 0.66, 0.02, h * 0.27, '#17151d', metal); for (let j = 0; j < 3; j++) this.add('box', e, n + f * 1.13, h * (0.24 + j * 0.075), w * (0.5 - j * 0.1), 0.012, 0.022, other, { ry: 0.5, glow: 0.9 });
+      // Twin raked blades on the roof, and on every other tower a dart of light down the front or a hanging sign.
+      for (const s of [-1, 1]) this.add('pyr', e + w * 0.12, n + s * w * 0.24, h * 1.17, 0.035, 0.07, h * 0.17 + 0.08, i % 2 ? RED : '#3a4a8c', { mat: MAT.metal, rx: s * -0.3, glow: i % 2 ? 0.6 : 0 });
+      if (i % 2) { const u = h * 0.62; this.add('box', e - w * 0.7, n + f * 0.6, u, 0.03, 0.12, h * 0.24, '#12131f', metal); for (let j = 0; j < 3; j++) this.moving('flicker', (i * 3 + j) % 16, () => [0, 0, 0], () => this.add('box', e - w * 0.7, n + f * 0.6, u + h * (0.025 + j * 0.072), 0.04, 0.075, h * 0.04, neon, { glow: 0.95 })); }
+      else for (const s of [-1, 1]) this.add('box', e + s * w * 0.15, n + f * 1.05, h * 0.42, 0.022, 0.014, h * 0.34, RED, { ry: s * 0.3, glow: 0.9 });
     });
     // The core, tallest in the middle, then an outer belt; the ring of the courier runs between them.
-    ([[0, 0.05, 0.3, 1.75], [-0.33, 0.2, 0.22, 1.2], [0.34, 0.12, 0.23, 1.35], [0.12, -0.33, 0.2, 0.95], [-0.24, -0.22, 0.2, 1.05], [0.26, 0.42, 0.2, 0.9], [-0.12, 0.42, 0.21, 1.1]] as const).forEach(([e, n, w, h], i) => tower(e, y0 + n, w, h, i));
-    for (let i = 0; i < 15; i++) { const a = i * 0.4189 + 0.2, r = 1.22 + (i % 3) * 0.17; tower(Math.cos(a) * r, y0 + Math.sin(a) * r, 0.2 + (i % 4) * 0.025, 0.55 + ((i * 7) % 5) * 0.2, i + 2); }
+    ([[0, 0.05, 0.3, 1.75], [-0.33, 0.2, 0.22, 1.2], [0.34, 0.12, 0.23, 1.35], [0.12, -0.33, 0.2, 0.95], [-0.24, -0.22, 0.2, 1.05], [0.2, 0.42, 0.2, 0.9]] as const).forEach(([e, n, w, h], i) => tower(e, y0 + n, w, h, i));
+    for (let i = 0; i < 11; i++) { const a = i * 0.5712 + 0.2, r = 1.24 + (i % 3) * 0.17; tower(Math.cos(a) * r, y0 + Math.sin(a) * r, 0.2 + (i % 4) * 0.028, 0.55 + ((i * 7) % 5) * 0.2, i + 2); }
     this.over(() => {
-      for (let i = 0; i < RING.swings; i++) { const a = (i / RING.swings) * Math.PI * 2, e = Math.cos(a) * (RING.radius + 0.17), n = y0 + Math.sin(a) * (RING.radius + 0.17), x = Math.cos(a) * RING.radius, y = y0 + Math.sin(a) * RING.radius; if (this.kept(e, n)) continue; this.rigid(0, y0, () => { this.add('keep', e, n, -0.1, 0.055, 0.055, RING.top + 0.1, '#4a4654', metal); this.strand([e, n, RING.top], [x, y, RING.top], 0.03, '#4a4654', metal); this.add('ring', x, y, RING.top - 0.03, 0.09, 0.09, 0.3, NEON[i % 4], { glow: 0.9 }); for (const u of [0.4, 0.9, 1.3]) this.add('ring', e, n, u, 0.1, 0.1, 0.35, '#8a5a44', metal); }); }
+      for (let i = 0; i < RING.swings; i++) { const a = (i / RING.swings) * Math.PI * 2, e = Math.cos(a) * (RING.radius + 0.17), n = y0 + Math.sin(a) * (RING.radius + 0.17), x = Math.cos(a) * RING.radius, y = y0 + Math.sin(a) * RING.radius; if (this.kept(e, n)) continue; this.rigid(0, y0, () => { this.add('hex', e, n, -0.1, 0.06, 0.06, RING.top + 0.1, '#232a4c', metal); this.strand([e, n, RING.top], [x, y, RING.top], 0.03, '#232a4c', metal); this.add('hex', x, y, RING.top - 0.03, 0.07, 0.07, 0.035, RED, { glow: 0.9 }); this.add('hex', e, n, 0.9, 0.085, 0.085, 0.03, RED, { glow: 0.8 }); }); }
       this.rigid(0, y0, () => this.model('courier', 0, y0, 0, 1));
     });
-    // Slack power lines from the core to the belt.
-    if (this.fine) for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.35, c = Math.cos(a), s = Math.sin(a), p = (r: number, u: number) => [c * r, s * r, u, 0.006]; this.rigid(0, y0, () => this.sweep(0, y0, 0, [p(0.3, 0.95), p(0.65, 0.74), p(0.98, 0.7), p(1.1, 0.74)], '#1d1b24', { ...metal, sides: 4 })); }
-    // Low town: tin roofs, lit doorways and drums.
-    this.scatter(34, 0.7, 2, (e, n, i) => { if (this.kept(e, n)) return; const w = this.range(0.11, 0.17), h = this.range(0.09, 0.17), a = this.range(0, 3); if (!this.add('box', e, n, 0, w, w * 0.8, h, this.pick(['#6b4a3a', '#4f5a5c', '#7a5a3a']), { ...metal, rz: a })) return; this.add('box', e, n, h, w * 1.25, w, 0.016, '#7f5a48', { ...metal, rz: a, ry: 0.16 }); this.add('box', e, n, 0.02, w * 0.3, w * 0.86, h * 0.6, NEON[i % 4], { rz: a, glow: 0.8 }); if (i % 3 === 0) this.add('cyl', e + w, n, 0, 0.05, 0.05, 0.075, '#8a4a30', metal); });
+    // Low town: tin roofs and lit doorways.
+    this.scatter(20, 0.7, 2, (e, n, i) => { if (this.kept(e, n)) return; const w = this.range(0.13, 0.19), h = this.range(0.09, 0.17), a = this.range(0, 3); if (!this.add('box', e, n, 0, w, w * 0.8, h, this.pick(['#262c4e', '#30365c', '#3a2f55']), { ...metal, rz: a })) return; this.add('box', e, n, h, w * 1.25, w, 0.016, '#3d4674', { ...metal, rz: a, ry: 0.16 }); this.add('box', e, n, 0.02, w * 0.3, w * 0.86, h * 0.6, NEON[i % 4], { rz: a, glow: 0.8 }); });
   }
   /** Where the cottages of the current anchor stand. */
   lots: number[][] = [];

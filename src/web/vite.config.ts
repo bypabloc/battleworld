@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 /** Last commit of each zone's research; zones with unsaved changes are left out, since no commit holds them yet. */
@@ -16,7 +17,11 @@ function commits() {
   return out;
 }
 
+/** The security policy of the live site, so that the preview and its tests fail wherever the site would. */
+const policy = /Content-Security-Policy: (.+)/.exec(readFileSync(new URL('./public/_headers', import.meta.url), 'utf8'))![1].trim();
+
 export default defineConfig({
+  preview: { headers: { 'Content-Security-Policy': policy } },
   base: './',
   define: { __COMMITS__: JSON.stringify(commits()) },
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },

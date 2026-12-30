@@ -168,3 +168,9 @@ test('the map turns on any axis and north can be put back', async ({ page }) => 
   await set({}); await drag(0, 150, 'right'); expect(Math.abs((await view()).roll)).toBeGreaterThan(20);
   await page.click('#btn-flat'); await page.waitForTimeout(2500); await set({ zoom: 0.3 }); await drag(-200, 0); expect((await view()).lon).toBeGreaterThan(5);
 });
+
+test('lighter copies are made under the security policy of the live site', async ({ page }) => {
+  const res = await page.goto('/?debug&fecha=2027-12-31'); expect(res!.headers()['content-security-policy']).toContain('wasm-unsafe-eval');
+  await page.waitForSelector('body.ready');
+  await expect.poll(() => page.evaluate(() => Math.max(...(window as any).bw.world.landmarks.props.map((q: any) => q.mesh.geometry.userData.levels?.length ?? 0))), { timeout: 40_000 }).toBeGreaterThan(1);
+});

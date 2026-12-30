@@ -3,7 +3,7 @@ import geo from '../data/geo.json';
 import { DOMAINS } from '../data/domains';
 import { Actors, clearings, planStages } from './actors';
 import { MapCamera, place } from './camera';
-import type { Tiles } from './detail';
+import { lens, type Tiles } from './detail';
 import { STATE_W } from './glsl';
 import { GROUND } from './ground';
 import { paintMaterials } from './materials';
@@ -151,7 +151,7 @@ export class World {
     this.moon.quaternion.copy(cam.quaternion); this.moonYaw += ((this.selected === MOON ? 0.12 + (still ? 0 : Math.sin(this.time * 0.25) * 0.06) : still ? -0.45 : -0.45 + Math.sin(this.time * 0.25) * 0.35) - this.moonYaw) * k; this.moon.rotateY(this.moonYaw + this.moonTurn); this.moon.rotateX(0.12 - Math.PI / 2);
     this.shell.visible = out < 1; this.shell.position.copy(m.p); this.shell.quaternion.copy(this.moon.quaternion); this.shell.scale.setScalar(size * MOON_SCALE * SHELL);
     const crust = (this.shell.material as THREE.ShaderMaterial).uniforms; crust.uBreak.value = out; crust.uHover.value = this.state[MOON * 4 + 2];
-    this.moon.updateMatrixWorld(); this.moonDeck.copy(this.moon.matrixWorld); this.moon.scale.multiplyScalar(MOON_SCALE); this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moonDeck, c.flat, this.state); this.flash(); this.landmarks.update(dt, still, c.view, this.selected, this.opened, cam.position, c.flat, this.state); if (!out) this.moon.visible = false; for (const t of this.tiles) t.update(cam.position, c.flat, this.state);
+    this.moon.updateMatrixWorld(); this.moonDeck.copy(this.moon.matrixWorld); this.moon.scale.multiplyScalar(MOON_SCALE); this.moon.updateMatrixWorld(); this.actors.update(dt, still, c.view, this.opened, this.selected, this.moonDeck, c.flat, this.state); this.flash(); lens.focus = this.selected; this.landmarks.update(dt, still, c.view, this.selected, this.opened, cam.position, c.flat, this.state); if (!out) this.moon.visible = false; for (const t of this.tiles) t.update(cam.position, c.flat, this.state);
     if (this.frames++ % 12 === 0) { this.seaInView = false; for (let i = 0; i < 35 && !this.seaInView; i++) { const g = c.pick((((i % 7) + 0.5) / 7) * this.w, ((Math.floor(i / 7) + 0.5) / 5) * this.h); if (g && this.field.at(...g) === 0) this.seaInView = true; } }
     this.pipe.render(this.scene, cam, { eye: cam.position, key, focus: c.focus, up: c.up, dist: c.dist, zoom: c.view.zoom, flat: c.flat, seaInView: this.seaInView }, this.sea, [this.moon, this.shell, this.chips], this.resting);
     this.adapt(now);

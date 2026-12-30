@@ -5,7 +5,7 @@ import { POSTS, powOf, SCENES, WALL, type Look, type Scene } from './cast';
 import { place } from './camera';
 import { allowed, Bounded, draw } from './detail';
 import { FIGURE_DEPTH, FIGURE_FRAG, figureVertex } from './figure-shader';
-import { ARM_ANGLE, ARM_L, ARM_R, bandRest, CAPE, FORE_L, FORE_R, FXB, hammerHead, HEAD, LEG_L, LEG_R, SHIN_L, SHIN_R, skeleton, TORSO, type Skeleton } from './figures';
+import { ARM_ANGLE, AURA, BONES, ARM_L, ARM_R, bandRest, CAPE, FORE_L, FORE_R, FXB, hammerHead, HEAD, LEG_L, LEG_R, SHIN_L, SHIN_R, skeleton, TORSO, type Skeleton } from './figures';
 import type { Clearing } from './monuments';
 import { REL, type Field, type Shared } from './planet';
 import type { V3 } from './sculpt';
@@ -16,15 +16,15 @@ import type { SceneCue } from '../sound/synth';
 
 /**
  * The inhabitants: original sculpted figures that fight, chase, talk and patrol. Every figure is one height tall, looks
- * towards -y and hangs from twelve bones whose matrices live in a float texture. Workers sculpt them when the camera
+ * towards -y and hangs from thirteen bones whose matrices live in a float texture. Workers sculpt them when the camera
  * comes near: a light version first, then a fine one for the domain in focus.
  */
-const BONES = 12, TEXELS = BONES * 3 + 2, D = 180 / Math.PI, MOON = 42, /** Scale of the deck of Knowhere on the map. */ MOON_SIZE = 0.09, HALF = Math.PI / 2;
+const TEXELS = BONES * 3 + 2, D = 180 / Math.PI, MOON = 42, /** Scale of the deck of Knowhere on the map. */ MOON_SIZE = 0.09, HALF = Math.PI / 2;
 
 // ---- pose channels ----
 const LEAN = 0, TWIST = 1, NOD = 2, LOOK = 3, AL = 4, SL = 5, EL = 6, AR = 7, SR = 8, ER = 9, LL = 10, LR = 11, KL = 12, KR = 13, UP = 14, FALL = 15, FLAP = 16, CH = 17;
 type Act = 'idle' | 'go' | 'strike' | 'back' | 'cast' | 'hurt' | 'block' | 'down';
-interface Actor { look: Look; name: string; row: number; i: number; bones: Skeleton; mesh: THREE.Mesh | null; level: number; asked: number; born: number; h: number; x: number; y: number; hx: number; hy: number; yaw: number; act: Act; t: number; cd: number; done: boolean; foe: number; pose: Float32Array; goal: Float32Array; phase: number; pace: number; beat: number; px: number; py: number; close?: boolean; bands?: Bands; fx: { len: number; size: number; at: number; pitch: number; yaw?: number; /** Height over the muzzle and tumble. */ up?: number; roll?: number } | null; /** Lifts the load overhead and drops it, instead of hurling it. */ slam?: boolean; sx: number; sy: number; /** Hammer and body as last posed, in stage units. */ spark: Spark; head: V3 | null; /** Seconds of current left in the body. */ zap: number }
+interface Actor { look: Look; name: string; row: number; i: number; bones: Skeleton; mesh: THREE.Mesh | null; level: number; asked: number; born: number; h: number; x: number; y: number; hx: number; hy: number; yaw: number; act: Act; t: number; cd: number; done: boolean; foe: number; pose: Float32Array; goal: Float32Array; phase: number; pace: number; beat: number; px: number; py: number; close?: boolean; bands?: Bands; fx: { len: number; size: number; at: number; pitch: number; yaw?: number; /** Height over the muzzle and tumble. */ up?: number; roll?: number; /** Turn about the vertical. */ spin?: number } | null; /** The effect is bare magnetism, not metal on the move. */ pure?: boolean; /** Lifts the load overhead and drops it, instead of hurling it. */ slam?: boolean; sx: number; sy: number; /** Hammer and body as last posed, in stage units. */ spark: Spark; head: V3 | null; /** Seconds of current left in the body. */ zap: number }
 /** Ten rings worn on the forearms: how far each is from the arm (0 to 1), and its loose place, turn and size. */
 interface Bands { rest: THREE.Matrix4[]; size: number[]; away: Float32Array; p: THREE.Vector3[]; q: THREE.Quaternion[]; r: Float32Array; glow: number; spin: number }
 const THROW = 2.3, flight = (k: number, i: number) => (k - 0.2 - i * 0.035) / 0.54;
@@ -79,7 +79,7 @@ export class Actors {
   private cap: number;
   /** Hears what the cast of one domain does: the selected one, or else the nearest. Left empty while the sound is off. */
   onCue: ((n: number, name: string, cue: SceneCue) => void) | null = null; private heard = 0;
-  private cue(t: Troupe, a: Actor, k: SceneCue['k'], to?: Actor) { if (this.onCue && t.n === this.heard && a.born > 0.5) this.onCue(t.n, a.name, { k, by: a.look, to: to?.look, h: a.h }); }
+  private cue(t: Troupe, a: Actor, k: SceneCue['k'], to?: Actor) { if (this.onCue && t.n === this.heard && a.born > 0.5) this.onCue(t.n, a.name, { k, by: a.pure ? { ...a.look, pow: 'psychic' } : a.look, to: to?.look, h: a.h }); }
   /** True once each time `beat` changes, for things that happen every so often. */
   private beat(a: Actor, beat: number) { const b = Math.floor(beat), fresh = b !== a.beat; a.beat = b; return fresh; }
   private mesh(g: THREE.BufferGeometry, t?: Troupe, a?: Actor) { const m = new Bounded(g, this.skin); m.userData.depth = this.depth; if (t && a) { m.boundingSphere = t.ball; m.onBeforeRender = () => draw(m.geometry, allowed(t.ball) / (t.c * a.h * (t.n === MOON ? MOON_SIZE : 1))); } else m.frustumCulled = false; this.group.add(m); return m; }
@@ -138,7 +138,7 @@ export class Actors {
   private fight(t: Troupe, a: Actor, dt: number) {
     const g = a.goal, f = t.actors[a.foe], atk = a.look.atk ?? 'punch', slow = a.look.shamble; a.t += dt; this.guard(a, t.clock); this.face(a, f.x, f.y, dt);
     const stab = a.look.hold?.[0] === 'spear' || a.look.hold?.[0] === 'trident', bow = a.look.hold?.[0] === 'bow', reach = stab ? 0.72 * a.h + 0.08 * f.h : 0.36 + (a.h + f.h) * 0.13 + (a.look.hold ? 0.12 : 0) + (a.look.build === 'dino' ? 0.3 : 0);
-    if (a.act === 'idle') { this.walk(a, a.hx + Math.sin(t.clock * 0.5 + a.phase) * 0.12, a.hy + Math.cos(t.clock * 0.6 + a.phase) * 0.08, 0.35, dt); a.cd -= dt; if (a.cd <= 0) { if (a.bands) a.close = !a.close && this.rnd(t) < 0.55; a.foe = this.rival(t, a); if (t.actors[a.foe].act !== 'down') { a.act = a.look.thor ? (this.rnd(t) < 0.45 ? 'cast' : 'go') : (atk === 'beam' || atk === 'orb') && !a.close ? 'cast' : 'go'; a.t = 0; a.done = false; if (a.act === 'go') this.cue(t, a, slow ? 'cry' : 'dash'); } else a.cd = 0.5; } }
+    if (a.act === 'idle') { this.walk(a, a.hx + Math.sin(t.clock * 0.5 + a.phase) * 0.12, a.hy + Math.cos(t.clock * 0.6 + a.phase) * 0.08, 0.35, dt); a.cd -= dt; if (a.cd <= 0) { if (a.bands) a.close = !a.close && this.rnd(t) < 0.55; a.foe = this.rival(t, a); if (t.actors[a.foe].act !== 'down') { a.act = a.look.thor ? (this.rnd(t) < 0.45 ? 'cast' : 'go') : (atk === 'beam' || atk === 'orb') && !a.close ? 'cast' : 'go'; a.t = 0; a.done = false; a.pure = powOf(a.look) === 'magnet' && this.rnd(t) < 0.35; if (a.act === 'go') this.cue(t, a, slow ? 'cry' : 'dash'); } else a.cd = 0.5; } }
     else if (a.act === 'go') { const d = Math.hypot(a.x - f.x, a.y - f.y) || 1; if (this.walk(a, f.x + ((a.x - f.x) / d) * reach, f.y + ((a.y - f.y) / d) * reach, slow ? 0.42 : 2.1, dt) || a.t > 7) { a.act = 'strike'; a.t = 0; } }
     else if (a.act === 'strike') {
       const T = atk === 'smash' ? 0.95 : 0.7, k = a.t / T, hit = 0.46, was = (a.t - dt) / T; if (a.look.thor && was < 0.1 && k >= 0.1) this.cue(t, a, 'charge'); if (was < 0.4 && k >= 0.4) this.cue(t, a, a.look.build === 'dog' ? 'cry' : 'swing');
@@ -159,7 +159,7 @@ export class Actors {
       if (k < 0.42) { g[AR] = 2.3; g[ER] = 0.1; g[SR] = 0.25; g[AL] = -0.2; g[SL] = 0.5; g[LEAN] = -0.14; g[NOD] = -0.25; } else if (k < 0.85) { g[AR] = 0.85; g[ER] = 0; g[SR] = 0.05; g[TWIST] = 0.5; g[LEAN] = 0.3; g[LL] = 0.6; g[LR] = -0.45; g[KL] = 0.5; g[AL] = -0.5; }
       if (k > 0.5 && !a.done) { a.done = true; this.struck(t, f, a, this.rnd(t) < 0.5); } if (k >= 1) { a.act = 'idle'; a.cd = 0.8 + this.rnd(t) * 2; }
     }
-    else if (a.act === 'cast' && powOf(a.look) === 'magnet') { // tears a girder off the ground, holds it overhead and strikes with it
+    else if (a.act === 'cast' && powOf(a.look) === 'magnet' && !a.pure) { // tears a girder off the ground, holds it overhead and strikes with it
       const T = 2.3, k = a.t / T, was = (a.t - dt) / T, { d, pitch } = this.aim(t, a, f), ease = THREE.MathUtils.smoothstep, drop = -Math.tan(pitch) * d, floor = 0.1 - this.muzzle(a) - this.lift(a, t) / a.h; if (was < 0.02 && k >= 0.02) { a.slam = this.rnd(t) < 0.5; this.cue(t, a, 'charge'); } if (was < 0.55 && k >= 0.55) this.cue(t, a, 'launch');
       const rise = ease(k, 0.05, 0.4), u = Math.max(0, Math.min(1, (k - 0.55) / 0.17)), fall = ease(k, 0.76, 0.92), top = a.slam ? 1.0 : 0.62, near = a.slam ? 0.3 + (d - 0.3) * ease(k, 0.3, 0.55) : 0.5, hit = 0.3 + d, held = floor + (top - floor) * rise + 0.025 * Math.sin(a.t * 9) * rise;
       a.fx = k > 0.03 && k < 0.98 ? { len: 1, size: 1.25 * Math.min(1, (k - 0.03) * 12, (0.98 - k) * 14), at: near + (hit - near) * u ** 1.5 - 0.12 * fall, pitch: 0, up: held + (-drop - held) * u ** 1.8 + (floor + drop) * fall, roll: 0.5 * rise * Math.sin(a.t * 2.4) + u * 4.4 } : null;
@@ -180,7 +180,20 @@ export class Actors {
   private lift(a: Actor, t: Troupe): number { if (a.look.on !== undefined) { const m = t.actors[a.look.on]; return m.h * 0.6 - a.h * 0.36 + Math.abs(Math.cos(m.phase)) * 0.018 * m.h; } return a.look.fly && a.act !== 'down' ? 0.42 + Math.sin(t.clock * 1.6 + a.phase) * 0.06 : 0; }
   private speak(t: Troupe, a: Actor, k: number, time: number) { const g = a.goal; if (this.beat(a, time * 6.2) && a.beat % 11 < 8 && Math.random() < 0.85) this.cue(t, a, 'word'); g[AR] = 0.7 + Math.sin(time * 3.1) * 0.35 * k; g[ER] = 1.1 + Math.sin(time * 4.3) * 0.4; g[SR] = 0.35; g[AL] = 0.35 + Math.sin(time * 2.3 + 1) * 0.3; g[EL] = 0.9; g[NOD] = Math.sin(time * 5) * 0.08; }
   /** Shows a power in the hand without letting it go. */
-  private conjure(t: Troupe, a: Actor, k: number) { if (a.look.atk !== 'orb') return; const s = Math.min(1, (k - 0.5) * 6, (0.95 - k) * 6); if (s > 0) { a.goal[AR] = 1.35; a.goal[ER] = 0.35; if (this.beat(a, 1e6 + Math.floor(t.clock / 3))) this.cue(t, a, 'charge'); a.fx = powOf(a.look) === 'magnet' ? { len: 1, size: s * 1.1, at: 0.5, pitch: 0, up: 0.5 * s + 0.03 * Math.sin(t.clock * 5), roll: t.clock * 1.1 } : { len: 1, size: s * 0.85, at: 0.42, pitch: 0.25 }; } }
+  private conjure(t: Troupe, a: Actor, k: number) { if (a.look.atk !== 'orb') return; const s = Math.min(1, (k - 0.5) * 6, (0.95 - k) * 6); if (s > 0) { a.goal[AR] = 1.35; a.goal[ER] = 0.35; if (this.beat(a, 1e6 + Math.floor(t.clock / 3))) this.cue(t, a, 'charge'); a.fx = { len: 1, size: s * 0.85, at: 0.42, pitch: 0.25 }; } }
+  /** One after another they come up, kneel and are blessed with an open hand; nobody is struck. */
+  private bless(t: Troupe, a: Actor, dt: number) {
+    const N = t.actors.length, S = 7.5, T = t.clock, turn = 1 + (Math.floor(T / S) % (N - 1)), k = (T % S) / S, g = a.goal, king = t.actors[0], s = t.actors[turn], ease = THREE.MathUtils.smoothstep, over = ease(k, 0.3, 0.42) * (1 - ease(k, 0.76, 0.84));
+    if (!a.i) {
+      this.face(a, s.x, s.y, dt, 3); a.pure = true; g[AR] = 0.15 + 1.2 * over; g[SR] = 0.14 - 0.1 * over; g[ER] = 0.25 - 0.1 * over; g[AL] = 0.35 + 0.35 * over; g[EL] = 0.6 + 0.5 * over; g[SL] = 0.35; g[NOD] = 0.22 * over; g[LEAN] = 0.1 * over;
+      const glow = ease(k, 0.4, 0.5) * (1 - ease(k, 0.7, 0.78)); if (this.beat(a, Math.floor(T / S) * 2 + +(k > 0.4)) && k > 0.4) this.cue(t, a, 'charge'); a.fx = glow > 0.01 ? { len: 1, size: glow * (0.62 + 0.04 * Math.sin(T * 4)), at: 0.4, pitch: 0, up: 0.2, spin: T * 1.4 } : null; return;
+    }
+    const L = Math.hypot(a.hx - king.x, a.hy - king.y), near = 0.52 / L; this.face(a, king.x, king.y, dt, 5);
+    if (a.i !== turn || k > 0.86) { this.walk(a, a.hx, a.hy, 0.8, dt); if (a.i !== turn) g[NOD] = 0.12 * over; else { g[AR] = 0.9; g[ER] = 1.9; g[SR] = -0.2; } return; }
+    this.walk(a, king.x + (a.hx - king.x) * near, king.y + (a.hy - king.y) * near, 0.8, dt); const down = ease(k, 0.27, 0.36) * (1 - ease(k, 0.78, 0.85));
+    g[UP] -= 0.215 * down; g[LL] = 1.5 * down; g[KL] = 1.5 * down; g[LR] = -0.05 * down; g[KR] = 1.55 * down; g[NOD] = 0.45 * down; g[LEAN] = 0.1 * down; if (a.look.hold) { g[AR] = 0.6 * down; g[ER] = 0.7 * down; } else { g[AR] = 0.75 * down; g[ER] = 1.9 * down; g[SR] = -0.2 * down; } g[AL] = 0.3 * down; g[EL] = 0.5 * down;
+    if (this.beat(a, Math.floor(T / S) * 2 + +(k > 0.28)) && k > 0.28) this.cue(t, a, 'cloth');
+  }
   private act(t: Troupe, a: Actor, dt: number) {
     const { kind } = t.scene, N = t.actors.length, T = t.clock, g = a.goal; this.reset(a); g[UP] = Math.sin(T * 1.9 + a.phase) * 0.004; g[AL] = Math.sin(T * 1.1 + a.phase) * 0.05;
     if (kind === 'duel' || kind === 'boss' || kind === 'horde') return this.fight(t, a, dt);
@@ -195,6 +208,7 @@ export class Actors {
     if (kind === 'talk' || kind === 'court') a.fx = null;
     if (kind === 'talk' && a.look.thor && this.frolic(t, a, dt)) return;
     if (kind === 'talk') { const who = Math.floor(T / 3.4) % N, s = t.actors[who]; if (a.i === who) { this.face(a, 0, 0, dt, 4); this.speak(t, a, 1, T); this.conjure(t, a, (T % 3.4) / 3.4); } else { this.face(a, s.x * 0.7, s.y * 0.7, dt, 4); g[NOD] = Math.max(0, Math.sin(T * 3 + a.phase * 3)) * 0.16; if (a.i % 2) { g[AL] = 0.75; g[AR] = 0.75; g[EL] = g[ER] = 1.75; g[SL] = g[SR] = -0.25; } } return; }
+    if (kind === 'court' && t.scene.bless) return this.bless(t, a, dt);
     if (kind === 'court') {
       const turn = 1 + (Math.floor(T / 4.5) % (N - 1)), k = (T % 4.5) / 4.5, s = t.actors[turn];
       if (!a.i) { this.face(a, s.x, s.y, dt, 3); if (k > 0.55) { g[AR] = 1.35; g[SR] = 0.4; g[ER] = 0.2; } this.conjure(t, a, k); return; }
@@ -241,7 +255,7 @@ export class Actors {
     this.bone(ARM_L, body, p[2], -q[AL], -q[SL]); this.bone(ARM_R, body, p[3], -q[AR], q[SR]); this.bone(FORE_L, m[ARM_L], p[8], -q[EL]); this.bone(FORE_R, m[ARM_R], p[9], -q[ER]);
     this.bone(LEG_L, R, p[4], -q[LL]); this.bone(LEG_R, R, p[5], -q[LR]); this.bone(SHIN_L, m[LEG_L], p[10], q[KL]); this.bone(SHIN_R, m[LEG_R], p[11], q[KR]);
     this.bone(CAPE, body, p[6], a.look.cape ? q[FLAP] - q[LEAN] * 0.6 : 0, 0, a.look.cape ? 0 : Math.sin(t.clock * 4 + a.i) * 0.25); if (a.look.ride) m[CAPE].copy(R).multiply(this.a.makeRotationFromEuler(E.set(-0.06 - a.pace * 0.03, Math.sin(t.clock * 1.7 + a.phase) * 0.12, 0)));
-    this.hang(a.bones); this.locate(t, a); if (a.bands) this.wield(t, a, a.bands, dt, still || !t.ready, R); const f = still ? null : a.fx, F = m[FXB]; if (f && f.size > 0.01) { const long = a.look.atk === 'beam', y = f.at; F.makeRotationZ(f.yaw ?? a.yaw).setPosition(0, 0, this.muzzle(a) + fly / a.h + (f.up ?? 0)).multiply(this.a.makeRotationX(-f.pitch)).multiply(this.b.makeTranslation(0, -y, 0)); if (f.roll !== undefined) F.multiply(this.a.makeRotationFromEuler(E.set(f.roll, 0, f.roll * 0.35))); F.multiply(S1.makeScale(f.size, long ? f.len : f.size, f.size)); } else F.makeScale(0, 0, 0);
+    this.hang(a.bones); this.locate(t, a); if (a.bands) this.wield(t, a, a.bands, dt, still || !t.ready, R); const f = still ? null : a.fx, F = m[a.pure ? AURA : FXB]; m[a.pure ? FXB : AURA].makeScale(0, 0, 0); if (f && f.size > 0.01) { const long = a.look.atk === 'beam', y = f.at; F.makeRotationZ(f.yaw ?? a.yaw).setPosition(0, 0, this.muzzle(a) + fly / a.h + (f.up ?? 0)).multiply(this.a.makeRotationX(-f.pitch)).multiply(this.b.makeTranslation(0, -y, 0)); if (f.roll !== undefined) F.multiply(this.a.makeRotationFromEuler(E.set(f.roll, 0, f.roll * 0.35))); if (f.spin !== undefined) F.multiply(this.a.makeRotationZ(f.spin)); F.multiply(S1.makeScale(f.size, long ? f.len : f.size, f.size)); } else F.makeScale(0, 0, 0);
     const o = a.row * TEXELS * 4, D4 = this.data; for (let i = 0; i < BONES; i++) { const e = m[i].elements; for (let r = 0; r < 3; r++) { const j = o + (i * 3 + r) * 4; D4[j] = e[r]; D4[j + 1] = e[4 + r]; D4[j + 2] = e[8 + r]; D4[j + 3] = e[12 + r]; } }
     const j = o + BONES * 12; if (t.n === MOON) { D4[j] = a.x * t.c; D4[j + 1] = -1.62 + a.y * t.c; D4[j + 2] = -1.33; } else { const [lon, lat] = this.geo(t, a); D4[j] = lon / D; D4[j + 1] = lat / D; D4[j + 2] = this.field.ground(lon, lat); } D4[j + 3] = t.c * a.h;
     if (a.mesh) a.born = still ? 1 : Math.min(1, a.born + dt * 2.2); D4[j + 4] = t.home; D4[j + 5] = a.born; D4[j + 6] = a.i * 2.1; D4[j + 7] = Math.min(2, a.pace);
