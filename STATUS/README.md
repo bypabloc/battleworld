@@ -7,7 +7,6 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [archive/](archive/): una línea por sesión rotada, un archivo por mes `YYYY-MM.md`.
 
 ## Sesiones vivas
-- [sessions/2026-12-29-12-thor-lightning-saved-entry.md](sessions/2026-12-29-12-thor-lightning-saved-entry.md): rayos de los Thors y entrada guardada.
 - [sessions/2026-12-29-13-free-map-shield-watch.md](sessions/2026-12-29-13-free-map-shield-watch.md): cabeza de Limbo, flechas, The Shield vigilado y giro libre del mapa.
 - [sessions/2026-12-29-14-lighter-map.md](sessions/2026-12-29-14-lighter-map.md): mapa más ligero.
 - [sessions/2026-12-29-15-map-only-navigation-citadel.md](sessions/2026-12-29-15-map-only-navigation-citadel.md): solo el mapa, panel de navegación y ciudadela de Apocalypse.
@@ -17,6 +16,7 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [sessions/2026-12-29-19-blue-red-2099-magneto.md](sessions/2026-12-29-19-blue-red-2099-magneto.md): 2099 azul y rojo, Magneto y versión ligera en línea.
 - [sessions/2026-12-30-20-three-languages.md](sessions/2026-12-30-20-three-languages.md): sitio en español, inglés y portugués.
 - [sessions/2026-12-30-21-phone-loading-spec.md](sessions/2026-12-30-21-phone-loading-spec.md): spec de carga en celulares y páginas por zona.
+- [sessions/2026-12-30-22-phone-loading-and-zone-pages.md](sessions/2026-12-30-22-phone-loading-and-zone-pages.md): las tres fases de ese spec, construidas sin publicar.
 
 ## Archivo
-- [archive/2026-12.md](archive/2026-12.md): sesiones 01 a 11.
+- [archive/2026-12.md](archive/2026-12.md): sesiones 01 a 12.

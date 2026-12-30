@@ -1,6 +1,6 @@
 # Spec: carga en celulares y páginas por zona
 
-**Estado:** aprobado por el usuario con cambios, sin construir · **Fecha:** 2026/12/30 · **Autor:** Pablo Contreras
+**Estado:** aprobado por el usuario con cambios; construido, sin publicar · **Fecha:** 2026/12/30 · **Autor:** Pablo Contreras
 
 ## Problema
 1. El mapa tarda demasiado en abrir en celulares. En las pruebas con un celular simulado tardó entre 14 y 65 segundos, y no hay forma de saber qué pasó en un equipo real.

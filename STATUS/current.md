@@ -3,19 +3,19 @@
 **Actualizado:** 2026/12/30 (Lima)
 
 ## Objetivo ahora
-Construir el spec aprobado de carga en celulares y páginas por zona (docs/specs/phone-loading-and-zone-pages/). El usuario pidió no iniciarlo todavía.
+Publicar la carga más rápida en celulares y las páginas por zona, cuando el usuario lo apruebe.
 
 ## Última sesión
-2026/12/30: mediciones de carga y spec aprobado con cambios, sin cambios de código. [Sesión 21](sessions/2026-12-30-21-phone-loading-spec.md).
+2026/12/30: construidas y probadas las tres fases del spec, y escrito el spec de shaders. [Sesión 22](sessions/2026-12-30-22-phone-loading-and-zone-pages.md).
 
 ## En progreso
-Los tres idiomas y su menú están publicados (sesión 20). El spec está en el repositorio, sin construir. No publicar cambios nuevos sin permiso.
+Todo está en la rama local `phone-loading-and-zone-pages`, sin subir ni publicar. En línea sigue la versión de tres idiomas (commit 2a17195).
 
 ## Siguiente paso
-1. Cuando el usuario lo pida: registro con cookie (T-051), escenografía en segundo plano (T-053) y páginas por zona (T-054), en ese orden.
-2. Vigilar la carga en línea (T-048): el retraso está en armar la escena (`createMonuments`), no en la descarga; queda sin explicar la variación entre cargas.
-3. Detallar The Regency (8) y el resto de Bar Sinister (36) (T-013).
-4. Rostros toscos de cerca (T-010) y dos usos de los anillos de Shang-Chi (T-017).
+1. Con permiso del usuario: unir la rama a main, subirla y publicar (T-060).
+2. Después de publicar: revisar un enlace en WhatsApp, los encabezados y la página 404, y publicar el día 1 de cada mes (T-055).
+3. Aprobar o rechazar el spec de shaders (docs/specs/shader-performance/, T-056 a T-059).
+4. Detallar The Regency (8) y el resto de Bar Sinister (36) (T-013).
 
 ## Bloqueos
 Ninguno por código. El usuario no tiene un celular de gama media (T-003).
@@ -35,4 +35,5 @@ Ninguno por código. El usuario no tiene un celular de gama media (T-003).
 - Vistas rápidas: `node tests/look.mjs <carpeta> <n>` (una zona) y `node tests/nav.mjs <carpeta>` (controles en PC, tableta y celular).
 - Textos: src/web/locales/ (cómo cambiarlos o agregar un idioma: architecture/). Fichas y cómics: editar research/domains/, ejecutar `npm run research` en src/web/, traducir lo que pida y cerrar con `npm run i18n:lock`.
 - Capturas por idioma: `node tests/languages.mjs <carpeta>`.
+- Páginas por zona: la variable `BW_FECHA=AAAA-MM-DD` hace que `npm run build` las genere como si fuera ese día. Registro de carga: abrir `?logs=1`.
 - El usuario pidió no recibir preguntas, revisar cada mejora con capturas y usar subagentes económicos.

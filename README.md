@@ -17,7 +17,7 @@ npm run dev
 
 | Comando | Qué hace |
 |---|---|
-| `npm run build` | Revisa los tipos y genera `dist/` |
+| `npm run build` | Revisa los tipos y genera `dist/`, con las páginas por zona |
 | `npm run preview` | Sirve `dist/` en http://localhost:4173 |
 | `npm run test:e2e` | Pruebas con Playwright (requiere un `build` previo) |
 | `npm run research` | Lleva las fichas de `research/domains/` al sitio en cada idioma; se detiene si falta una traducción o quedó vieja |
