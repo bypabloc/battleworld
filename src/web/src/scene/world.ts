@@ -15,6 +15,8 @@ import type { SceneCue } from '../sound/synth';
 import { createPlanet, REL, fieldTexture, loadField, type Field, type Shared } from './planet';
 
 export const MOON = 42;
+/** Stages of World.load(), reported in order to the load log. */
+export type LoadStage = 'map' | 'scene' | 'programs' | 'ready';
 /** Seconds the firing glow of a zone lasts, counted in real time so slow devices do not stretch it. */
 const REVEAL = 1.3;
 /** Seconds the gold chips stay in the air after a zone is revealed. */
@@ -43,6 +45,7 @@ export class World {
   /** 1 = shards scattered before the world is forged, 0 = assembled. */
   scatter = 1; assembled = false;
   onFrame: () => void = () => {};
+  onQuality: (q: Quality) => void = () => {};
   private pipe: Pipeline; quality: Quality; private sea!: THREE.Object3D; private chips!: THREE.Points; private seaInView = true; private frames = 0; private slow = 0; private glint = 0;
   private last = 0; private time = 0; private raf = 0; private awake = 0; private resting = false;
   /** Size of the stage, kept here because asking the page for it in the middle of a frame forces a new layout. */
@@ -62,8 +65,9 @@ export class World {
     this.pipe = new Pipeline(this.renderer, this.shared); if (this.quality !== 2) this.pipe.setQuality(this.quality);
   }
 
-  async load() {
+  async load(stage?: (name: LoadStage) => void) {
     const t0 = performance.now(), log = (s: string) => console.debug(s, Math.round(performance.now() - t0));
+    stage?.('map');
     const [paint, field, relief] = await Promise.all([
       paintMaterials(this.renderer, this.quality === 2 ? 1024 : 512),
       loadField('./geo/terrain.bin'),
@@ -72,14 +76,14 @@ export class World {
     this.field = field;
     relief.wrapS = THREE.RepeatWrapping; relief.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     this.shared.uField.value = fieldTexture(field);
-    log('materials and map'); this.shared.uMatA.value = paint.a; this.shared.uMatB.value = paint.b;
+    log('materials and map'); stage?.('scene'); this.shared.uMatA.value = paint.a; this.shared.uMatB.value = paint.b;
     const planet = createPlanet(field, relief, this.shared); this.sea = planet.sea; this.chips = this.stars();
     const stages = planStages(field); this.actors = new Actors(field, this.shared, stages, this.quality === 2);
     const built = createMonuments(field, this.shared, this.quality === 2 ? 1 : 0.55, clearings(stages)); this.moon = createMoon(this.shared); this.shell = createShell(this.shared); this.landmarks = new LandmarkStage(built.models, this.shared, this.quality === 2, this.moon);
     this.tiles = [planet.land, built.tiles];
     this.scene.add(this.pipe.sky, planet.group, built.tiles.group, this.landmarks.group, this.actors.group, this.moon, this.shell, this.chips);
-    log('scene');
-    const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host); this.resize(); await this.pipe.warm(this.scene, this.camera.cam); log('programs');
+    log('scene'); stage?.('programs');
+    const ro = new ResizeObserver(() => this.resize()); ro.observe(this.host); this.resize(); await this.pipe.warm(this.scene, this.camera.cam); log('programs'); stage?.('ready');
     document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.start()));
     for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove']) addEventListener(e, () => this.wake(), { passive: true, capture: true });
     this.start(); for (const t of this.tiles) t.lighten();
@@ -166,7 +170,7 @@ export class World {
   private lastNow = 0;
   private adapt(now: number) {
     const ms = now - this.lastNow; this.lastNow = now; if (this.frames < 90 || ms > 400) return;
-    this.slow = this.slow * 0.97 + (this.resting ? ms / 2 : ms) * 0.03; if (this.slow > 30 && this.quality > 0) { this.quality = (this.quality - 1) as Quality; this.slow = 0; this.frames = 0; this.actors.fine = this.landmarks.fine = false; this.pipe.setQuality(this.quality); this.resize(); }
+    this.slow = this.slow * 0.97 + (this.resting ? ms / 2 : ms) * 0.03; if (this.slow > 30 && this.quality > 0) { this.quality = (this.quality - 1) as Quality; this.slow = 0; this.frames = 0; this.actors.fine = this.landmarks.fine = false; this.pipe.setQuality(this.quality); this.onQuality(this.quality); this.resize(); }
   }
   private moonPoint() {
     const f = this.camera.flat, m = place(MOON_AT.lon, MOON_AT.lat, MOON_AT.r + (this.reduced() ? 0 : Math.sin(this.time * 0.5) * 0.012), f);

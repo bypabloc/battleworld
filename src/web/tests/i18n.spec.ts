@@ -48,7 +48,7 @@ test('the language menu works with the keyboard and leaves the map alone', async
 
 test('the browser language is used on the first visit, and Spanish when it is not offered', async ({ browser }) => {
   for (const [locale, l] of [['pt-PT', 'pt'], ['en-GB', 'en'], ['fr-FR', 'es']]) {
-    const c = await browser.newContext({ locale }), p = await c.newPage(); await p.goto('http://localhost:4173/');
+    const c = await browser.newContext({ locale }), p = await c.newPage(); await p.goto('/');
     await expect(p.locator('#intro-title')).toHaveText(ui(l).intro.title); await c.close();
   }
 });

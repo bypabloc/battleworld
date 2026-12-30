@@ -45,9 +45,19 @@ const openSet = () => new Set(DOMAINS.filter((d) => isOpen(d.n)).map((d) => d.n)
 const batchTitle = (b: Batch) => t(`calendar.batches.${b.ym}${safe && b.spoiler ? '-safe' : ''}`);
 const say = (t: string) => { $('live').textContent = t; };
 
+// ?logs=1 turns the private load log on in this browser and ?logs=0 turns it off; the parameter leaves the address either way.
+const logsParam = new URLSearchParams(location.search).get('logs'), secure = location.protocol === 'https:' ? '; Secure' : '';
+if (logsParam === '1' || logsParam === '0') {
+  document.cookie = logsParam === '1' ? `bw_logs=1; Max-Age=31536000; Path=/${secure}; SameSite=Lax` : `bw_logs=; Max-Age=0; Path=/${secure}; SameSite=Lax`;
+  if (logsParam === '0') write('bw:logs', null);
+  const url = new URL(location.href); url.searchParams.delete('logs'); history.replaceState(null, '', url);
+}
+const logging = document.cookie.split('; ').includes('bw_logs=1') ? await import('./logs').then((m) => m.startLog()).catch((err) => { console.error(err); return null; }) : null;
+
 const sound = new Sound();
 let world: World | null = null;
-try { world = new World(stage, () => mq.matches, () => {}); } catch { document.body.classList.add('no-webgl'); }
+try { world = new World(stage, () => mq.matches, () => {}); } catch (err) { document.body.classList.add('no-webgl'); logging?.fail(err); }
+logging?.attach(world);
 await texts;
 
 // ---- selection ----
@@ -294,10 +304,11 @@ $('btn-mode').addEventListener('click', () => { store.mode = null; location.relo
 intro.addEventListener('cancel', (e) => { e.preventDefault(); enter(true); });
 // Whoever already answered goes straight in, once there is a planet to show.
 const known = store.mode, resume = () => { if (known && !entered) enter(known === 'safe'); };
+logging?.mount();
 if (!known) intro.showModal(); else if (!world) resume();
 
 if (world) {
-  world.onFrame = () => { layoutLabels(); blow(); needle.style.transform = `rotate(${(-(world!.camera.view.roll ?? 0)).toFixed(1)}deg)`; };
-  world.load().then(() => { showSound(); document.body.classList.add('ready'); resume(); }).catch((err) => { console.error(err); document.body.classList.add('no-webgl'); world = null; if (entered) toggleIndex(true); else resume(); });
+  world.onFrame = () => { layoutLabels(); blow(); logging?.frame(); needle.style.transform = `rotate(${(-(world!.camera.view.roll ?? 0)).toFixed(1)}deg)`; };
+  world.load(logging?.stage).then(() => { logging?.done(); showSound(); document.body.classList.add('ready'); resume(); }).catch((err) => { console.error(err); logging?.fail(err); document.body.classList.add('no-webgl'); world = null; if (entered) toggleIndex(true); else resume(); });
 }
 if (import.meta.env.DEV || asked || new URLSearchParams(location.search).has('debug')) Object.assign(window, { bw: { get world() { return world; }, select, MOON, sound, Synth } });

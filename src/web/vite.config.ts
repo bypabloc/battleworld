@@ -17,6 +17,12 @@ function commits() {
   return out;
 }
 
+/** Commit the build comes from; "-dirty" when src/web has changes no commit holds yet. Empty outside the repository. */
+function version() {
+  const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf8' }).trim();
+  try { return git('rev-parse', '--short', 'HEAD') + (git('status', '--porcelain', '--', '.') ? '-dirty' : ''); } catch { return ''; }
+}
+
 /** The security policy of the live site, so that the preview and its tests fail wherever the site would. */
 const policy = /Content-Security-Policy: (.+)/.exec(readFileSync(new URL('./public/_headers', import.meta.url), 'utf8'))![1].trim();
 
@@ -34,6 +40,6 @@ export default defineConfig({
   plugins: [pageTexts()],
   preview: { headers: { 'Content-Security-Policy': policy } },
   base: './',
-  define: { __COMMITS__: JSON.stringify(commits()) },
+  define: { __COMMITS__: JSON.stringify(commits()), __VERSION__: JSON.stringify(version()) },
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },
 });
