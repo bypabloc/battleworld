@@ -3,17 +3,17 @@
 **Actualizado:** 2026/12/30 (Lima)
 
 ## Objetivo ahora
-Publicar la carga más rápida en celulares y las páginas por zona, cuando el usuario lo apruebe.
+Medir la carga en celulares reales y decidir el spec de shaders.
 
 ## Última sesión
-2026/12/30: construidas y probadas las tres fases del spec, y escrito el spec de shaders. [Sesión 22](sessions/2026-12-30-22-phone-loading-and-zone-pages.md).
+2026/12/30: publicadas la carga más rápida y las páginas por zona. [Sesión 23](sessions/2026-12-30-23-publish-phone-and-pages.md).
 
 ## En progreso
-Todo está en la rama local `phone-loading-and-zone-pages`, sin subir ni publicar. En línea sigue la versión de tres idiomas (commit 2a17195).
+Nada a medias. No publicar cambios nuevos sin permiso.
 
 ## Siguiente paso
-1. Con permiso del usuario: unir la rama a main, subirla y publicar (T-060).
-2. Después de publicar: revisar un enlace en WhatsApp, los encabezados y la página 404, y publicar el día 1 de cada mes (T-055).
+1. El usuario abre `?logs=1` en su celular y envía el texto de «Copiar logs»; también revisa un enlace en WhatsApp (T-061).
+2. Publicar el 2027/01/01 para que los buscadores vean las zonas nuevas, y luego el día 1 de cada mes (T-055).
 3. Aprobar o rechazar el spec de shaders (docs/specs/shader-performance/, T-056 a T-059).
 4. Detallar The Regency (8) y el resto de Bar Sinister (36) (T-013).
 
@@ -22,7 +22,7 @@ Ninguno por código. El usuario no tiene un celular de gama media (T-003).
 
 ## Publicación
 - Repositorio: https://github.com/bypabloc/battleworld (público, rama main; D-0011).
-- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), commit 2a17195.
+- En línea: https://battleworld.the-full-stack.com/ (Worker `battleworld`, solo archivos estáticos), commit 50723a8.
 - Para actualizar, primero commit y push (las fichas muestran el commit) y luego, en src/web/: `& "C:\Program Files\Git\bin\bash.exe" scripts/deploy.sh`; después, `node tests/live.mjs <url> <captura>`.
 - No tocar otro recurso de Cloudflare (D-0008). El planeta no cambia (D-0019).
 
