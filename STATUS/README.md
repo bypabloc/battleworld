@@ -7,7 +7,6 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [archive/](archive/): una línea por sesión rotada, un archivo por mes `YYYY-MM.md`.
 
 ## Sesiones vivas
-- [sessions/2026-12-29-15-map-only-navigation-citadel.md](sessions/2026-12-29-15-map-only-navigation-citadel.md): solo el mapa, panel de navegación y ciudadela de Apocalypse.
 - [sessions/2026-12-29-16-publish-map-only.md](sessions/2026-12-29-16-publish-map-only.md): publicación de la sesión 15.
 - [sessions/2026-12-29-17-sealed-knowhere.md](sessions/2026-12-29-17-sealed-knowhere.md): Knowhere sellada en porcelana y oro, y su giro.
 - [sessions/2026-12-29-18-punk-2099-creatures.md](sessions/2026-12-29-18-punk-2099-creatures.md): 2099 punk, criaturas de Limbo, araña, ojo y Magneto.
@@ -17,6 +16,7 @@ Traspaso entre chats. Leer primero [current.md](current.md).
 - [sessions/2026-12-30-22-phone-loading-and-zone-pages.md](sessions/2026-12-30-22-phone-loading-and-zone-pages.md): las tres fases de ese spec, construidas sin publicar.
 - [sessions/2026-12-30-23-publish-phone-and-pages.md](sessions/2026-12-30-23-publish-phone-and-pages.md): publicación de la sesión 22.
 - [sessions/2026-12-30-24-talking-characters-spec.md](sessions/2026-12-30-24-talking-characters-spec.md): spec de personajes que conversan.
+- [sessions/2026-12-30-25-web-analytics.md](sessions/2026-12-30-25-web-analytics.md): medición de visitas de Cloudflare, sin publicar.
 
 ## Archivo
-- [archive/2026-12.md](archive/2026-12.md): sesiones 01 a 14.
+- [archive/2026-12.md](archive/2026-12.md): sesiones 01 a 15.
